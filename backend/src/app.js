@@ -30,7 +30,7 @@ app.get('/api/v1/health', (req, res) => {
 });
 
 // Rutas de módulos (se agregan a medida que se implementan cada spec)
-// app.use('/api/v1/pedidos', require('./modules/pedidos/pedidos.routes'));
+app.use('/api/v1', require('./modules/pedidos/pedidos.routes'));
 // app.use('/api/v1/creditos', require('./modules/creditos-abonos/creditos.routes'));
 // app.use('/api/v1/abonos', require('./modules/creditos-abonos/abonos.routes'));
 // app.use('/api/v1/ventas', require('./modules/ventas/ventas.routes'));
