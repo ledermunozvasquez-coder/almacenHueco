@@ -33,7 +33,7 @@ app.get('/api/v1/health', (req, res) => {
 app.use('/api/v1', require('./modules/pedidos/pedidos.routes'));
 app.use('/api/v1', require('./modules/creditos-abonos/creditos.routes'));
 app.use('/api/v1', require('./modules/creditos-abonos/abonos.routes'));
-// app.use('/api/v1/ventas', require('./modules/ventas/ventas.routes'));
+app.use('/api/v1', require('./modules/ventas/ventas.routes'));
 // app.use('/api/v1/indicadores', require('./modules/desempeno/indicadores.routes'));
 
 // Middleware centralizado de manejo de errores (debe ir al final)
