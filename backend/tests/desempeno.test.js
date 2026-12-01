@@ -1,99 +1,77 @@
 /**
- * Pruebas de integración — Spec 012: Desempeño organizacional
- * Requiere: Jest + Supertest, base de datos MySQL con seed ejecutado.
- * Ejecutar: npm test -- tests/desempeno.test.js
+ * Pruebas HTTP del router de desempeño con repositorio mockeado.
+ * No requiere ni afirma conexión de integración con MySQL.
  */
 
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'desempeno-test-secret';
+
+jest.mock('../src/modules/desempeno/indicadores.repository', () => ({
+  obtenerVentasComparativo: jest.fn().mockResolvedValue([]),
+  obtenerParetoProductos: jest.fn().mockResolvedValue({
+    totalGeneral: 0,
+    productos: [],
+  }),
+  obtenerVentasPorCategoria: jest.fn().mockResolvedValue([]),
+  obtenerComprasGanancias: jest.fn().mockResolvedValue({
+    mes: '2026-09',
+    ventas_mes: 0,
+    compras_mes: 0,
+    costo_vendido_mes: 0,
+    ganancia_bruta_mes: 0,
+    comparativa_3_meses: [],
+    categorias_por_existencia: [],
+  }),
+}));
+
+const express = require('express');
+const jwt = require('jsonwebtoken');
 const request = require('supertest');
-const { app } = require('../src/server');
+const indicadoresRouter = require('../src/modules/desempeno/indicadores.routes');
+const { errorHandler } = require('../src/middlewares/errorHandler');
 
-let token = 'Bearer TOKEN_SEMILLA';
+const app = express();
+app.use(indicadoresRouter);
+app.use(errorHandler);
 
-describe('Spec 012 — Desempeño organizacional', () => {
-  describe('HU-104 — Ventas comparativas · GET /api/v1/indicadores/ventas-comparativo', () => {
-    test('debe comparar ventas de dos periodos con variación porcentual', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/ventas-comparativo?periodos=2026-10&periodos=2026-11')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
+function tokenPara(rol, permisos) {
+  return jwt.sign({ id: 1, rol, permisos }, process.env.JWT_SECRET);
+}
 
-    test('debe filtrar por vendedor cuando se especifica', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/ventas-comparativo?periodos=2026-11&vendedor=2')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
+describe('Router Spec 012 — control de acceso y validación', () => {
+  const url = '/indicadores/ventas-comparativo?periodos=2026-09&periodos=2026-10';
 
-    test('debe mostrar variación como N/A cuando no hay periodo anterior', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/ventas-comparativo?periodos=2026-11')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
-  });
+  test('permite al Administrador autorizado y conserva el sobre estándar', async () => {
+    const res = await request(app)
+      .get(url)
+      .set('Authorization', `Bearer ${tokenPara('Administrador', ['indicadores_ver'])}`);
 
-  describe('HU-105 — Productos destacados · GET /api/v1/indicadores/pareto-productos', () => {
-    test('debe mostrar pareto de productos más vendidos con rotación', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/pareto-productos?desde=2026-09-01&hasta=2026-09-30')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
-
-    test('debe identificar productos que suman el 80% de las ventas', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/pareto-productos?desde=2026-09-01&hasta=2026-09-30')
-        .set('Authorization', token);
-      if (res.status === 200) {
-        expect(res.body.ok).toBe(true);
-        expect(Array.isArray(res.body.data.productos)).toBe(true);
-      }
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      ok: true,
+      data: { periodos: expect.any(Array) },
+      meta: null,
+      error: null,
     });
   });
 
-  describe('HU-106 — Ventas por categoría · GET /api/v1/indicadores/ventas-categoria', () => {
-    test('debe mostrar ventas agrupadas por categoría con unidades y valor', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/ventas-categoria?desde=2026-09-01&hasta=2026-09-30')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
+  test('deniega a otros roles aunque tengan permiso de ruta', async () => {
+    const res = await request(app)
+      .get(url)
+      .set('Authorization', `Bearer ${tokenPara('Vendedor', ['indicadores_ver'])}`);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ACCESS_DENIED');
+    expect(res.body).toMatchObject({ ok: false, data: null, meta: null });
   });
 
-  describe('HU-107 — Compras, ganancias y existencias · GET /api/v1/indicadores/compras-ganancias', () => {
-    test('debe mostrar compras del mes y ganancia bruta', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/compras-ganancias?mes=2026-09')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
+  test('rechaza token ausente y parámetros inválidos', async () => {
+    const sinToken = await request(app).get(url);
+    expect(sinToken.status).toBe(401);
 
-    test('debe mostrar categorías ordenadas por existencia', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/compras-ganancias?mes=2026-09')
-        .set('Authorization', token);
-      if (res.status === 200) {
-        expect(res.body.ok).toBe(true);
-        expect(Array.isArray(res.body.data.categorias_por_existencia)).toBe(true);
-      }
-    });
-
-    test('debe mostrar ceros para mes sin datos', async () => {
-      const res = await request(app)
-        .get('/api/v1/indicadores/compras-ganancias?mes=2026-01')
-        .set('Authorization', token);
-      expect(res.status).toBeIn([200, 403]);
-    });
-  });
-
-  describe('RN-24 — Solo Administrador accede a indicadores', () => {
-    test('debe responder 403 para rol no Administrador', async () => {
-      // Mientras 003 no esté disponible, el usuario semilla es Administrador
-      // Esta prueba validaría la restricción de rol cuando se integre 003
-      expect(true).toBe(true);
-    });
+    const mesInvalido = await request(app)
+      .get('/indicadores/ventas-comparativo?periodos=2026-13&periodos=2026-10')
+      .set('Authorization', `Bearer ${tokenPara('Administrador', ['indicadores_ver'])}`);
+    expect(mesInvalido.status).toBe(422);
+    expect(mesInvalido.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
-
-module.exports = {};

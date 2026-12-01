@@ -1,55 +1,96 @@
 /**
- * Repositorio de Indicadores de Desempeño
- * Contiene solo consultas SQL parametrizadas con mysql2/promise.
- * Todos los endpoints son de solo lectura (SELECT).
+ * Consultas SQL parametrizadas y de solo lectura para los indicadores.
  */
 
 const { pool } = require('../../config/db');
 
+async function existeColumna(tabla, columna) {
+  const [rows] = await pool.query(
+    `SELECT 1
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = ?
+       AND COLUMN_NAME = ?
+     LIMIT 1`,
+    [tabla, columna]
+  );
+  return rows.length > 0;
+}
+
+function errorFiltroVendedorNoDisponible() {
+  const error = new Error(
+    'El filtro por vendedor requiere la columna Ventas.id_vendedor, pendiente de migración.'
+  );
+  error.statusCode = 501;
+  error.errorCode = 'INDICATOR_UNAVAILABLE';
+  return error;
+}
+
+function mesSiguiente(mes) {
+  const [anio, numeroMes] = mes.split('-').map(Number);
+  const fecha = new Date(Date.UTC(anio, numeroMes, 1));
+  return `${fecha.getUTCFullYear()}-${String(fecha.getUTCMonth() + 1).padStart(2, '0')}-01`;
+}
+
+function agregarFiltroFechas(where, params, alias, desde, hasta) {
+  if (desde) {
+    where.push(`${alias}.fecha_creacion >= ?`);
+    params.push(`${desde} 00:00:00`);
+  }
+  if (hasta) {
+    where.push(`${alias}.fecha_creacion < DATE_ADD(?, INTERVAL 1 DAY)`);
+    params.push(`${hasta} 00:00:00`);
+  }
+}
+
 /**
- * Obtener ventas comparativas por periodo y opcionalmente por vendedor.
- * periodos: array de strings "YYYY-MM" o "YYYY-WW" (semana).
+ * Ventas mensuales comparativas. `Ventas.id_vendedor` solo se consulta cuando
+ * existe en la instalación; la columna está pendiente en CAMBIOS.md.
  */
 async function obtenerVentasComparativo(periodos, idVendedor) {
   if (!periodos || periodos.length === 0) {
     return [];
   }
 
-  // Construir condiciones para cada periodo (formato YYYY-MM)
+  const tieneVendedor = await existeColumna('Ventas', 'id_vendedor');
+  if (idVendedor && !tieneVendedor) {
+    throw errorFiltroVendedorNoDisponible();
+  }
+
   const condiciones = [];
   const params = [];
-
-  periodos.forEach((periodo, idx) => {
-    const [anio, mes] = periodo.split('-').map(Number);
-    const inicio = new Date(anio, mes - 1, 1);
-    const fin = new Date(anio, mes, 0); // último día del mes
-
-    condiciones.push(`(v.fecha_creacion >= ? AND v.fecha_creacion <= ?`);
-    params.push(inicio.toISOString().slice(0, 19).replace('T', ' '));
-    params.push(fin.toISOString().slice(0, 19).replace('T', ' '));
-
-    if (idVendedor) {
-      condiciones[condiciones.length - 1] += ` AND v.id_vendedor = ?`;
-      params.push(idVendedor);
-    }
-
-    condiciones[condiciones.length - 1] += `)`;
+  periodos.forEach((periodo) => {
+    const inicio = `${periodo}-01`;
+    condiciones.push(
+      '(v.fecha_creacion >= ? AND v.fecha_creacion < ?)'
+    );
+    params.push(inicio, mesSiguiente(periodo));
   });
 
-  const where = condiciones.join(' OR ');
+  const filtroVendedor = idVendedor ? 'AND v.id_vendedor = ?' : '';
+  if (idVendedor) params.push(idVendedor);
+
+  const columnasVendedor = tieneVendedor
+    ? `v.id_vendedor AS vendedor_id,
+       CONCAT_WS(' ', u.primer_nombre, u.primer_apellido) AS vendedor_nombre,`
+    : '';
+  const joinVendedor = tieneVendedor
+    ? 'LEFT JOIN Usuario u ON v.id_vendedor = u.id'
+    : '';
+  const agrupacionVendedor = tieneVendedor ? ', v.id_vendedor' : '';
 
   const [rows] = await pool.query(
     `SELECT
-       v.id_vendedor AS vendedor_id,
-       u.primer_nombre AS vendedor_nombre,
+       ${columnasVendedor}
        DATE_FORMAT(v.fecha_creacion, '%Y-%m') AS periodo,
        COUNT(*) AS cantidad_ventas,
        SUM(v.valor_total) AS total_vendido
      FROM Ventas v
-     LEFT JOIN Usuario u ON v.id_vendedor = u.id
-     WHERE v.estado = 'confirmada'
-       AND (${where})
-     GROUP BY v.id_vendedor, periodo
+     ${joinVendedor}
+     WHERE UPPER(v.estado) = 'CONFIRMADA'
+       AND (${condiciones.join(' OR ')})
+       ${filtroVendedor}
+     GROUP BY periodo${agrupacionVendedor}
      ORDER BY periodo, total_vendido DESC`,
     params
   );
@@ -58,23 +99,22 @@ async function obtenerVentasComparativo(periodos, idVendedor) {
 }
 
 /**
- * Obtener productos destacados (pareto) con rotación.
- * Retorna productos ordenados por ventas descendente con acumulación hasta 80%.
+ * Pareto por valor vendido. El saldo histórico promedio no se puede deducir
+ * con fiabilidad del esquema actual, por eso la rotación se devuelve como null.
  */
 async function obtenerParetoProductos(desde, hasta, idVendedor) {
-  let where = 'WHERE v.estado = \'confirmada\'';
-  const params = [];
+  const tieneVendedor = idVendedor
+    ? await existeColumna('Ventas', 'id_vendedor')
+    : false;
+  if (idVendedor && !tieneVendedor) {
+    throw errorFiltroVendedorNoDisponible();
+  }
 
-  if (desde) {
-    where += ' AND v.fecha_creacion >= ?';
-    params.push(desde);
-  }
-  if (hasta) {
-    where += ' AND v.fecha_creacion <= ?';
-    params.push(hasta);
-  }
+  const condiciones = ["UPPER(v.estado) = 'CONFIRMADA'"];
+  const params = [];
+  agregarFiltroFechas(condiciones, params, 'v', desde, hasta);
   if (idVendedor) {
-    where += ' AND v.id_vendedor = ?';
+    condiciones.push('v.id_vendedor = ?');
     params.push(idVendedor);
   }
 
@@ -87,53 +127,56 @@ async function obtenerParetoProductos(desde, hasta, idVendedor) {
        SUM(dv.cantidad) AS unidades_vendidas,
        SUM(dv.precio_total) AS valor_vendido,
        i.cantidad AS existencia_actual,
-       CASE WHEN i.cantidad > 0
-         THEN ROUND(SUM(dv.cantidad) / i.cantidad, 2)
-         ELSE NULL
-       END AS rotacion
+       NULL AS rotacion
      FROM Detalle_Venta dv
      JOIN Ventas v ON dv.Ventas_id = v.id
      JOIN Producto p ON dv.Producto_id = p.id
      LEFT JOIN Categoria cat ON p.Categoria_id = cat.id
      LEFT JOIN Inventario i ON p.id = i.Producto_id
-     ${where}
-     GROUP BY p.id, p.nombre, p.Categoria_id, cat.nombre, i.cantidad
-     ORDER BY valor_vendido DESC`,
+     WHERE ${condiciones.join(' AND ')}
+     GROUP BY
+       p.id, p.nombre, p.Categoria_id, cat.nombre, i.cantidad
+     ORDER BY valor_vendido DESC, p.id ASC`,
     params
   );
 
-  // Calcular pareto acumulado (80%)
-  let totalAcumulado = 0;
-  const totalGeneral = rows.reduce((sum, r) => sum + parseFloat(r.valor_vendido || 0), 0);
+  const productos = rows.map((row) => ({
+    ...row,
+    unidades_vendidas: Number(row.unidades_vendidas || 0),
+    valor_vendido: Number(row.valor_vendido || 0),
+    existencia_actual: row.existencia_actual === null
+      ? null
+      : Number(row.existencia_actual),
+    rotacion: null,
+  }));
+  const totalGeneral = productos.reduce(
+    (total, producto) => total + producto.valor_vendido,
+    0
+  );
   const umbralPareto = totalGeneral * 0.8;
+  let totalAcumulado = 0;
+  let dentroDelPareto = totalGeneral > 0;
 
-  const resultado = rows.map((r, idx) => {
-    totalAcumulado += parseFloat(r.valor_vendido || 0);
-    return {
-      ...r,
-      en_pareto: totalAcumulado <= umbralPareto || idx === 0,
-      acumulado: parseFloat(totalAcumulado.toFixed(2))
-    };
+  productos.forEach((producto) => {
+    const acumuladoAnterior = totalAcumulado;
+    totalAcumulado += producto.valor_vendido;
+    producto.en_pareto = dentroDelPareto && acumuladoAnterior < umbralPareto;
+    producto.acumulado = Number(totalAcumulado.toFixed(2));
+    if (totalAcumulado >= umbralPareto) {
+      dentroDelPareto = false;
+    }
   });
 
-  return { totalGeneral, productos: resultado };
+  return { totalGeneral, productos };
 }
 
 /**
- * Obtener ventas agrupadas por categoría con unidades y valor.
+ * Ventas confirmadas/no anuladas por categoría dentro del rango inclusivo.
  */
 async function obtenerVentasPorCategoria(desde, hasta) {
-  let where = 'WHERE v.estado = \'confirmada\'';
+  const condiciones = ["UPPER(v.estado) = 'CONFIRMADA'"];
   const params = [];
-
-  if (desde) {
-    where += ' AND v.fecha_creacion >= ?';
-    params.push(desde);
-  }
-  if (hasta) {
-    where += ' AND v.fecha_creacion <= ?';
-    params.push(hasta);
-  }
+  agregarFiltroFechas(condiciones, params, 'v', desde, hasta);
 
   const [rows] = await pool.query(
     `SELECT
@@ -145,130 +188,124 @@ async function obtenerVentasPorCategoria(desde, hasta) {
      JOIN Ventas v ON dv.Ventas_id = v.id
      JOIN Producto p ON dv.Producto_id = p.id
      JOIN Categoria cat ON p.Categoria_id = cat.id
-     ${where}
+     WHERE ${condiciones.join(' AND ')}
      GROUP BY cat.id, cat.nombre
-     ORDER BY valor_total DESC`,
+     ORDER BY valor_total DESC, cat.id ASC`,
     params
   );
 
   return rows;
 }
 
+function obtenerPeriodosCuatroMeses(mes) {
+  const [anio, numeroMes] = mes.split('-').map(Number);
+  return [-3, -2, -1, 0].map((desplazamiento) => {
+    const fecha = new Date(Date.UTC(anio, numeroMes - 1 + desplazamiento, 1));
+    return `${fecha.getUTCFullYear()}-${String(fecha.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
 /**
- * Obtener compras, ganancias y existencias por periodo.
- * mes: formato YYYY-MM.
+ * Compras, ganancia bruta y existencias del mes. El coste vendido usa
+ * Producto.precio_compra, único coste disponible en el SQL original.
  */
 async function obtenerComprasGanancias(mes) {
-  let whereVentas = "WHERE v.estado = 'confirmada'";
-  let whereCompras = 'WHERE 1=1';
-  const paramsVentas = [];
-  const paramsCompras = [];
+  const periodos = obtenerPeriodosCuatroMeses(mes);
+  const desdeComparativa = `${periodos[0]}-01`;
+  const hastaComparativa = mesSiguiente(mes);
+  const desdeMes = `${mes}-01`;
+  const hastaMes = mesSiguiente(mes);
 
-  if (mes) {
-    const [anio, m] = mes.split('-').map(Number);
-    const inicioMes = new Date(anio, m - 1, 1);
-    const finMes = new Date(anio, m, 0);
-
-    whereVentas += ` AND v.fecha_creacion >= ? AND v.fecha_creacion <= ?`;
-    paramsVentas.push(
-      inicioMes.toISOString().slice(0, 19).replace('T', ' '),
-      finMes.toISOString().slice(0, 19).replace('T', ' ')
-    );
-
-    whereCompras += ` AND c.fecha_creacion >= ? AND c.fecha_creacion <= ?`;
-    paramsCompras.push(
-      inicioMes.toISOString().slice(0, 19).replace('T', ' '),
-      finMes.toISOString().slice(0, 19).replace('T', ' ')
-    );
-  }
-
-  // Ventas del mes actual (confirmadas)
-  const [ventasMes] = await pool.query(
-    `SELECT SUM(valor_total) AS total_ventas, COUNT(*) AS cantidad_ventas
-     FROM Ventas v
-     ${whereVentas}`,
-    paramsVentas
-  );
-
-  // Compras del mes
-  const [comprasMes] = await pool.query(
-    `SELECT SUM(valor_total) AS total_compras, COUNT(*) AS cantidad_compras
-     FROM Compras c
-     ${whereCompras}`,
-    paramsCompras
-  );
-
-  // Ventas de los 3 meses anteriores para comparación
-  const fechaReferencia = mes
-    ? new Date(`${mes}-01`)
-    : new Date();
-  fechaReferencia.setMonth(fechaReferencia.getMonth() - 3);
-  const desde3Meses = fechaReferencia.toISOString().slice(0, 19).replace('T', ' ');
-
-  const [ventas3Meses] = await pool.query(
+  const [ventasPorMes] = await pool.query(
     `SELECT
        DATE_FORMAT(v.fecha_creacion, '%Y-%m') AS mes,
        SUM(v.valor_total) AS total_mes
      FROM Ventas v
-     WHERE v.estado = 'confirmada'
+     WHERE UPPER(v.estado) = 'CONFIRMADA'
        AND v.fecha_creacion >= ?
+       AND v.fecha_creacion < ?
      GROUP BY mes
-     ORDER BY mes ASC`,
-    [desde3Meses]
+     ORDER BY mes`,
+    [desdeComparativa, hastaComparativa]
   );
 
-  // Ganancia bruta: ventas del mes − costo de lo vendido (usando precio_compra * cantidad)
-  const totalVentasMes = parseFloat(ventasMes[0]?.total_ventas || 0);
-  const totalComprasMes = parseFloat(comprasMes[0]?.total_compras || 0);
-
-  // Costo de lo vendido del mes (precio_compra de productos vendidos)
-  let whereCosto = 'WHERE v.estado = \'confirmada\'';
-  const paramsCosto = [];
-  if (mes) {
-    const [anio, m] = mes.split('-').map(Number);
-    const inicioMes = new Date(anio, m - 1, 1);
-    const finMes = new Date(anio, m, 0);
-    whereCosto += ` AND v.fecha_creacion >= ? AND v.fecha_creacion <= ?`;
-    paramsCosto.push(
-      inicioMes.toISOString().slice(0, 19).replace('T', ' '),
-      finMes.toISOString().slice(0, 19).replace('T', ' ')
-    );
-  }
-
-  const [costoVendido] = await pool.query(
-    `SELECT SUM(dv.cantidad * p.precio_compra) AS costo_total
+  const [costosPorMes] = await pool.query(
+    `SELECT
+       DATE_FORMAT(v.fecha_creacion, '%Y-%m') AS mes,
+       SUM(dv.cantidad * p.precio_compra) AS costo_vendido_mes
      FROM Detalle_Venta dv
      JOIN Ventas v ON dv.Ventas_id = v.id
      JOIN Producto p ON dv.Producto_id = p.id
-     ${whereCosto}`,
-    paramsCosto
+     WHERE UPPER(v.estado) = 'CONFIRMADA'
+       AND v.fecha_creacion >= ?
+       AND v.fecha_creacion < ?
+     GROUP BY mes
+     ORDER BY mes`,
+    [desdeComparativa, hastaComparativa]
   );
 
-  const costoTotal = parseFloat(costoVendido[0]?.costo_total || 0);
-  const gananciaBruta = totalVentasMes - costoTotal;
+  const [compras] = await pool.query(
+    `SELECT
+       COALESCE(SUM(c.valor_total), 0) AS total_compras,
+       COUNT(*) AS cantidad_compras
+     FROM Compras c
+     WHERE c.fecha_creacion >= ?
+       AND c.fecha_creacion < ?`,
+    [desdeMes, hastaMes]
+  );
 
-  // Categorías con más existencias
+  const tieneStockReservado = await existeColumna('Producto', 'stock_reservado');
+  const existenciaDisponible = tieneStockReservado
+    ? 'i.cantidad - COALESCE(p.stock_reservado, 0)'
+    : 'i.cantidad';
+
   const [categoriasExistencia] = await pool.query(
     `SELECT
        cat.id AS categoria_id,
        cat.nombre AS categoria_nombre,
-       SUM(i.cantidad) AS unidades_existencia
+       SUM(${existenciaDisponible}) AS unidades_existencia
      FROM Inventario i
      JOIN Producto p ON i.Producto_id = p.id
      JOIN Categoria cat ON p.Categoria_id = cat.id
      WHERE p.estado = 1
      GROUP BY cat.id, cat.nombre
-     ORDER BY unidades_existencia DESC`
+     ORDER BY unidades_existencia DESC, cat.id ASC`
   );
+
+  const ventasMap = new Map(
+    ventasPorMes.map((fila) => [fila.mes, Number(fila.total_mes || 0)])
+  );
+  const costosMap = new Map(
+    costosPorMes.map((fila) => [
+      fila.mes,
+      Number(fila.costo_vendido_mes || 0),
+    ])
+  );
+  const comparativa = periodos.slice(0, 3).map((periodo) => {
+    const totalMes = ventasMap.get(periodo) || 0;
+    const costoVendido = costosMap.get(periodo) || 0;
+    return {
+      mes: periodo,
+      total_mes: totalMes,
+      costo_vendido_mes: costoVendido,
+      ganancia_bruta_mes: totalMes - costoVendido,
+    };
+  });
+
+  const totalVentasMes = ventasMap.get(mes) || 0;
+  const costoTotal = costosMap.get(mes) || 0;
 
   return {
     mes,
     ventas_mes: totalVentasMes,
-    compras_mes: totalComprasMes,
+    compras_mes: Number(compras[0]?.total_compras || 0),
     costo_vendido_mes: costoTotal,
-    ganancia_bruta_mes: gananciaBruta,
-    comparativa_3_meses: ventas3Meses,
-    categorias_por_existencia: categoriasExistencia
+    ganancia_bruta_mes: totalVentasMes - costoTotal,
+    comparativa_3_meses: comparativa,
+    categorias_por_existencia: categoriasExistencia.map((fila) => ({
+      ...fila,
+      unidades_existencia: Number(fila.unidades_existencia || 0),
+    })),
   };
 }
 
@@ -276,5 +313,5 @@ module.exports = {
   obtenerVentasComparativo,
   obtenerParetoProductos,
   obtenerVentasPorCategoria,
-  obtenerComprasGanancias
+  obtenerComprasGanancias,
 };

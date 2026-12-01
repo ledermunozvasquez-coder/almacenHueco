@@ -47,6 +47,15 @@ router.get(
   listarCreditosController
 );
 
+// GET /api/v1/creditos/por-vencer — Créditos por vencer (HU-94)
+router.get(
+  '/creditos/por-vencer',
+  authenticateToken,
+  validarCreditosPorVencer,
+  validarCampos,
+  obtenerCreditosPorVencerController
+);
+
 // GET /api/v1/creditos/:id — Detalle de crédito (HU-83)
 router.get(
   '/creditos/:id',
@@ -79,15 +88,6 @@ router.get(
   '/clientes/me/creditos',
   authenticateToken,
   obtenerMisCreditosController
-);
-
-// GET /api/v1/creditos/por-vencer — Créditos por vencer (HU-94)
-router.get(
-  '/creditos/por-vencer',
-  authenticateToken,
-  validarCreditosPorVencer,
-  validarCampos,
-  obtenerCreditosPorVencerController
 );
 
 // POST /api/v1/creditos/:id/recordatorio — Registrar recordatorio (HU-94)

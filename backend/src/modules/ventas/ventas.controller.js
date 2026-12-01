@@ -10,12 +10,19 @@ const {
   confirmarVentaService,
   anularVentaService,
   listarVentasService,
+  obtenerVentaPorIdService,
   facturarPedidoService,
   obtenerVentasIndicadoresService,
   obtenerVentasPorCategoriaService
 } = require('./ventas.service');
 
 const { success, error, created } = require('../../utils/response');
+
+function permitirRoles(req, res, roles) {
+  if (roles.includes(req.usuario.rol)) return true;
+  error(res, 403, 'ACCESS_DENIED', 'No tiene permiso para realizar esta operación');
+  return false;
+}
 
 /**
  * POST /api/v1/ventas — Crear una venta (HU-95)
@@ -50,6 +57,7 @@ async function confirmarVentaController(req, res, next) {
  */
 async function obtenerComprobanteController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const { id } = req.params;
     // TODO: Implementar generación de PDF (pendiente librería PDF y TBD-02)
     return error(res, 501, 'NOT_IMPLEMENTED', 'Generación de comprobante PDF pendiente');
@@ -91,6 +99,7 @@ async function quitarProductoController(req, res, next) {
  */
 async function listarVentasController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const filtros = {
       page: req.query.page,
       limit: req.query.limit,
@@ -112,6 +121,7 @@ async function listarVentasController(req, res, next) {
  */
 async function anularVentaController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador'])) return;
     const { id } = req.params;
     const { motivo } = req.body;
     const idUsuario = req.usuario.id;
@@ -127,8 +137,9 @@ async function anularVentaController(req, res, next) {
  */
 async function obtenerVentaController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const { id } = req.params;
-    const venta = await obtenerVentaPorId(parseInt(id));
+    const venta = await obtenerVentaPorIdService(parseInt(id));
     if (!venta) {
       return error(res, 404, 'VENTA_NO_ENCONTRADA', 'Venta no encontrada');
     }
@@ -143,6 +154,7 @@ async function obtenerVentaController(req, res, next) {
  */
 async function reporteVentasController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador'])) return;
     const { desde, hasta, cliente, formato, campos } = req.query;
     // TODO: Implementar generación de reporte PDF/Excel
     return error(res, 501, 'NOT_IMPLEMENTED', 'Reporte de ventas pendiente de implementar');

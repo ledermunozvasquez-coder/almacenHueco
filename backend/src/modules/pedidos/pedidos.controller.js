@@ -12,7 +12,6 @@ const {
   anularPedidoService,
   registrarEnvioPedido,
   listarPedidosService,
-  obtenerPedidosDeClienteService,
   obtenerPedidoPorIdService,
   obtenerPedidosVencidosService,
   anularPedidoVencido,
@@ -22,12 +21,22 @@ const {
 
 const { success, error, created } = require('../../utils/response');
 
+function permitirRoles(req, res, roles) {
+  if (roles.includes(req.usuario.rol)) return true;
+  error(res, 403, 'ACCESS_DENIED', 'No tiene permiso para realizar esta operación');
+  return false;
+}
+
 /**
  * POST /api/v1/pedidos — Crear un pedido (HU-67, HU-68)
  */
 async function crearPedidoController(req, res, next) {
   try {
-    const pedido = await crearPedido(req.body);
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
+    const pedido = await crearPedido({
+      ...req.body,
+      Usuario_id: req.usuario.id
+    });
     return created(res, pedido, null, 201);
   } catch (err) {
     next(err);
@@ -36,17 +45,19 @@ async function crearPedidoController(req, res, next) {
 
 /**
  * POST /api/v1/clientes/me/pedidos — Hacer un pedido como cliente (HU-68)
+ *
+ * La operación queda bloqueada hasta que el módulo 008 defina cómo se obtiene
+ * el cliente asociado al usuario autenticado.
  */
 async function hacerPedidoClienteController(req, res, next) {
   try {
-    // req.usuario.id es el usuario autenticado; se asocia al cliente
-    const { Clientes_id, ...datosPedido } = req.body;
-    const pedido = await crearPedido({
-      ...datosPedido,
-      Clientes_id: Clientes_id || req.usuario.id,
-      Usuario_id: req.usuario.id
-    });
-    return created(res, pedido, null, 201);
+    if (!permitirRoles(req, res, ['Cliente'])) return;
+    return error(
+      res,
+      501,
+      'CLIENTE_NO_VINCULADO',
+      'No se puede asociar el usuario autenticado con un cliente: falta definir el contrato con el módulo 008'
+    );
   } catch (err) {
     next(err);
   }
@@ -101,6 +112,7 @@ async function cambiarEstadoController(req, res, next) {
  */
 async function listarPedidosController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const filtros = {
       page: req.query.page,
       limit: req.query.limit,
@@ -122,17 +134,13 @@ async function listarPedidosController(req, res, next) {
  */
 async function obtenerMisPedidosController(req, res, next) {
   try {
-    const idCliente = req.query.cliente || req.usuario.id;
-    const filtros = {
-      page: req.query.page,
-      limit: req.query.limit,
-      estado: req.query.estado,
-      q: req.query.q,
-      desde: req.query.desde,
-      hasta: req.query.hasta
-    };
-    const resultado = await obtenerPedidosDeClienteService(parseInt(idCliente), filtros);
-    return success(res, resultado.data, resultado.meta);
+    if (!permitirRoles(req, res, ['Cliente'])) return;
+    return error(
+      res,
+      501,
+      'CLIENTE_NO_VINCULADO',
+      'No se puede asociar el usuario autenticado con un cliente: falta definir el contrato con el módulo 008'
+    );
   } catch (err) {
     next(err);
   }
@@ -143,6 +151,7 @@ async function obtenerMisPedidosController(req, res, next) {
  */
 async function obtenerPedidoController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const { id } = req.params;
     const pedido = await obtenerPedidoPorIdService(parseInt(id));
     if (!pedido) {
@@ -174,6 +183,7 @@ async function anularPedidoController(req, res, next) {
  */
 async function obtenerPdfPedidoController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const { id } = req.params;
     // TODO: Implementar generación de PDF (pendiente librería PDF y TBD-02)
     return error(res, 501, 'NOT_IMPLEMENTED', 'Generación de PDF pendiente de implementar');
@@ -187,6 +197,7 @@ async function obtenerPdfPedidoController(req, res, next) {
  */
 async function obtenerPedidosPorVencerController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador'])) return;
     const horas = parseInt(req.query.horas) || 2;
     const pedidos = await obtenerPedidosPorVencerService(horas);
     return success(res, pedidos);
@@ -200,6 +211,7 @@ async function obtenerPedidosPorVencerController(req, res, next) {
  */
 async function registrarEnvioController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador', 'Vendedor'])) return;
     const { id } = req.params;
     const { transportadora, numero_guia } = req.body;
     const Usuario_id = req.usuario.id;
@@ -215,6 +227,7 @@ async function registrarEnvioController(req, res, next) {
  */
 async function informePedidosController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador'])) return;
     const { desde, hasta, formato } = req.query;
     // TODO: Implementar informe con filtros y exportación PDF/Excel
     return error(res, 501, 'NOT_IMPLEMENTED', 'Informe de pedidos pendiente de implementar');
@@ -228,12 +241,13 @@ async function informePedidosController(req, res, next) {
  */
 async function ejecutarAnulacionAutomaticaController(req, res, next) {
   try {
+    if (!permitirRoles(req, res, ['Administrador'])) return;
     const pool = require('../../config/db').pool;
     const [vencidos] = await pool.query(
       `SELECT id FROM Pedidos WHERE estado = 'confirmado' AND metodo_pago != 'credito'
        AND saldo > 0 AND fecha_vencimiento IS NOT NULL AND fecha_vencimiento < NOW()`
     );
-    const Usuario_id = 1; // Usuario sistema
+    const Usuario_id = req.usuario.id;
     const anulados = [];
     for (const p of vencidos) {
       await anularPedidoVencido(p.id, Usuario_id);

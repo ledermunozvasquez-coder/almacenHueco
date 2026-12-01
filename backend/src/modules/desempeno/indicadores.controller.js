@@ -19,7 +19,7 @@ async function ventasComparativoController(req, res, next) {
   try {
     const { periodos, vendedor } = req.query;
     const rol = req.usuario.rol;
-    const idVendedor = vendedor ? parseInt(vendedor) : null;
+    const idVendedor = vendedor === undefined ? null : vendedor;
 
     const resultado = await obtenerVentasComparativoService(periodos, idVendedor, rol);
     return success(res, resultado);
@@ -35,7 +35,7 @@ async function paretoProductosController(req, res, next) {
   try {
     const { desde, hasta, vendedor, formato } = req.query;
     const rol = req.usuario.rol;
-    const idVendedor = vendedor ? parseInt(vendedor) : null;
+    const idVendedor = vendedor === undefined ? null : vendedor;
 
     const resultado = await obtenerParetoProductosService(
       desde, hasta, idVendedor, formato, rol

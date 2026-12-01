@@ -56,6 +56,8 @@ router.patch(
 router.get(
   '/ventas/:id/comprobante.pdf',
   authenticateToken,
+  validarConfirmarVenta,
+  validarCampos,
   obtenerComprobanteController
 );
 
@@ -102,6 +104,8 @@ router.patch(
 router.get(
   '/ventas/:id',
   authenticateToken,
+  validarConfirmarVenta,
+  validarCampos,
   obtenerVentaController
 );
 

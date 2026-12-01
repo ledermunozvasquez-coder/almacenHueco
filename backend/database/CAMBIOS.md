@@ -1,7 +1,7 @@
 # CAMBIOS.md — Modificaciones al Esquema Físico
 
 **Proyecto**: Almacén El Hueco (Medellín)  
-**Especs afectadas**: 009-pedidos, 010-creditos-abonos, 011-ventas, 012-desempeno  
+**Especs afectadas**: 001-roles-permisos, 002-gestion-usuarios, 003-gestion-acceso, 004-categorias, 005-productos, 006-proveedores, 007-compras, 008-clientes, 009-pedidos, 010-creditos-abonos, 011-ventas, 012-desempeno
 **Documento único oficial**: este archivo es la única fuente de cambios de base de datos  
 **Estado**: Pendiente de revisión y ejecución sobre base de datos real  
 
@@ -44,6 +44,16 @@ Estas columnas del SQL original se reutilizan sin agregar equivalentes duplicada
 ---
 
 ## 3. Columnas nuevas por tabla
+
+### 3.0 Tabla `Clientes` (coordinación con módulo 008-clientes)
+
+| Columna | Tipo | Justificación | RF | HU | RN | Observación |
+|---------|------|---------------|----|----|-----|-------------|
+| `id_vendedor_asignado` | INT FK → Usuario(id), NULL | Vendedor asignado al cliente; RF-CRE-04 limita al vendedor a los créditos y abonos de sus clientes asignados | RF-CRE-04 | HU-81 | — | Pertenece al módulo 008-clientes. Coordinar con ese responsable antes de ejecutar ALTER TABLE. |
+
+**Nota**: Esta columna es requerida por el módulo 010 (RF-CRE-04) pero su definición y población pertenecen al módulo 008-clientes.
+
+---
 
 ### 3.1 Tabla `Producto`
 
@@ -223,7 +233,22 @@ Estas columnas del SQL original se reutilizan sin agregar equivalentes duplicada
 
 ---
 
-## 7. Pendientes de decisión (no implementar como regla definitiva)
+## 7. Entidades lógicas pendientes de definición física
+
+Las siguientes entidades aparecen en las Specs/código, pero no tienen una definición física aprobada ni están en el `schema.sql` vigente. Se documentan aquí como bloqueos; esta sección no autoriza crear tablas ni ejecutar migraciones.
+
+| Entidad | Atributos establecidos por la fuente | Fuente | Impacto |
+|---|---|---|---|
+| `HistorialCategoria` | `id_historial`, `id_categoria`, `nombre_anterior`, `descripcion_anterior`, `id_usuario`, `fecha` | Spec 004 | Historial/restauración de categorías |
+| `ImagenProducto` | `id_imagen`, `id_producto`, `url`, `orden` | Spec 005 | Persistencia de metadatos de imágenes |
+| `TokenRecuperacion` | `id_token`, `id_usuario`, `token_hash`, `expira_en`, `usado` | Spec 003 | Recuperación segura de contraseña |
+| `HistorialCambios` | `tabla`, `id_registro`, `accion`, valores anterior/nuevo, usuario y fecha | Utilidad existente; confirmar contrato con el equipo | Auditoría transversal |
+
+No se ha aplicado DDL ni se han modificado datos. Para activar las funciones dependientes, el equipo debe aprobar y documentar las claves foráneas, comportamiento al eliminar entidades y orden de despliegue. El estado de `Compras` sigue sujeto a la decisión de la sección de bloqueos: no se añade aquí.
+
+---
+
+## 8. Pendientes de decisión (no implementar como regla definitiva)
 
 | ID | Qué falta | Impacto |
 |----|-----------|---------|

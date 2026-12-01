@@ -5,7 +5,6 @@
 
 const {
   registrarAbonoBodega,
-  registrarAbonoCliente,
   verificarAbonoService,
   listarAbonosService,
   obtenerAbonoPorIdService,
@@ -35,11 +34,15 @@ async function registrarAbonoBodegaController(req, res, next) {
  */
 async function registrarAbonoClienteController(req, res, next) {
   try {
-    const { id } = req.params;
-    const datosAbono = { ...req.body, id_pedido: parseInt(id), id_cliente: req.usuario.id };
-    const Usuario_id = req.usuario.id;
-    const abono = await registrarAbonoCliente(datosAbono, Usuario_id);
-    return created(res, abono);
+    if (req.usuario.rol !== 'Cliente') {
+      return error(res, 403, 'ACCESS_DENIED', 'Este recurso está disponible solo para el Cliente');
+    }
+    return error(
+      res,
+      501,
+      'CLIENTE_NO_VINCULADO',
+      'No se puede asociar el usuario autenticado con un cliente: falta definir el contrato con el módulo 008'
+    );
   } catch (err) {
     next(err);
   }
@@ -108,7 +111,7 @@ async function obtenerMisAbonosController(req, res, next) {
 async function obtenerAbonoController(req, res, next) {
   try {
     const { id } = req.params;
-    const abono = await obtenerAbonoPorIdService(parseInt(id));
+    const abono = await obtenerAbonoPorIdService(parseInt(id), req.usuario.rol, req.usuario.id);
     if (!abono) {
       return error(res, 404, 'ABONO_NO_ENCONTRADO', 'Abono no encontrado');
     }
@@ -126,7 +129,9 @@ async function anularAbonoController(req, res, next) {
     const { id } = req.params;
     const { motivo_anulacion } = req.body;
     const Usuario_id = req.usuario.id;
-    const abono = await anularAbonoService(parseInt(id), motivo_anulacion, Usuario_id);
+    const abono = await anularAbonoService(
+      parseInt(id), motivo_anulacion, Usuario_id, req.usuario.rol
+    );
     return success(res, abono);
   } catch (err) {
     next(err);

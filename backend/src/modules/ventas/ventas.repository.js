@@ -8,13 +8,13 @@ const { pool } = require('../../config/db');
 /**
  * Crear una venta en proceso (no confirmada).
  */
-async function crearVenta(datosVenta) {
+async function crearVenta(datosVenta, connection = pool) {
   const {
     Clientes_id, id_vendedor, metodo_pago, subtotal, iva, total,
     id_pedido, tipo_transaccion, estado = 'en_proceso'
   } = datosVenta;
 
-  const [resultado] = await pool.query(
+  const [resultado] = await connection.query(
     `INSERT INTO Ventas (
       codigo, valor_total, pago, saldo_pendiente, fecha_creacion,
       fecha_actualizacion, tipo_transaccion, estado, Clientes_id,
@@ -34,18 +34,18 @@ async function crearVenta(datosVenta) {
 /**
  * Agregar productos a una venta en proceso.
  */
-async function agregarProductoVenta(idVenta, producto, idVendedor) {
+async function agregarProductoVenta(idVenta, producto, idVendedor, connection = pool) {
   const { Producto_id, cantidad, precio_unitario } = producto;
   const precio_total = precio_unitario * cantidad;
 
-  const [resultado] = await pool.query(
-    `INSERT INTO Detalle_Venta (cantidad, precio_unitario, precio_total, Ventas_id, Producto_id, costo_unitario)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [cantidad, precio_unitario, precio_total, idVenta, Producto_id, precio_unitario]
+  const [resultado] = await connection.query(
+    `INSERT INTO Detalle_Venta (cantidad, precio_unitario, precio_total, Ventas_id, Producto_id)
+     VALUES (?, ?, ?, ?, ?)`,
+    [cantidad, precio_unitario, precio_total, idVenta, Producto_id]
   );
 
   // Recalcular totales de la venta
-  const [detalles] = await pool.query(
+  const [detalles] = await connection.query(
     `SELECT precio_total FROM Detalle_Venta WHERE Ventas_id = ?`,
     [idVenta]
   );
@@ -54,7 +54,7 @@ async function agregarProductoVenta(idVenta, producto, idVendedor) {
   const nuevoIva = Math.round(nuevoSubtotal * 0.19 * 100) / 100; // IVA pendiente TBD-04
   const nuevoTotal = nuevoSubtotal + nuevoIva;
 
-  await pool.query(
+  await connection.query(
     `UPDATE Ventas SET subtotal = ?, iva = ?, valor_total = ?, fecha_actualizacion = NOW() WHERE id = ?`,
     [nuevoSubtotal, nuevoIva, nuevoTotal, idVenta]
   );
@@ -65,14 +65,14 @@ async function agregarProductoVenta(idVenta, producto, idVendedor) {
 /**
  * Quitar un producto de una venta en proceso.
  */
-async function quitarProductoVenta(idVenta, idProducto) {
-  await pool.query(
+async function quitarProductoVenta(idVenta, idProducto, connection = pool) {
+  await connection.query(
     `DELETE FROM Detalle_Venta WHERE Ventas_id = ? AND Producto_id = ?`,
     [idVenta, idProducto]
   );
 
   // Recalcular totales
-  const [detalles] = await pool.query(
+  const [detalles] = await connection.query(
     `SELECT precio_total FROM Detalle_Venta WHERE Ventas_id = ?`,
     [idVenta]
   );
@@ -81,7 +81,7 @@ async function quitarProductoVenta(idVenta, idProducto) {
   const nuevoIva = Math.round(nuevoSubtotal * 0.19 * 100) / 100;
   const nuevoTotal = nuevoSubtotal + nuevoIva;
 
-  await pool.query(
+  await connection.query(
     `UPDATE Ventas SET subtotal = ?, iva = ?, valor_total = ?, fecha_actualizacion = NOW() WHERE id = ?`,
     [nuevoSubtotal, nuevoIva, nuevoTotal, idVenta]
   );
@@ -90,18 +90,19 @@ async function quitarProductoVenta(idVenta, idProducto) {
 /**
  * Obtener una venta por ID con sus detalles.
  */
-async function obtenerVentaPorId(idVenta) {
-  const [ventas] = await pool.query(
+async function obtenerVentaPorId(idVenta, connection = pool, bloquear = false) {
+  const lockClause = bloquear && connection !== pool ? ' FOR UPDATE' : '';
+  const [ventas] = await connection.query(
     `SELECT v.*, cl.primer_nombre AS cliente_nombre, u.primer_nombre AS vendedor_nombre
      FROM Ventas v
      JOIN Clientes cl ON v.Clientes_id = cl.id
      LEFT JOIN Usuario u ON v.id_vendedor = u.id
-     WHERE v.id = ?`,
+     WHERE v.id = ?${lockClause}`,
     [idVenta]
   );
   if (ventas.length === 0) return null;
 
-  const [detalles] = await pool.query(
+  const [detalles] = await connection.query(
     `SELECT dv.*, pr.nombre AS producto_nombre
      FROM Detalle_Venta dv
      JOIN Producto pr ON dv.Producto_id = pr.id
@@ -124,7 +125,7 @@ async function listarVentas({ page = 1, limit = 10, desde, hasta, cliente, estad
     params.push(desde);
   }
   if (hasta) {
-    where += ' AND v.fecha_creacion <= ?';
+    where += ' AND v.fecha_creacion < DATE_ADD(?, INTERVAL 1 DAY)';
     params.push(hasta);
   }
   if (cliente) {
@@ -164,9 +165,10 @@ async function listarVentas({ page = 1, limit = 10, desde, hasta, cliente, estad
 /**
  * Confirmar una venta (descontar existencias).
  */
-async function confirmarVenta(idVenta, idVendedor) {
-  const [resultado] = await pool.query(
-    `UPDATE Ventas SET estado = 'confirmada', fecha_actualizacion = NOW() WHERE id = ?`,
+async function confirmarVenta(idVenta, idVendedor, connection = pool) {
+  const [resultado] = await connection.query(
+    `UPDATE Ventas SET estado = 'confirmada', fecha_actualizacion = NOW()
+     WHERE id = ? AND estado = 'en_proceso'`,
     [idVenta]
   );
   return resultado.affectedRows > 0;
@@ -175,9 +177,10 @@ async function confirmarVenta(idVenta, idVendedor) {
 /**
  * Anular una venta (devolver existencias).
  */
-async function anularVenta(idVenta, motivo, idUsuario) {
-  const [resultado] = await pool.query(
-    `UPDATE Ventas SET estado = 'anulada', fecha_actualizacion = NOW() WHERE id = ?`,
+async function anularVenta(idVenta, motivo, idUsuario, connection = pool) {
+  const [resultado] = await connection.query(
+    `UPDATE Ventas SET estado = 'anulada', fecha_actualizacion = NOW()
+     WHERE id = ? AND estado IN ('en_proceso', 'confirmada')`,
     [idVenta]
   );
   return resultado.affectedRows > 0;
@@ -194,7 +197,7 @@ async function obtenerVentasParaIndicadores(desde, hasta) {
      LEFT JOIN Usuario u ON v.id_vendedor = u.id
      WHERE v.estado = 'confirmada'
        AND v.fecha_creacion >= ?
-       AND v.fecha_creacion <= ?
+       AND v.fecha_creacion < DATE_ADD(?, INTERVAL 1 DAY)
      ORDER BY v.fecha_creacion`,
     [desde, hasta]
   );
@@ -215,7 +218,7 @@ async function obtenerVentasPorCategoria(desde, hasta) {
      JOIN Categoria cat ON p.Categoria_id = cat.id
      WHERE v.estado = 'confirmada'
        AND v.fecha_creacion >= ?
-       AND v.fecha_creacion <= ?
+       AND v.fecha_creacion < DATE_ADD(?, INTERVAL 1 DAY)
      GROUP BY cat.id, cat.nombre
      ORDER BY valor_total DESC`,
     [desde, hasta]
@@ -223,14 +226,116 @@ async function obtenerVentasPorCategoria(desde, hasta) {
   return rows;
 }
 
+/**
+ * Obtener el id de inventario de un producto.
+ */
+async function obtenerInventarioIdPorProducto(idProducto, connection = pool) {
+  const [rows] = await connection.query(
+    `SELECT id FROM Inventario WHERE Producto_id = ?`,
+    [idProducto]
+  );
+  return rows[0] ? rows[0].id : null;
+}
+
+/**
+ * Descontar stock físico de un producto por una venta confirmada.
+ * Registra el movimiento de inventario (tipo 'venta').
+ */
+async function obtenerStockDisponible(idProducto, connection = pool, bloquear = false) {
+  const lockClause = bloquear && connection !== pool ? ' FOR UPDATE' : '';
+  const [rows] = await connection.query(
+    `SELECT i.id, i.cantidad, p.stock_reservado,
+            i.cantidad - p.stock_reservado AS stock_disponible
+     FROM Inventario i
+     JOIN Producto p ON p.id = i.Producto_id
+     WHERE p.id = ?${lockClause}`,
+    [idProducto]
+  );
+  return rows[0] || null;
+}
+
+async function obtenerVentaPorPedido(idPedido, connection = pool, bloquear = false) {
+  const lockClause = bloquear && connection !== pool ? ' FOR UPDATE' : '';
+  const [rows] = await connection.query(
+    `SELECT id, estado FROM Ventas
+     WHERE id_pedido = ? AND LOWER(estado) <> 'anulada'
+     LIMIT 1${lockClause}`,
+    [idPedido]
+  );
+  return rows[0] || null;
+}
+
+async function descontarStockVenta(idInventario, cantidad, motivo, idUsuario, connection, reservadoPorPedido = false) {
+  const condition = reservadoPorPedido
+    ? 'i.cantidad >= ?'
+    : 'i.cantidad - p.stock_reservado >= ?';
+  const [resultado] = await connection.query(
+    `UPDATE Inventario i
+     JOIN Producto p ON p.id = i.Producto_id
+     SET i.cantidad = i.cantidad - ?, i.fecha_actualizacion = NOW()
+     WHERE i.id = ? AND ${condition}`,
+    [cantidad, idInventario, cantidad]
+  );
+  if (resultado.affectedRows !== 1) return false;
+  await connection.query(
+    `INSERT INTO Movimiento_Inventario (tipo_movimiento, cantidad, motivo, fecha, Inventario_id, Usuario_id)
+     VALUES ('venta', ?, ?, NOW(), ?, ?)`,
+    [cantidad, motivo, idInventario, idUsuario]
+  );
+  return true;
+}
+
+/**
+ * Devolver stock físico al inventario al anular una venta.
+ * Registra el movimiento de inventario (tipo 'anulacion').
+ */
+async function devolverStockVenta(idInventario, cantidad, motivo, idUsuario, connection) {
+  await connection.query(
+    `UPDATE Inventario SET cantidad = cantidad + ?, fecha_actualizacion = NOW() WHERE id = ?`,
+    [cantidad, idInventario]
+  );
+  await connection.query(
+    `INSERT INTO Movimiento_Inventario (tipo_movimiento, cantidad, motivo, fecha, Inventario_id, Usuario_id)
+     VALUES ('anulacion', ?, ?, NOW(), ?, ?)`,
+    [cantidad, motivo, idInventario, idUsuario]
+  );
+}
+
+async function liberarReservaPedido(idProducto, cantidad, connection) {
+  const [resultado] = await connection.query(
+    `UPDATE Producto SET stock_reservado = stock_reservado - ?
+     WHERE id = ? AND stock_reservado >= ?`,
+    [cantidad, idProducto, cantidad]
+  );
+  return resultado.affectedRows === 1;
+}
+
+async function restaurarReservaPedido(idProducto, cantidad, connection) {
+  const [resultado] = await connection.query(
+    `UPDATE Producto p
+     JOIN Inventario i ON i.Producto_id = p.id
+     SET p.stock_reservado = p.stock_reservado + ?
+     WHERE p.id = ? AND i.cantidad - p.stock_reservado >= ?`,
+    [cantidad, idProducto, cantidad]
+  );
+  return resultado.affectedRows === 1;
+}
+
 module.exports = {
   crearVenta,
   agregarProductoVenta,
   quitarProductoVenta,
   obtenerVentaPorId,
+  obtenerVentaPorPedido,
   listarVentas,
   confirmarVenta,
   anularVenta,
   obtenerVentasParaIndicadores,
-  obtenerVentasPorCategoria
+  obtenerVentasPorCategoria,
+  obtenerInventarioIdPorProducto,
+  obtenerStockDisponible,
+  descontarStockVenta,
+  devolverStockVenta,
+  liberarReservaPedido,
+  restaurarReservaPedido
 };

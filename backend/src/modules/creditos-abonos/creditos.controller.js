@@ -60,7 +60,7 @@ async function listarCreditosController(req, res, next) {
 async function obtenerCreditoController(req, res, next) {
   try {
     const { id } = req.params;
-    const credito = await obtenerCreditoPorIdService(parseInt(id));
+    const credito = await obtenerCreditoPorIdService(parseInt(id), req.usuario.rol, req.usuario.id);
     if (!credito) {
       return error(res, 404, 'CREDITO_NO_ENCONTRADO', 'Crédito no encontrado');
     }
@@ -107,14 +107,14 @@ async function anularCreditoController(req, res, next) {
  */
 async function obtenerMisCreditosController(req, res, next) {
   try {
-    const idCliente = req.query.cliente || req.usuario.id;
+    const idCliente = req.usuario.id;
     const filtros = {
       page: req.query.page,
       limit: req.query.limit,
       q: req.query.q,
       formato: req.query.formato
     };
-    const resultado = await obtenerMisCreditosService(parseInt(idCliente), filtros);
+    const resultado = await obtenerMisCreditosService(parseInt(idCliente), filtros, req.usuario.rol);
     return success(res, resultado.data, resultado.meta);
   } catch (err) {
     next(err);
@@ -127,7 +127,7 @@ async function obtenerMisCreditosController(req, res, next) {
 async function obtenerCreditosPorVencerController(req, res, next) {
   try {
     const dias = parseInt(req.query.dias) || 5;
-    const creditos = await obtenerCreditosPorVencerService(dias);
+    const creditos = await obtenerCreditosPorVencerService(dias, req.usuario.rol);
     return success(res, creditos);
   } catch (err) {
     next(err);

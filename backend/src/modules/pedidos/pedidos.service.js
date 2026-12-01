@@ -15,12 +15,25 @@ const {
   obtenerPedidosVencidos,
   obtenerPedidosPorVencer,
   obtenerStockDisponible,
-  actualizarStockReservado,
+  reservarStock,
+  liberarStock,
   registrarMovimientoInventario,
   obtenerInventarioIdPorProducto
 } = require('./pedidos.repository');
 
 const { generarCodigo } = require('../../utils/codigo');
+
+/**
+ * Contrato de integración con el módulo 010 (Créditos y abonos).
+ * Mientras el módulo 010 esté disponible en este mismo monolito, se usan sus
+ * repositorios directamente. En el futuro (si se separan servicios) este es el
+ * punto de conexión a documentar con el equipo de 010.
+ */
+const {
+  obtenerCreditoActivoPorCliente
+} = require('../creditos-abonos/creditos.repository');
+
+const { actualizarSaldoCredito } = require('../creditos-abonos/abonos.repository');
 
 /**
  * Crear un pedido (HU-67, HU-68).
@@ -36,9 +49,26 @@ async function crearPedido({ Clientes_id, Usuario_id, metodo_pago, subtotal, iva
   try {
     await connection.beginTransaction();
 
-    // Validar stock disponible para cada producto (RN-14)
+    const detallesPorProducto = new Map();
     for (const detalle of detalles) {
-      const stock = await obtenerStockDisponible(detalle.Producto_id);
+      const existente = detallesPorProducto.get(Number(detalle.Producto_id));
+      if (existente) {
+        existente.cantidad += Number(detalle.cantidad);
+        existente.precio_total = existente.cantidad * Number(existente.precio_unitario);
+      } else {
+        detallesPorProducto.set(Number(detalle.Producto_id), {
+          ...detalle,
+          cantidad: Number(detalle.cantidad),
+          precio_unitario: Number(detalle.precio_unitario),
+          precio_total: Number(detalle.precio_unitario) * Number(detalle.cantidad)
+        });
+      }
+    }
+    const detallesNormalizados = Array.from(detallesPorProducto.values());
+
+    // Validar stock disponible para cada producto (RN-14)
+    for (const detalle of detallesNormalizados) {
+      const stock = await obtenerStockDisponible(detalle.Producto_id, connection, true);
       if (!stock) {
         const error = new Error(`Producto ${detalle.Producto_id} no tiene inventario`);
         error.statusCode = 400;
@@ -55,33 +85,40 @@ async function crearPedido({ Clientes_id, Usuario_id, metodo_pago, subtotal, iva
       }
     }
 
-    // Validar que no haya productos duplicados en el mismo pedido (RN-14: actualizar cantidad)
-    const productosVistos = new Set();
-    for (const detalle of detalles) {
-      if (productosVistos.has(detalle.Producto_id)) {
-        const error = new Error(`Producto ${detalle.Producto_id} duplicado en el pedido`);
-        error.statusCode = 422;
-        error.errorCode = 'PRODUCTO_DUPLICADO';
+    // Validar cupo de crédito si metodo_pago es credito (RF-PED-03, RN-17)
+    let creditoActivo = null;
+    if (metodo_pago === 'credito') {
+      creditoActivo = await obtenerCreditoActivoPorCliente(Clientes_id, connection, true);
+      if (!creditoActivo) {
+        const error = new Error(`El cliente ${Clientes_id} no tiene un crédito habilitado`);
+        error.statusCode = 409;
+        error.errorCode = 'CREDITO_NO_HABILITADO';
         throw error;
       }
-      productosVistos.add(detalle.Producto_id);
-    }
-
-    // Validar cupo de crédito si metodo_pago es credito (RF-PED-03)
-    if (metodo_pago === 'credito') {
-      // TODO: Validar contra módulo 010 (créditos) cuando esté disponible
-      // Por ahora se asume que el cupo es validado por el módulo de créditos
+      const cupoDisponible = parseFloat(creditoActivo.cupo_maximo) - parseFloat(creditoActivo.saldo_pendiente);
+      if (cupoDisponible < parseFloat(total)) {
+        const error = new Error(`Cupo de crédito insuficiente. Disponible: ${cupoDisponible}, requerido: ${total}`);
+        error.statusCode = 409;
+        error.errorCode = 'CUPO_INSUFICIENTE';
+        throw error;
+      }
     }
 
     // Crear pedido y detalles
     const idPedido = await crearPedidoConDetalles({
       Clientes_id, Usuario_id, metodo_pago, subtotal, iva, total, requiere_envio,
-      observaciones, detalles
+      observaciones, detalles: detallesNormalizados
     }, connection);
 
+    // Si es a crédito, cargar el total al saldo del crédito en la misma transacción (RN-17)
+    if (creditoActivo) {
+      const nuevoSaldoCredito = parseFloat(creditoActivo.saldo_pendiente) + parseFloat(total);
+      await actualizarSaldoCredito(creditoActivo.id, nuevoSaldoCredito, connection);
+    }
+
     // Registrar movimientos de inventario (reserva)
-    for (const detalle of detalles) {
-      const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id);
+    for (const detalle of detallesNormalizados) {
+      const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id, connection);
       if (invId) {
         await registrarMovimientoInventario(
           invId, 'separacion', detalle.cantidad,
@@ -114,7 +151,7 @@ async function agregarProductosPedido(idPedido, productos, Usuario_id) {
   try {
     await connection.beginTransaction();
 
-    const pedido = await obtenerPedidoPorId(idPedido);
+    const pedido = await obtenerPedidoPorId(idPedido, connection, true);
     if (!pedido) {
       const error = new Error('Pedido no encontrado');
       error.statusCode = 404;
@@ -138,45 +175,66 @@ async function agregarProductosPedido(idPedido, productos, Usuario_id) {
 
     for (const producto of productos) {
       const { Producto_id, cantidad } = producto;
+      // El precio unitario se recibe del cliente (calculado por el módulo 005 según tipo de cliente).
+      const precioUnitario = producto.precio_unitario;
 
       if (detallesExistentes[Producto_id]) {
-        // Actualizar cantidad existente (RN-14)
-        const nuevaCantidad = detallesExistentes[Producto_id].cantidad + cantidad;
-        const stock = await obtenerStockDisponible(Producto_id);
-        if (stock.stock_disponible < cantidad) {
-          const error = new Error(`Stock insuficiente para producto ${Producto_id}`);
+        // Actualizar cantidad existente (RN-14): no se duplica, se suma la cantidad
+        const detalleExistente = detallesExistentes[Producto_id];
+        const nuevaCantidad = detalleExistente.cantidad + cantidad;
+
+        // Validar disponibilidad para las unidades adicionales (RN-14)
+        const stock = await obtenerStockDisponible(Producto_id, connection, true);
+        if (!stock || stock.stock_disponible < cantidad) {
+          const error = new Error(`Stock insuficiente para producto ${Producto_id}. Disponible: ${stock ? stock.stock_disponible : 0}`);
           error.statusCode = 409;
           error.errorCode = 'STOCK_INSUFICIENTE';
           throw error;
         }
+
         await connection.query(
           `UPDATE Detalle_pedido SET cantidad = ?, precio_total = ? WHERE Pedidos_id = ? AND Producto_id = ?`,
-          [nuevaCantidad, nuevaCantidad * detallesExistentes[Producto_id].precio_unitario, idPedido, Producto_id]
+          [nuevaCantidad, nuevaCantidad * detalleExistente.precio_unitario, idPedido, Producto_id]
         );
-        await actualizarStockReservado(Producto_id, detallesExistentes[Producto_id].stock_reservado || 0, connection);
-      } else {
-        const stock = await obtenerStockDisponible(Producto_id);
-        if (!stock || stock.stock_disponible < cantidad) {
+        detalleExistente.cantidad = nuevaCantidad;
+
+        // Incrementar reserva por las unidades adicionales (stock_reservado += cantidad)
+        if (!await reservarStock(Producto_id, cantidad, connection)) {
           const error = new Error(`Stock insuficiente para producto ${Producto_id}`);
           error.statusCode = 409;
           error.errorCode = 'STOCK_INSUFICIENTE';
           throw error;
         }
-        // Obtener precio del producto (TODO: consumir de módulo 005)
-        const [rows] = await connection.query(
-          `SELECT precio_venta FROM Producto WHERE id = ?`, [Producto_id]
-        );
-        const precioUnitario = rows[0] ? rows[0].precio_venta : 0;
+      } else {
+        // Nuevo producto en el pedido
+        const stock = await obtenerStockDisponible(Producto_id, connection, true);
+        if (!stock || stock.stock_disponible < cantidad) {
+          const error = new Error(`Stock insuficiente para producto ${Producto_id}. Disponible: ${stock ? stock.stock_disponible : 0}`);
+          error.statusCode = 409;
+          error.errorCode = 'STOCK_INSUFICIENTE';
+          throw error;
+        }
 
         await connection.query(
           `INSERT INTO Detalle_pedido (Producto_id, cantidad, precio_unitario, precio_total, Pedidos_id)
            VALUES (?, ?, ?, ?, ?)`,
           [Producto_id, cantidad, precioUnitario, precioUnitario * cantidad, idPedido]
         );
+
+        // Reservar las unidades (stock_reservado += cantidad)
+        if (!await reservarStock(Producto_id, cantidad, connection)) {
+          const error = new Error(`Stock insuficiente para producto ${Producto_id}`);
+          error.statusCode = 409;
+          error.errorCode = 'STOCK_INSUFICIENTE';
+          throw error;
+        }
+      }
+      if (!detallesExistentes[Producto_id]) {
+        detallesExistentes[Producto_id] = { Producto_id, cantidad, precio_unitario: precioUnitario };
       }
 
-      // Actualizar stock_reservado
-      const invId = await obtenerInventarioIdPorProducto(Producto_id);
+      // Registrar movimiento de inventario (separación)
+      const invId = await obtenerInventarioIdPorProducto(Producto_id, connection);
       if (invId) {
         await registrarMovimientoInventario(
           invId, 'separacion', cantidad,
@@ -186,23 +244,16 @@ async function agregarProductosPedido(idPedido, productos, Usuario_id) {
       }
     }
 
-    // Recalcular totales del pedido
-    let nuevoSubtotal = 0, nuevoIva = 0, nuevoTotal = 0;
-    for (const d of pedido.detalles) {
-      nuevoSubtotal += parseFloat(d.precio_total);
+    // Recalcular totales del pedido a partir de los detalles finales (evita doble conteo)
+    const [detallesFinales] = await connection.query(
+      `SELECT precio_total FROM Detalle_pedido WHERE Pedidos_id = ?`, [idPedido]
+    );
+    let nuevoSubtotal = 0;
+    for (const d of detallesFinales) {
+      nuevoSubtotal += parseFloat(d.precio_total || 0);
     }
-    // Agregar productos nuevos
-    for (const p of productos) {
-      const [rows] = await connection.query(
-        `SELECT precio_total FROM Detalle_pedido WHERE Pedidos_id = ? AND Producto_id = ?`,
-        [idPedido, p.Producto_id]
-      );
-      if (rows.length > 0) {
-        nuevoSubtotal += parseFloat(rows[0].precio_total);
-      }
-    }
-    nuevoIva = Math.round(nuevoSubtotal * 0.19 * 100) / 100; // IVA 19% pendiente TBD-04
-    nuevoTotal = nuevoSubtotal + nuevoIva;
+    const nuevoIva = Math.round(nuevoSubtotal * 0.19 * 100) / 100; // IVA 19% pendiente TBD-04
+    const nuevoTotal = nuevoSubtotal + nuevoIva;
 
     await connection.query(
       `UPDATE Pedidos SET subtotal = ?, iva = ?, total = ?, saldo = ?, fecha_actualizacion = NOW() WHERE id = ?`,
@@ -231,7 +282,7 @@ async function quitarProductoPedido(idPedido, idProducto, Usuario_id) {
   try {
     await connection.beginTransaction();
 
-    const pedido = await obtenerPedidoPorId(idPedido);
+    const pedido = await obtenerPedidoPorId(idPedido, connection, true);
     if (!pedido) {
       const error = new Error('Pedido no encontrado');
       error.statusCode = 404;
@@ -262,7 +313,13 @@ async function quitarProductoPedido(idPedido, idProducto, Usuario_id) {
     );
 
     // Liberar stock_reservado
-    const invId = await obtenerInventarioIdPorProducto(idProducto);
+    if (!await liberarStock(idProducto, detalle.cantidad, connection)) {
+      const error = new Error(`La reserva de stock del producto ${idProducto} es inconsistente`);
+      error.statusCode = 409;
+      error.errorCode = 'RESERVA_INCONSISTENTE';
+      throw error;
+    }
+    const invId = await obtenerInventarioIdPorProducto(idProducto, connection);
     if (invId) {
       await registrarMovimientoInventario(
         invId, 'liberacion', detalle.cantidad,
@@ -308,7 +365,7 @@ async function cambiarEstadoPedido(idPedido, nuevoEstado, Usuario_id, datosAdici
   try {
     await connection.beginTransaction();
 
-    const pedido = await obtenerPedidoPorId(idPedido);
+    const pedido = await obtenerPedidoPorId(idPedido, connection, true);
     if (!pedido) {
       const error = new Error('Pedido no encontrado');
       error.statusCode = 404;
@@ -351,30 +408,35 @@ async function cambiarEstadoPedido(idPedido, nuevoEstado, Usuario_id, datosAdici
       datosActualizar.fecha_confirmacion = new Date();
       const vence = new Date();
       vence.setHours(vence.getHours() + 24);
-      datosActualizar.vence_pago_en = vence; // Se usa fecha_vencimiento existente
+      datosActualizar.fecha_vencimiento = vence;
     }
 
     // Descontar stock físico y liberar reserva al entregar/enviar
     if (['entregado', 'enviado'].includes(nuevoEstado)) {
       for (const detalle of pedido.detalles) {
-        const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id);
-        if (invId) {
-          // Descontar stock físico
-          await connection.query(
-            `UPDATE Inventario SET cantidad = GREATEST(cantidad - ?, 0) WHERE id = ?`,
-            [detalle.cantidad, invId]
-          );
-          // Liberar reserva
-          await connection.query(
-            `UPDATE Producto SET stock_reservado = GREATEST(stock_reservado - ?, 0) WHERE id = ?`,
-            [detalle.cantidad, detalle.Producto_id]
-          );
-          await registrarMovimientoInventario(
-            invId, 'salida', detalle.cantidad,
-            `Despacho del pedido ${pedido.codigo || idPedido}`,
-            Usuario_id, connection
-          );
+        const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id, connection);
+        if (!invId) {
+          const error = new Error(`Producto ${detalle.Producto_id} no tiene inventario`);
+          error.statusCode = 409;
+          error.errorCode = 'PRODUCTO_SIN_INVENTARIO';
+          throw error;
         }
+        const [descuento] = await connection.query(
+          `UPDATE Inventario SET cantidad = cantidad - ?, fecha_actualizacion = NOW()
+           WHERE id = ? AND cantidad >= ?`,
+          [detalle.cantidad, invId, detalle.cantidad]
+        );
+        if (descuento.affectedRows !== 1 || !await liberarStock(detalle.Producto_id, detalle.cantidad, connection)) {
+          const error = new Error(`Existencia o reserva insuficiente para producto ${detalle.Producto_id}`);
+          error.statusCode = 409;
+          error.errorCode = 'STOCK_INSUFICIENTE';
+          throw error;
+        }
+        await registrarMovimientoInventario(
+          invId, 'salida', detalle.cantidad,
+          `Despacho del pedido ${pedido.codigo || idPedido}`,
+          Usuario_id, connection
+        );
       }
     }
 
@@ -408,7 +470,7 @@ async function anularPedidoService(idPedido, motivo_anulacion, Usuario_id) {
   try {
     await connection.beginTransaction();
 
-    const pedido = await obtenerPedidoPorId(idPedido);
+    const pedido = await obtenerPedidoPorId(idPedido, connection, true);
     if (!pedido) {
       const error = new Error('Pedido no encontrado');
       error.statusCode = 404;
@@ -425,18 +487,36 @@ async function anularPedidoService(idPedido, motivo_anulacion, Usuario_id) {
       throw error;
     }
 
-    // Devolver abonos como saldo a favor (RF-PED-19)
-    // TODO: Implementar con módulo 010 cuando esté disponible
+    if (Number(pedido.total_abonado || 0) > 0) {
+      const error = new Error('La devolución de abonos al anular pedidos requiere una regla aprobada');
+      error.statusCode = 409;
+      error.errorCode = 'DEVOLUCION_ABONOS_PENDIENTE';
+      throw error;
+    }
+
+    if (pedido.metodo_pago === 'credito') {
+      const credito = await obtenerCreditoActivoPorCliente(pedido.Clientes_id, connection, true);
+      const saldoCreditoCentavos = Math.round(Number(credito && credito.saldo_pendiente) * 100);
+      const totalPedidoCentavos = Math.round(Number(pedido.total) * 100);
+      if (!credito || !Number.isFinite(saldoCreditoCentavos) ||
+          !Number.isFinite(totalPedidoCentavos) || saldoCreditoCentavos < totalPedidoCentavos) {
+        const error = new Error('No se pudo reconciliar el saldo del crédito asociado al pedido');
+        error.statusCode = 409;
+        error.errorCode = 'SALDO_CREDITO_INCONSISTENTE';
+        throw error;
+      }
+      await actualizarSaldoCredito(
+        credito.id,
+        (saldoCreditoCentavos - totalPedidoCentavos) / 100,
+        connection
+      );
+    }
 
     await anularPedido(idPedido, motivo_anulacion, connection);
 
-    // Liberar stock_reservado (no tocar Inventario.cantidad si no se entregó)
+    // anularPedido libera la reserva en esta misma transacción.
     for (const detalle of pedido.detalles) {
-      await connection.query(
-        `UPDATE Producto SET stock_reservado = GREATEST(stock_reservado - ?, 0) WHERE id = ?`,
-        [detalle.cantidad, detalle.Producto_id]
-      );
-      const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id);
+      const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id, connection);
       if (invId) {
         await registrarMovimientoInventario(
           invId, 'liberacion', detalle.cantidad,
@@ -466,7 +546,7 @@ async function registrarEnvioPedido(idPedido, transportadora, numero_guia, Usuar
   try {
     await connection.beginTransaction();
 
-    const pedido = await obtenerPedidoPorId(idPedido);
+    const pedido = await obtenerPedidoPorId(idPedido, connection, true);
     if (!pedido) {
       const error = new Error('Pedido no encontrado');
       error.statusCode = 404;
@@ -479,6 +559,39 @@ async function registrarEnvioPedido(idPedido, transportadora, numero_guia, Usuar
       error.statusCode = 409;
       error.errorCode = 'SALDO_PENDIENTE';
       throw error;
+    }
+
+    if (pedido.estado !== 'preparando') {
+      const error = new Error(`No se puede registrar un envío desde el estado ${pedido.estado}`);
+      error.statusCode = 409;
+      error.errorCode = 'ESTADO_NO_PERMITIDO';
+      throw error;
+    }
+
+    for (const detalle of pedido.detalles) {
+      const invId = await obtenerInventarioIdPorProducto(detalle.Producto_id, connection);
+      if (!invId) {
+        const error = new Error(`Producto ${detalle.Producto_id} no tiene inventario`);
+        error.statusCode = 409;
+        error.errorCode = 'PRODUCTO_SIN_INVENTARIO';
+        throw error;
+      }
+      const [descuento] = await connection.query(
+        `UPDATE Inventario SET cantidad = cantidad - ?, fecha_actualizacion = NOW()
+         WHERE id = ? AND cantidad >= ?`,
+        [detalle.cantidad, invId, detalle.cantidad]
+      );
+      if (descuento.affectedRows !== 1 || !await liberarStock(detalle.Producto_id, detalle.cantidad, connection)) {
+        const error = new Error(`Existencia o reserva insuficiente para producto ${detalle.Producto_id}`);
+        error.statusCode = 409;
+        error.errorCode = 'STOCK_INSUFICIENTE';
+        throw error;
+      }
+      await registrarMovimientoInventario(
+        invId, 'salida', detalle.cantidad,
+        `Despacho del pedido ${pedido.codigo || idPedido}`,
+        Usuario_id, connection
+      );
     }
 
     const exito = await registrarEnvio(idPedido, transportadora, numero_guia, true, connection);

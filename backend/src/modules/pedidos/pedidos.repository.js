@@ -40,11 +40,13 @@ async function crearPedidoConDetalles(datosPedido, connection) {
       [detalle.Producto_id, detalle.cantidad, detalle.precio_unitario, detalle.precio_total, idPedido]
     );
 
-    // Reservar stock en Producto.stock_reservado
-    await connection.query(
-      `UPDATE Producto SET stock_reservado = stock_reservado + ? WHERE id = ?`,
-      [detalle.cantidad, detalle.Producto_id]
-    );
+    const reservado = await reservarStock(detalle.Producto_id, detalle.cantidad, connection);
+    if (!reservado) {
+      const error = new Error(`Stock insuficiente para producto ${detalle.Producto_id}`);
+      error.statusCode = 409;
+      error.errorCode = 'STOCK_INSUFICIENTE';
+      throw error;
+    }
   }
 
   return idPedido;
@@ -53,19 +55,20 @@ async function crearPedidoConDetalles(datosPedido, connection) {
 /**
  * Obtener un pedido por ID con sus detalles.
  */
-async function obtenerPedidoPorId(idPedido) {
-  const [pedidos] = await pool.query(
+async function obtenerPedidoPorId(idPedido, connection = pool, bloquear = false) {
+  const lockClause = bloquear && connection !== pool ? ' FOR UPDATE' : '';
+  const [pedidos] = await connection.query(
     `SELECT p.*, c.primer_nombre AS cliente_nombre, u.primer_nombre AS vendedor_nombre
      FROM Pedidos p
      JOIN Clientes c ON p.Clientes_id = c.id
      JOIN Usuario u ON p.Usuario_id = u.id
-     WHERE p.id = ?`,
+     WHERE p.id = ?${lockClause}`,
     [idPedido]
   );
 
   if (pedidos.length === 0) return null;
 
-  const [detalles] = await pool.query(
+  const [detalles] = await connection.query(
     `SELECT dp.*, pr.nombre AS producto_nombre
      FROM Detalle_pedido dp
      JOIN Producto pr ON dp.Producto_id = pr.id
@@ -139,9 +142,11 @@ async function obtenerPedidosDeCliente(idCliente, { page = 1, limit = 10 }) {
 
 /**
  * Actualizar el estado de un pedido.
+ * datosAdicionales puede incluir: fecha_confirmacion, fecha_vencimiento,
+ * total_abonado, saldo.
  */
-async function actualizarEstadoPedido(idPedido, estado, datosAdicionales = {}) {
-  const { fecha_confirmacion, total_abonado, saldo } = datosAdicionales;
+async function actualizarEstadoPedido(idPedido, estado, datosAdicionales = {}, connection = pool) {
+  const { fecha_confirmacion, fecha_vencimiento, total_abonado, saldo } = datosAdicionales;
 
   let query = `UPDATE Pedidos SET estado = ?, fecha_actualizacion = NOW()`;
   const params = [estado];
@@ -149,6 +154,10 @@ async function actualizarEstadoPedido(idPedido, estado, datosAdicionales = {}) {
   if (estado === 'confirmado' && fecha_confirmacion) {
     query += ', fecha_confirmacion = ?';
     params.push(fecha_confirmacion);
+  }
+  if (fecha_vencimiento) {
+    query += ', fecha_vencimiento = ?';
+    params.push(fecha_vencimiento);
   }
   if (total_abonado !== undefined) {
     query += ', total_abonado = ?';
@@ -162,7 +171,7 @@ async function actualizarEstadoPedido(idPedido, estado, datosAdicionales = {}) {
   query += ' WHERE id = ?';
   params.push(idPedido);
 
-  const [resultado] = await pool.query(query, params);
+  const [resultado] = await connection.query(query, params);
   return resultado.affectedRows > 0;
 }
 
@@ -185,18 +194,21 @@ async function anularPedido(idPedido, motivo_anulacion, connection) {
   );
 
   for (const detalle of detalles) {
-    await connection.query(
-      `UPDATE Producto SET stock_reservado = GREATEST(stock_reservado - ?, 0) WHERE id = ?`,
-      [detalle.cantidad, detalle.Producto_id]
-    );
+    const liberado = await liberarStock(detalle.Producto_id, detalle.cantidad, connection);
+    if (!liberado) {
+      const error = new Error(`La reserva de stock del producto ${detalle.Producto_id} es inconsistente`);
+      error.statusCode = 409;
+      error.errorCode = 'RESERVA_INCONSISTENTE';
+      throw error;
+    }
   }
 }
 
 /**
  * Registrar envío de un pedido.
  */
-async function registrarEnvio(idPedido, transportadora, numero_guia, requiere_envio = true) {
-  const [resultado] = await pool.query(
+async function registrarEnvio(idPedido, transportadora, numero_guia, requiere_envio = true, connection = pool) {
+  const [resultado] = await connection.query(
     `UPDATE Pedidos SET requiere_envio = ?, transportadora = ?, numero_guia = ?, fecha_actualizacion = NOW() WHERE id = ?`,
     [requiere_envio ? 1 : 0, transportadora, numero_guia, idPedido]
   );
@@ -239,13 +251,14 @@ async function obtenerPedidosPorVencer(horas = 2) {
 /**
  * Obtener stock disponible de un producto (cantidad - stock_reservado).
  */
-async function obtenerStockDisponible(idProducto) {
-  const [rows] = await pool.query(
+async function obtenerStockDisponible(idProducto, connection = pool, bloquear = false) {
+  const lockClause = bloquear && connection !== pool ? ' FOR UPDATE' : '';
+  const [rows] = await connection.query(
     `SELECT i.cantidad, p.stock_reservado,
             (i.cantidad - p.stock_reservado) AS stock_disponible
      FROM Inventario i
      JOIN Producto p ON i.Producto_id = p.id
-     WHERE p.id = ?`,
+     WHERE p.id = ?${lockClause}`,
     [idProducto]
   );
   return rows[0] || null;
@@ -275,12 +288,33 @@ async function registrarMovimientoInventario(idInventario, tipoMovimiento, canti
 /**
  * Obtener el id de inventario de un producto.
  */
-async function obtenerInventarioIdPorProducto(idProducto) {
-  const [rows] = await pool.query(
+async function obtenerInventarioIdPorProducto(idProducto, connection = pool) {
+  const [rows] = await connection.query(
     `SELECT id FROM Inventario WHERE Producto_id = ?`,
     [idProducto]
   );
   return rows[0] ? rows[0].id : null;
+}
+
+async function reservarStock(idProducto, cantidad, connection) {
+  const [resultado] = await connection.query(
+    `UPDATE Producto p
+     JOIN Inventario i ON i.Producto_id = p.id
+     SET p.stock_reservado = p.stock_reservado + ?
+     WHERE p.id = ? AND i.cantidad - p.stock_reservado >= ?`,
+    [cantidad, idProducto, cantidad]
+  );
+  return resultado.affectedRows === 1;
+}
+
+async function liberarStock(idProducto, cantidad, connection) {
+  const [resultado] = await connection.query(
+    `UPDATE Producto
+     SET stock_reservado = stock_reservado - ?
+     WHERE id = ? AND stock_reservado >= ?`,
+    [cantidad, idProducto, cantidad]
+  );
+  return resultado.affectedRows === 1;
 }
 
 module.exports = {
@@ -294,6 +328,8 @@ module.exports = {
   obtenerPedidosVencidos,
   obtenerPedidosPorVencer,
   obtenerStockDisponible,
+  reservarStock,
+  liberarStock,
   actualizarStockReservado,
   registrarMovimientoInventario,
   obtenerInventarioIdPorProducto

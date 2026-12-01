@@ -25,6 +25,7 @@ const {
 
 const {
   validarCrearPedido,
+  validarCrearPedidoCliente,
   validarAgregarProducto,
   validarQuitarProducto,
   validarCambiarEstado,
@@ -52,7 +53,7 @@ router.post(
 router.post(
   '/clientes/me/pedidos',
   authenticateToken,
-  validarCrearPedido,
+  validarCrearPedidoCliente,
   validarCampos,
   hacerPedidoClienteController
 );
@@ -105,6 +106,15 @@ router.get(
   obtenerMisPedidosController
 );
 
+// --- HU-77: Pedidos por vencer (alerta) ---
+router.get(
+  '/pedidos/por-vencer',
+  authenticateToken,
+  validarObtenerPedidosVencidos,
+  validarCampos,
+  obtenerPedidosPorVencerController
+);
+
 // --- HU-74: Detalle de un pedido ---
 router.get(
   '/pedidos/:id',
@@ -127,15 +137,6 @@ router.get(
   '/pedidos/:id/pdf',
   authenticateToken,
   obtenerPdfPedidoController
-);
-
-// --- HU-77: Pedidos por vencer (alerta) ---
-router.get(
-  '/pedidos/por-vencer',
-  authenticateToken,
-  validarObtenerPedidosVencidos,
-  validarCampos,
-  obtenerPedidosPorVencerController
 );
 
 // --- HU-78: Registrar envío ---
