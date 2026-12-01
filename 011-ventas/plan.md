@@ -1,65 +1,55 @@
-# Plan Técnico — Spec 011: Ventas
+# Plan técnico — Spec 011: Ventas
 
-**Rama**: `011-ventas`  
-**SRS**: §4.11 Ventas (HU-95 – HU-103)  
-**Constitución**: Principios I–VII aplicables  
-**Estado**: Plan para revisión
+**Rama prevista**: `011-ventas`
+**SRS disponible**: v1.0; la Spec detalla HU-95–HU-103.
+**Estado**: consultas y reportes físicos implementados; escrituras bloqueadas
+por brechas del esquema y decisiones tributarias.
 
-## 1. Alcance
+## Alcance implementado
 
-Implementar la gestión de ventas: venta directa en bodega con pago inmediato, facturación de pedidos pagados, precios por margen (mayorista 20%, detal 25%), IVA configurable, comprobante en PDF, consulta, anulación y exportación. Incluye conversión de pedidos en ventas.
+- Listado paginado de ventas y filtros combinables por texto, cliente, fecha,
+  rango de fecha y estado.
+- Detalle de venta con líneas físicas.
+- Reporte PDF y Excel sobre valores físicos existentes, con límite de 10 MiB.
+- Autenticación y autorización de lectura para Administrador/Vendedor; el
+  reporte requiere Administrador con permiso `Gestionar Ventas`.
+- Validaciones y pruebas unitarias con repositorios simulados.
 
-## 2. Endpoints (10 únicos)
+Las rutas para crear, confirmar, agregar/quitar productos, anular, obtener
+comprobante y facturar pedido están conectadas y validan entradas, pero
+responden `501 ESQUEMA_VENTAS_PENDIENTE` cuando son válidas. No se simulan
+escrituras de inventario ni se presenta un comprobante como factura legal.
 
-| # | Método | Ruta | HU | Prioridad |
-|---|--------|------|----|-----------|
-| 1 | POST | `/api/v1/ventas` | HU-95 | P1 |
-| 2 | PATCH | `/api/v1/ventas/:id/confirmacion` | HU-95 | P1 |
-| 3 | GET | `/api/v1/ventas/:id/comprobante.pdf` | HU-95 | P1 |
-| 4 | POST | `/api/v1/ventas/:id/productos` | HU-96 | P1 |
-| 5 | DELETE | `/api/v1/ventas/:id/productos/:idProducto` | HU-97 | P2 |
-| 6 | GET | `/api/v1/ventas?page&limit&desde&hasta&cliente&estado&q&cliente&fecha` | HU-98, HU-99 | P1, P2 |
-| 7 | GET | `/api/v1/reportes/ventas?desde&hasta&cliente&formato&campos` | HU-100, HU-102 | P2, P3 |
-| 8 | PATCH | `/api/v1/ventas/:id/anulacion` | HU-101 | P1 |
-| 9 | GET | `/api/v1/ventas/:id` | HU-102 | P3 |
-| 10 | POST | `/api/v1/pedidos/:id/venta` | HU-103 | P1 |
+## Tablas físicas y relaciones
 
-## 3. Dependencias de módulos compañeros (no implementar)
+Las consultas usan `Ventas`, `Detalle_Venta`, `Clientes`, `Metodos_de_pago` y
+`Producto`. Usan `Ventas.Clientes_id`, `Ventas.Metodos_de_pago_id`,
+`Detalle_Venta.Ventas_id` y `Detalle_Venta.Producto_id`.
 
-| Módulo | Contrato necesario | Estado |
-|--------|-------------------|--------|
-| 005-productos | `GET /api/v1/productos` (precio según tipo de cliente, stock disponible), `GET /api/v1/productos/:id` | Pendiente |
-| 008-clientes | `GET /api/v1/clientes` (tipo, vendedor asignado, estado), `GET /api/v1/clientes/:id` | Pendiente |
-| 009-pedidos | `GET /api/v1/pedidos/:id` (saldo, estado, metodo_pago), ya implementado | Disponible |
-| 003-gestion-acceso | `authenticateToken`, `requirePermission`, `req.usuario` | Pendiente |
+El total reportado procede de `Ventas.valor_total`; la fecha consultada es
+`Ventas.fecha_creacion`. Subtotal, IVA, vendedor, pedido vinculado, costo
+unitario de detalle y motivo de anulación no se exponen como datos disponibles.
 
-## 4. Cambios de base de datos (`backend/database/CAMBIOS.md`)
+## Bloqueos y decisiones pendientes
 
-Columnas nuevas en `Ventas`: `subtotal`, `iva`, `id_vendedor`, `id_pedido`.  
-Columnas nuevas en `Detalle_Venta`: `costo_unitario`.  
-Columnas reutilizadas: `id`, `codigo`, `valor_total` (total), `pago`, `saldo_pendiente`, `fecha_creacion`, `fecha_actualizacion`, `tipo_transaccion` (metodo_pago), `estado`, `Clientes_id`, `Metodos_de_pago_id`, `Credito_id`, `Detalle_Venta.id`, `cantidad`, `precio_unitario`, `precio_total` (subtotal), `Ventas_id`, `Producto_id`.
+Las propuestas de columnas para `Ventas` y `Detalle_Venta` están documentadas
+en `backend/database/CAMBIOS.md` y versionadas en
+`backend/database/migraciones/006_ventas.sql`; dependen de la migración 003 de
+producto/inventario. No se aplican sin aprobación. El inventario central
+tampoco puede registrar salidas seguras mientras `Producto.stock_reservado`
+no exista. Facturar pedidos requiere además saldo y método de pago persistidos.
 
-## 5. Reglas de negocio (RN-)
+`TBD-03/TBD-04` mantiene pendiente definir régimen tributario, tarifa de IVA y
+alcance legal del comprobante. No se inventan porcentajes ni condiciones
+fiscales. El servicio central de inventario ya implementa salidas directas y
+consumo de reservas, pero el endpoint de ventas no las invoca hasta disponer de
+la migración 003 aprobada/aplicada y de los campos de venta. `schema.sql` y
+`seed.sql` no se modificaron; `CAMBIOS.md` mantiene la trazabilidad de las
+propuestas, que no se han aplicado.
 
-- **RN-22**: Precio unitario según tipo de cliente; IVA con tarifa configurada (pendiente TBD-04); total calculado por servidor.
-- **RN-23**: Solo se agregan o quitan productos de una venta en proceso; al confirmar se descuentan existencias; al anular se devuelven.
+## Verificación
 
-## 6. TBD pendientes (no inventar valores)
-
-| ID | Qué falta | Impacto |
-|----|-----------|---------|
-| TBD-03 / TBD-04 / FR-014 | Régimen tributario e IVA aplicable | `iva` calculado pendiente de definición de tarifa |
-
-## 7. Transacciones
-
-Operaciones que modifican varias tablas se ejecutan en transacción:
-- Crear venta: Ventas + Detalle_Venta + Inventario.cantidad (al confirmar)
-- Confirmar venta: Inventario.cantidad descuento + Movimientos
-- Anular venta: Ventas.estado + Inventario.cantidad devolución
-- Facturar pedido: Pedidos + Ventas + Detalle_Venta
-
-## 8. Inventario en ventas
-
-- Al confirmar una venta: se descuenta `Inventario.cantidad` (una sola vez)
-- Si la venta proviene de un pedido ya entregado: el stock ya se descontó al entregar el pedido, no se descuenta dos veces
-- Al anular una venta: se devuelve `Inventario.cantidad`
+Pruebas dirigidas:
+`node --test tests\\venta.model.test.js tests\\ventas.*.test.js`.
+La integración MySQL está preparada y se omite si `RUN_DB_INTEGRATION` no es
+`1`; no se ha verificado conexión real.

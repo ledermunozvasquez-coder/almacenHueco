@@ -19,3 +19,9 @@ Completar el transporte de imágenes de HU-34 en `POST /api/v1/productos/:id/ima
 | `multer` | Procesar cargas `multipart/form-data` con límites de cantidad/tamaño y almacenamiento en disco local, opción elegida para HU-34. |
 
 `PRODUCT_IMAGE_DIR` es configurable. No se ejecutan migraciones ni se alteran datos.
+
+## Estado de implementación — Spec 005
+
+El diseño anterior documenta una alternativa para una fase posterior; no está implementado en la base de código actual. `ImagenProducto` no existe y el esquema aún no se ha aprobado, por lo que el endpoint de imágenes devuelve `501 ESQUEMA_PRODUCTOS_PENDIENTE` antes de guardar archivos. `multer` no está instalado; no se crean archivos sin un registro persistente aprobado ni se cambia el `package.json` para una funcionalidad que no puede completarse. Reabrir esta decisión al aprobar el soporte físico y la ruta de almacenamiento.
+
+Para el alcance actual también se implementan consultas de lectura basadas en las tablas físicas existentes y el servicio central transaccional de inventario. Reservas, salidas, ajustes a la baja y escrituras de producto se mantienen bloqueadas cuando no pueden respetar las reglas de la Spec con el esquema actual. Los detalles de límites, rutas y pruebas quedan en `backend/docs/productos.md`.

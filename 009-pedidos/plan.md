@@ -1,13 +1,15 @@
 # Plan Técnico — Spec 009: Pedidos
 
-**Rama**: `009-pedidos`  
-**SRS**: §4.9 Pedidos (HU-67 – HU-79)  
-**Constitución**: Principios I–VII aplicables  
-**Estado**: Plan para revisión
+**Rama**: `009-pedidos`
+**SRS**: v1.0 disponible; la Spec detalla HU-67 – HU-79
+**Constitución**: Principios I–VII aplicables
+**Estado**: Implementación parcial; las operaciones que requieren columnas
+pendientes responden `501`. La propuesta `backend/database/migraciones/004_pedidos.sql`
+está preparada, no aprobada ni aplicada.
 
 ## 1. Alcance
 
-Implementar la gestión de pedidos de clientes: creación, separación de inventario, cambio de estados, listado, búsqueda, detalle, anulación, PDF, envío por transportadora, informe de pedidos y tarea programada de anulación automática a las 24 horas.
+Implementar las lecturas que el esquema físico permite (listado, búsqueda y detalle) y exponer los endpoints previstos por la Spec. Las operaciones que requieren datos de pago, reservas, auditoría o identidad de cliente no se simulan: responden con error explícito hasta aprobar los cambios de esquema. No se altera `schema.sql` ni `seed.sql`.
 
 ## 2. Endpoints (13 únicos + 1 tarea programada)
 
@@ -29,19 +31,28 @@ Implementar la gestión de pedidos de clientes: creación, separación de invent
 
 **Tarea programada (HU-77)**: ejecutar cada 5 minutos para anular pedidos confirmados sin crédito con saldo pendiente cuyo vencimiento de 24h expiró.
 
-## 3. Dependencias de módulos compañeros (no implementar)
+## 3. Dependencias de módulos
 
 | Módulo | Contrato necesario | Estado |
 |--------|-------------------|--------|
-| 005-productos | `GET /api/v1/productos` (precio según tipo de cliente, stock disponible, stock_reservado), `GET /api/v1/productos/:id` | Pendiente |
-| 008-clientes | `GET /api/v1/clientes` (tipo, vendedor asignado, estado), `GET /api/v1/clientes/:id` | Pendiente |
-| 003-gestion-acceso | `authenticateToken`, `requirePermission`, `req.usuario` | Pendiente |
+| 005-productos | Catálogo/precios y servicio central de inventario | Reserva/liberación/salida central implementadas; requieren migración 003 y backfill de reservas antes de uso |
+| 008-clientes | Cliente, tipo y estado | Consultas/estado físico implementados; falta relación a `Usuario`, dirección y autorización |
+| 003-gestion-acceso | JWT y `req.usuario` | Implementado; el portal propio no puede mapear identidad a `Clientes` |
 
 ## 4. Cambios de base de datos (`backend/database/CAMBIOS.md`)
 
-Columnas nuevas en `Pedidos`: `metodo_pago`, `fecha_confirmacion`, `subtotal`, `iva`, `total`, `total_abonado`, `saldo`, `requiere_envio`, `transportadora`, `numero_guia`, `motivo_anulacion`.  
-Columnas nuevas en `Detalle_pedido`: restricción `UNIQUE(Pedidos_id, Producto_id)`.  
-Columnas nuevas en `Producto`: `stock_reservado` (requiere coordinación con Spec 005).
+La propuesta de `CAMBIOS.md` está versionada en
+`backend/database/migraciones/004_pedidos.sql` y depende de la migración 003 de
+producto/inventario. Ambas siguen pendientes de aprobación/aplicación. Entre
+las dependencias: `Pedidos.metodo_pago`, `fecha_confirmacion`, `subtotal`,
+`iva`, `total`, `total_abonado`, `saldo`, `requiere_envio`, `transportadora`,
+`numero_guia`, `motivo_anulacion`; índice único
+`Detalle_pedido(Pedidos_id, Producto_id)`; `Producto.stock_reservado`.
+
+Además, el esquema no vincula `Abonos` con pedidos ni vincula `Clientes` con
+`Usuario`, así que no puede sostener el portal propio ni conciliación de abonos
+por pedido. La cardinalidad y el backfill del vínculo cliente-cuenta siguen
+pendientes.
 
 Columnas reutilizadas del SQL original: `id`, `codigo`, `fecha_pedido`, `fecha_vencimiento` (mapeado a vencimiento de pago), `Usuario_id` (mapeado a vendedor), `Clientes_id`, `estado`, `fecha_creacion`, `fecha_actualizacion`, `observaciones`.
 
@@ -59,10 +70,20 @@ Columnas reutilizadas del SQL original: `id`, `codigo`, `fecha_pedido`, `fecha_v
 | TBD-02 | Mecanismo de notificaciones al correo | Notificaciones registradas pero no implementadas como envío real |
 | FR-026 | Tiempo máximo pedido pagado sin recoger; quién paga el flete | Afecta lógica de envío y anulación automática |
 
-## 7. Transacciones
+## 7. Transacciones requeridas (pendientes del esquema)
 
-Operaciones que modifican varias tablas se ejecutan en transacción:
+Una vez aprobados y desplegados los campos/restricciones faltantes, las operaciones que modifican varias tablas deberán ejecutarse en una transacción:
 - Crear pedido: Pedidos + Detalle_pedido + Producto.stock_reservado + Movimiento_Inventario
 - Agregar producto a pedido: Detalle_pedido + Producto.stock_reservado
 - Quitar producto de pedido: Detalle_pedido + Producto.stock_reservado
 - Anular pedido: Pedidos + Detalle_pedido + Producto.stock_reservado + Movimiento_Inventario
+
+**Estado actual**: no se ejecutan estas escrituras porque no existe una forma física de guardar reservas, método de pago, saldos y auditoría de cancelación de modo coherente. No se usa `Inventario.cantidad` como si fuera stock disponible.
+
+## 8. Resultado implementado y verificación
+
+- Implementados con esquema actual: `GET /pedidos` (filtros/paginación) y `GET /pedidos/:id`.
+- Las respuestas derivan `total` de la suma de `Detalle_pedido.precio_total` y explicitan en `meta` que método de pago, saldo, fecha de confirmación, envío y otras columnas no están disponibles.
+- Los demás endpoints enumerados existen y validan solicitudes; las escrituras y reportes no soportados devuelven `501 ESQUEMA_PEDIDOS_PENDIENTE`.
+- PDF de pedido, alerta/tarea de vencimiento, notificaciones y reportes completos requieren datos ausentes o decisiones pendientes; no se ofrecen como terminados.
+- Pruebas unitarias con repositorios simulados; integración MySQL omitida hasta disponer de una base de pruebas.

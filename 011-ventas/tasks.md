@@ -1,62 +1,40 @@
 # Tareas — Spec 011: Ventas
 
-**Rama**: `011-ventas`  
-**Instrucción**: Marcar `[X]` solo cuando la tarea esté implementada y comprobada.
+Marcar `[X]` solo cuando el trabajo esté implementado y comprobado. Las rutas
+con respuesta `501` son contratos bloqueados, no funcionalidades terminadas.
 
-## HU-95 — Crear una venta · P1
+## Consultas y reportes físicos
 
-- [X] T95-1: Crear repositorio de ventas (`ventas.repository.js`)
-- [X] T95-2: Crear servicio de ventas (`ventas.service.js`) con RN-22, RN-23
-- [X] T95-3: Crear controlador de ventas (`ventas.controller.js`)
-- [X] T95-4: Crear validador de ventas (`ventas.validator.js`)
-- [X] T95-5: Crear rutas de ventas (`ventas.routes.js`) con POST /api/v1/ventas
-- [X] T95-6: Implementar PATCH /api/v1/ventas/:id/confirmacion (confirmar venta, descontar stock)
-- [X] T95-7: Implementar GET /api/v1/ventas/:id/comprobante.pdf (devuelve 501 pendiente)
-- [ ] T95-8: Probar crear venta con cliente y productos
-- [ ] T95-9: Probar error: venta sin cliente o sin productos (422)
-- [ ] T95-10: Probar precio mayorista (20%) y detal (25%)
+- [X] Crear modelo de venta y detalle con las columnas disponibles.
+- [X] Implementar repositorio parametrizado para listados, detalle y filtros.
+- [X] Implementar listado/búsqueda con paginación, fecha, cliente y estado.
+- [X] Implementar detalle con líneas de venta.
+- [X] Implementar reporte PDF y Excel con campos físicos permitidos y límite 10 MiB.
+- [X] Aplicar JWT, roles de lectura, permiso de reportes y validaciones.
+- [X] Probar modelos, parámetros de repositorio, servicios, rutas y errores.
+- [X] Preparar integración opcional contra MySQL.
+- [X] Documentar endpoints y colección Postman.
 
-## HU-96 — Agregar productos a una venta · P1
+## Escrituras y comprobantes bloqueados
 
-- [X] T96-1: Implementar POST /api/v1/ventas/:id/productos
-- [ ] T96-2: Probar agregar producto a venta en proceso (recalcular subtotal, IVA, total)
-- [ ] T96-3: Probar error: producto sin existencia disponible (409)
+- [ ] Crear venta con precios por margen, IVA y líneas: faltan `Ventas.subtotal`,
+  `Ventas.iva`, `Detalle_Venta.costo_unitario`; TBD-03/TBD-04 sin resolver.
+- [ ] Confirmar venta y descontar inventario desde el endpoint: la lógica común
+  existe en inventario, pero requiere migración 003/backfill y coordinación
+  transaccional con la cabecera/detalles de venta.
+- [ ] Agregar/quitar productos antes de confirmar: falta estado de borrador de
+  venta y no existe reserva verificable.
+- [ ] Anular venta y devolver existencias con trazabilidad: falta motivo/auditoría
+  y no se puede validar la operación de inventario.
+- [ ] Emitir comprobante completo/legal: TBD-03/TBD-04 y atributos fiscales no
+  definidos.
+- [ ] Facturar pedido: faltan `Ventas.id_pedido`, `Pedidos.saldo`,
+  `Pedidos.metodo_pago` y soporte de inventario para evitar doble descuento.
 
-## HU-97 — Quitar productos de una venta · P2
+## Verificación pendiente
 
-- [X] T97-1: Implementar DELETE /api/v1/ventas/:id/productos/:idProducto
-- [ ] T97-2: Probar quitar producto de venta no confirmada (recalcular)
-- [ ] T97-3: Probar error: quitar producto de venta confirmada (409)
-
-## HU-98 — Listar ventas · P1
-
-- [X] T98-1: Implementar GET /api/v1/ventas con paginación y filtros
-- [ ] T98-2: Probar listado con código, fecha, cliente, total, método de pago, estado
-
-## HU-99 — Buscar ventas · P2
-
-- [X] T99-1: Implementar búsqueda por id, cliente, fecha con filtros combinados
-- [ ] T99-2: Probar búsqueda en tiempo real
-
-## HU-100 — Generar el PDF de las ventas · P2
-
-- [X] T100-1: Implementar GET /api/v1/reportes/ventas con formato=pdf (devuelve 501)
-- [ ] T100-2: Probar generación de PDF de ventas filtradas
-
-## HU-101 — Anular una venta · P1
-
-- [X] T101-1: Implementar PATCH /api/v1/ventas/:id/anulacion
-- [ ] T101-2: Probar anular venta confirmada (devolver existencias)
-- [ ] T101-3: Probar error: usuario sin permiso ventas_anular (403)
-
-## HU-102 — Ver detalle y exportar a Excel · P3
-
-- [X] T102-1: Implementar GET /api/v1/ventas/:id (detalle)
-- [X] T102-2: Implementar GET /api/v1/reportes/ventas?formato=xlsx&campos (devuelve 501)
-- [ ] T102-3: Probar exportación a Excel con campos seleccionados
-
-## HU-103 — Facturar un pedido · P1
-
-- [X] T103-1: Implementar POST /api/v1/pedidos/:id/venta
-- [ ] T103-2: Probar facturar pedido pagado o a crédito
-- [ ] T103-3: Probar error: facturar pedido con saldo pendiente sin crédito (409)
+- [X] Preparar migraciones versionadas propuestas para producto/inventario y ventas, sin aplicarlas.
+- [ ] Ejecutar prueba de integración con MySQL cuando exista base de pruebas
+  y credenciales confirmadas.
+- [ ] Obtener decisión sobre régimen tributario, tarifa de IVA y alcance del
+  comprobante (TBD-03/TBD-04).

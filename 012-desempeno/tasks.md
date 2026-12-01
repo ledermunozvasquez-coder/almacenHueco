@@ -1,42 +1,43 @@
 # Tareas — Spec 012: Desempeño organizacional
 
-**Rama**: `012-desempeno`  
-**Instrucción**: Marcar `[X]` solo cuando la tarea esté implementada y comprobada.
+Marcar `[X]` únicamente cuando se implementó y verificó. Las métricas sin
+soporte físico se informan como pendientes, no se aproximan con columnas de
+significado diferente.
 
-## HU-104 — Consultar el reporte comparativo de ventas · P2
+## HU-104 — Ventas comparativas
 
-- [X] T104-1: Crear repositorio de indicadores (`indicadores.repository.js`) con consultas SQL parametrizadas
-- [X] T104-2: Crear servicio de indicadores (`indicadores.service.js`) con lógica de comparativo de ventas
-- [X] T104-3: Crear controlador de indicadores (`indicadores.controller.js`) con formato `{ok,data,meta,error}`
-- [X] T104-4: Crear validador de indicadores (`indicadores.validator.js`) con express-validator
-- [X] T104-5: Crear rutas de indicadores (`indicadores.routes.js`) con GET /api/v1/indicadores/ventas-comparativo
-- [ ] T104-6: Probar reporte comparativo por dos periodos
-- [ ] T104-7: Probar reporte comparativo por vendedor
-- [ ] T104-8: Probar variación porcentual (evitar división por cero → "N/A")
+- [X] Crear consultas SQL parametrizadas para ventas agregadas por rango y semana.
+- [X] Aceptar periodos semanales, mensuales, trimestrales y anuales.
+- [X] Calcular variación entre periodos y devolver `N/A` cuando el periodo previo es cero.
+- [X] Validar Administrador, JWT y filtros.
+- [ ] Filtrar comparativo por vendedor: falta `Ventas.id_vendedor`.
 
-## HU-105 — Consultar los productos destacados · P2
+## HU-105 — Pareto de productos
 
-- [X] T105-1: Implementar GET /api/v1/indicadores/pareto-productos con desde/hasta/vendedor/formato
-- [ ] T105-2: Probar pareto (productos que suman el 80% de las ventas)
-- [ ] T105-3: Probar rotación de productos (unidades vendidas / existencia promedio)
-- [ ] T105-4: Probar exportación en PDF por periodo y vendedor (501 pendiente TBD-02)
+- [X] Agregar unidades/valor vendidos por producto y calcular el umbral acumulado 80%.
+- [X] Exportar el Pareto filtrado a PDF con límite de 10 MiB.
+- [X] Devolver metadatos de rotación no disponible.
+- [ ] Filtrar Pareto por vendedor: falta `Ventas.id_vendedor`.
+- [ ] Calcular rotación: falta existencia promedio histórica.
 
-## HU-106 — Consultar las ventas por categoría · P2
+## HU-106 — Ventas por categoría
 
-- [X] T106-1: Implementar GET /api/v1/indicadores/ventas-categoria con desde/hasta
-- [ ] T106-2: Probar agrupación por categoría con unidades y valor
-- [ ] T106-3: Probar filtro por rango de fechas
+- [X] Agrupar ventas físicas por categoría, unidades y valor dentro de fechas.
+- [X] Excluir ventas con estado físico `ANULADA`.
+- [ ] Añadir exportación adicional si se decide formato en la especificación; la ruta sugerida no define formato.
 
-## HU-107 — Consultar compras, ganancias y existencias · P2
+## HU-107 — Compras, ganancias y existencias
 
-- [X] T107-1: Implementar GET /api/v1/indicadores/compras-ganancias con mes
-- [ ] T107-2: Probar compras del mes y ganancia bruta comparada con 3 meses anteriores
-- [ ] T107-3: Probar categorías ordenadas por unidades en existencia
-- [ ] T107-4: Probar mes sin datos (indicadores en 0)
+- [X] Consultar compras y ventas físicas del mes y los tres meses previos.
+- [X] Listar existencias actuales agregadas por categoría.
+- [X] Exponer ganancia bruta como no disponible sin costo histórico de artículos.
+- [ ] Calcular ganancia bruta: falta `Detalle_Venta.costo_unitario`.
+- [ ] Excluir compras anuladas: falta `Compras.estado`.
 
 ## Transversales
 
-- [X] T12-1: Crear modelo de datos (`indicadores.model.js`)
-- [X] T12-2: Wire-up de rutas en `backend/src/app.js`
-- [ ] T12-3: Probar que solo Administrador accede (RN-24, 403 para otros roles)
-- [X] T12-4: Documentar endpoints en README
+- [X] Crear servicio, controlador, validador, rutas y repositorio planos.
+- [X] Registrar las rutas en `src/routes/index.js`.
+- [X] Probar repositorio, servicio, permisos y validaciones con dobles.
+- [X] Preparar integración MySQL opcional, documentación y colección Postman.
+- [ ] Ejecutar integración real al configurar base de pruebas y credenciales.

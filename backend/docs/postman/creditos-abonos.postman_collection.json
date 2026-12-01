@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Almacén El Hueco — Spec 010 Créditos y abonos",
+    "description": "Consultas físicas disponibles y operaciones registradas que responden 501 hasta aprobar/aplicar cambios de esquema. No contiene credenciales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "creditoId", "value": "1" },
+    { "key": "abonoId", "value": "1" },
+    { "key": "pedidoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Consultas físicas disponibles",
+      "item": [
+        {
+          "name": "Listar créditos",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/creditos?page=1&limit=10&sort=fecha&order=desc"
+          }
+        },
+        {
+          "name": "Detalle de crédito y abonos asociados",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/creditos/{{creditoId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado de crédito",
+          "request": {
+            "method": "PATCH",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"vencido\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/creditos/{{creditoId}}/estado"
+          }
+        },
+        {
+          "name": "Listar abonos",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/abonos?page=1&limit=10&desde=2026-09-01&hasta=2026-09-30"
+          }
+        },
+        {
+          "name": "Detalle de abono",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/abonos/{{abonoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operaciones bloqueadas por brechas del esquema (501)",
+      "item": [
+        {
+          "name": "Crear crédito",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"cupo_maximo\": 5000000,\n  \"dia_pago\": 15,\n  \"fecha_inicio\": \"2026-09-01\",\n  \"cuotas\": 12,\n  \"condiciones\": \"Pago mensual\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/creditos"
+          }
+        },
+        {
+          "name": "Registrar abono a pedido",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodo_pago\": \"transferencia\",\n  \"monto\": 100000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/abonos"
+          }
+        },
+        {
+          "name": "Mis créditos",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/clientes/me/creditos"
+          }
+        },
+        {
+          "name": "Créditos por vencer",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/creditos/por-vencer?dias=5"
+          }
+        },
+        {
+          "name": "PDF de abono",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/abonos/{{abonoId}}/pdf"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Almacén El Hueco — Spec 001 Roles y permisos",
+    "description": "Colección de endpoints de Spec 001. Las operaciones de escritura requieren aprobación y aplicación manual de database/migraciones/001_roles_permisos.sql. Use un nombre de rol único en cada ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "rolId", "value": "1" },
+    { "key": "permisoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "HU-01 Crear rol",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Bodeguero\",\n  \"descripcion\": \"Acceso para bodega\",\n  \"permisos\": [1]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/roles"
+      }
+    },
+    {
+      "name": "HU-02 Editar rol",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descripcion\": \"Descripción actualizada\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/roles/{{rolId}}"
+      }
+    },
+    {
+      "name": "HU-03 Listar roles",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles?page=1&limit=10"
+      }
+    },
+    {
+      "name": "HU-04 Buscar roles",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles?q=vend&page=1&limit=10"
+      }
+    },
+    {
+      "name": "HU-05 Detalle de rol",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles/{{rolId}}"
+      }
+    },
+    {
+      "name": "HU-06 Cambiar estado",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"inactivo\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/roles/{{rolId}}/estado"
+      }
+    },
+    {
+      "name": "HU-07 Eliminar rol",
+      "request": {
+        "method": "DELETE",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles/{{rolId}}"
+      }
+    },
+    {
+      "name": "HU-08 Listar permisos disponibles",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/permisos?page=1&limit=10"
+      }
+    },
+    {
+      "name": "HU-08 Asociar permisos",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"permisos\": [1, 2]\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/roles/{{rolId}}/permisos"
+      }
+    },
+    {
+      "name": "HU-09 Listar permisos de rol",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles/{{rolId}}/permisos?page=1&limit=10"
+      }
+    },
+    {
+      "name": "HU-10 Buscar permisos de rol",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles/{{rolId}}/permisos?q=ventas&page=1&limit=10"
+      }
+    },
+    {
+      "name": "HU-11 Retirar permiso",
+      "request": {
+        "method": "DELETE",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+        "url": "{{baseUrl}}/roles/{{rolId}}/permisos/{{permisoId}}"
+      }
+    }
+  ]
+}
