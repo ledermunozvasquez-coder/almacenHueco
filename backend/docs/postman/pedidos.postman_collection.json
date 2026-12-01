@@ -1,0 +1,151 @@
+{
+  "info": {
+    "name": "Almacén El Hueco — Spec 009 Pedidos",
+    "description": "Consultas implementadas contra el esquema físico; escritura, PDFs, alertas y reportes completos responden 501 hasta aprobar/aplicar cambios SQL. No contiene credenciales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "pedidoId", "value": "1" },
+    { "key": "productoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Consultas disponibles (Administrador o Vendedor)",
+      "item": [
+        {
+          "name": "Listar y buscar pedidos",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/pedidos?page=1&limit=10&estado=pendiente&q=PED&desde=2026-09-01&hasta=2026-09-30&cliente=Ever"
+          }
+        },
+        {
+          "name": "Detalle físico",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operaciones pendientes de esquema (501)",
+      "item": [
+        {
+          "name": "Crear pedido",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"efectivo\",\n  \"productos\": [\n    { \"id_producto\": 1, \"cantidad\": 2 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Agregar producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_producto\": {{productoId}},\n  \"cantidad\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/productos"
+          }
+        },
+        {
+          "name": "Quitar producto",
+          "request": {
+            "method": "DELETE",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"confirmado\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Anular",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Pedido duplicado\",\n  \"confirmar\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/anulacion"
+          }
+        },
+        {
+          "name": "PDF de pedido",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/pdf"
+          }
+        },
+        {
+          "name": "Pedidos por vencer",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/pedidos/por-vencer?horas=2"
+          }
+        },
+        {
+          "name": "Registrar envío",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transportadora\": \"Servientrega\",\n  \"numero_guia\": \"GUIA-123456\",\n  \"valor_flete\": 12000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/envio"
+          }
+        },
+        {
+          "name": "Informe (requiere datos de auditoría)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/reportes/pedidos?desde=2026-09-01&hasta=2026-09-30&formato=pdf"
+          }
+        },
+        {
+          "name": "Mis pedidos (relación de identidad pendiente)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "url": "{{baseUrl}}/clientes/me/pedidos"
+          }
+        }
+      ]
+    }
+  ]
+}
