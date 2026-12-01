@@ -1,33 +1,28 @@
 {
   "name": "almacen-el-hueco-backend",
   "version": "1.0.0",
-  "description": "Backend monolito Node.js + Express + MySQL 8 para Almacén El Hueco",
+  "private": true,
+  "description": "API backend de Almacén El Hueco",
   "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "test": "jest --verbose --detectOpenHandles --forceExit tests/"
+    "test": "node --test"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
-    "dotenv": "^16.3.1",
+    "dotenv": "^16.4.7",
     "exceljs": "^4.4.0",
-    "express": "^4.18.2",
-    "express-validator": "^7.0.1",
-    "helmet": "^7.1.0",
+    "express": "^4.21.2",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "morgan": "^1.10.0",
-    "multer": "^2.5.0",
-    "mysql2": "^3.6.5",
+    "mysql2": "^3.14.1",
     "pdfkit": "^0.14.0"
-  },
-  "devDependencies": {
-    "jest": "^30.5.2",
-    "nodemon": "^3.0.2",
-    "supertest": "^7.3.2"
-  },
-  "engines": {
-    "node": "20.x"
   }
 }

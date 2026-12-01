@@ -1,20 +1,38 @@
 const app = require('./app');
-const { pool, testConnection } = require('./config/db');
+const entorno = require('./config/entorno');
+const { cerrarPool } = require('./config/base-datos');
 
-const PORT = process.env.PORT || 3000;
+const server = app.listen(entorno.port, () => {
+  console.info(`API escuchando en el puerto ${entorno.port}`);
+});
 
-async function start() {
-  try {
-    await testConnection();
-    app.listen(PORT, () => {
-      console.log(`🚀 Servidor escuchando en http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error('❌ No se pudo iniciar el servidor:', error.message);
-    process.exit(1);
+let cerrando = false;
+
+function detener(signal) {
+  if (cerrando) {
+    return;
   }
+  cerrando = true;
+  console.info(`Señal ${signal} recibida; cerrando servidor`);
+
+  server.close((error) => {
+    if (error) {
+      console.error('Error al cerrar el servidor HTTP', error);
+      process.exitCode = 1;
+    }
+
+    cerrarPool()
+      .then(() => {
+        if (error) {
+          process.exitCode = 1;
+        }
+      })
+      .catch((poolError) => {
+        console.error('Error al cerrar el pool de MySQL', poolError);
+        process.exitCode = 1;
+      });
+  });
 }
 
-start();
-
-module.exports = { app };
+process.once('SIGINT', () => detener('SIGINT'));
+process.once('SIGTERM', () => detener('SIGTERM'));
