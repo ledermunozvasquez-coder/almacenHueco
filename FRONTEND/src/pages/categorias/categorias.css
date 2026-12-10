@@ -1,9 +1,0 @@
-/* Vista categorías (spec 004) */
-.p-categorias .o-filters {
-  margin-bottom: var(--ds-space-4);
-}
-
-#dialogo-historial [data-campo="resumen"] {
-  font-size: var(--ds-font-size-xs);
-  word-break: break-word;
-}
