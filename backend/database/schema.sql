@@ -921,7 +921,7 @@ CREATE TABLE IF NOT EXISTS CotizacionEnvio (
         REFERENCES Pedidos(id)
         ON DELETE RESTRICT
         ON UPDATE CASCADE
-) ENGINE=InnoDB COMMENT='Spec 013: Historial de cotizaciones de envío (Nominatim + OpenRouteService)';
+) ENGINE=InnoDB COMMENT='Spec 013: Historial de cotizaciones de envío (Nominatim + OSRM)';
 
 -- Reversa:
 -- ALTER TABLE CotizacionEnvio DROP FOREIGN KEY fk_cotizacion_pedido;

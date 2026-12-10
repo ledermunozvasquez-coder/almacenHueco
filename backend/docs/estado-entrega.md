@@ -6,14 +6,13 @@
 
 | Verificacion | Resultado | Evidencia |
 |---|---|---|
-| `npm test` (unitarias y rutas) | 231 aprobadas, 0 fallidas, 14 omitidas (las de MySQL) | — |
+| `npm test` (unitarias y rutas) | 232 aprobadas, 0 fallidas, 14 omitidas (las de MySQL) | — |
 | `npm run test:integration` (MySQL) | 14 aprobadas, 0 fallidas | [`evidencias/integracion-mysql.txt`](evidencias/integracion-mysql.txt) |
 | `npm run test:api` (Newman) | 125 peticiones, 295 validaciones, 0 fallidas | [`postman/reportes/newman-junit.xml`](postman/reportes/newman-junit.xml) |
-| Nominatim real, cotizacion asociada a pedido e historial | HTTP 200 | [`evidencias/envio-spec013.txt`](evidencias/envio-spec013.txt) |
+| Nominatim y OSRM reales, cotizacion asociada a pedido e historial | HTTP 200 | [`evidencias/envio-spec013.txt`](evidencias/envio-spec013.txt) |
 
 Pendientes:
 
-- **OpenRouteService no se ha probado en vivo**: falta `OPENROUTESERVICE_API_KEY`. Sin clave, la cotizacion usa Haversine y lo indica en la respuesta. La solicitud se ajusto al contrato del API (`start`/`end`) y se prueba con un doble.
 - Envio de correo (TBD-02): el recordatorio de credito se registra en el historial, pero no se envia.
 - Intereses de mora (TBD-07) sin definir.
 - Capturas de la interfaz con datos reales.
@@ -25,7 +24,7 @@ Pendientes:
 - El codigo ya no responde `501` en ninguna ruta (migracion `012_completar_esquema_operaciones.sql`).
 - Corregido: crear usuarios respondia `500` por consultar `ROL.estado`.
 - Corregido: `seed.sql` usaba columnas inexistentes en `Pedidos`.
-- Corregido: la solicitud a OpenRouteService usaba un parametro que el API no admite.
+- Cambiado el proveedor de rutas de OpenRouteService a OSRM (sin clave), verificado en vivo.
 - Corregidas tres pruebas de integracion desactualizadas.
 - La coleccion Postman crea su propio cliente mayorista y exige `201` al otorgar credito.
 - Corregidas las nueve tablas auxiliares (`/tipo-clientes`, `/impuestos`, `/metodos-pago`, `/detalle-*`, `/devoluciones`, `/movimientos-inventario`): crear, editar o eliminar respondia `500` (migracion `013`).
@@ -111,13 +110,13 @@ Los estados de esta matriz separan logica presente en codigo y dependencia de mi
 
 | Metodo y ruta | Estado actual |
 |---|---|
-| `GET /envio/geocodificar` | Implementado con Nominatim, cache y timeout; no se ha verificado contra la API real. |
-| `GET /envio/cotizar` | Implementado con OpenRouteService si existe `OPENROUTESERVICE_API_KEY`; sin clave estima con Haversine e identifica la respuesta (`proveedor_ruta`, `aviso`). No validado en vivo. |
-| `GET /envio/cotizaciones` | Implementado; requiere la tabla de migracion `008`. MySQL pendiente. |
+| `GET /envio/geocodificar` | Implementado con Nominatim, cache y timeout; verificado en vivo. |
+| `GET /envio/cotizar` | Implementado con Nominatim y OSRM; verificado en vivo. |
+| `GET /envio/cotizaciones` | Implementado; probado en MySQL. |
 | `PATCH /pedidos/:id/envio` | Ruta de Spec 009 para registrar transportadora/guia/flete; no es la ruta que calcula y guarda el historial de cotizacion. |
-| `POST /pedidos/:id/cotizacion` | Ruta adicional en codigo: cotiza y asocia al pedido; requiere clave ORS y tabla `CotizacionEnvio`. La tabla de rutas sugeridas en Spec 013 no la enumera. |
+| `POST /pedidos/:id/cotizacion` | Cotiza y asocia al pedido (tabla `CotizacionEnvio`); verificado en vivo. |
 
-La Spec 013 dispone de fallback Haversine cuando no existe clave ORS y la
+La Spec 013 permite estimar con Haversine (`RUTAS_PROVEEDOR=haversine`); la
 migración oficial de cotizaciones es `008_create_cotizaciones_envio.sql`.
 
 ## SRS v1.0, otras Specs y rubrica
@@ -125,7 +124,7 @@ migración oficial de cotizaciones es `008_create_cotizaciones_envio.sql`.
 - Specs 001-008: consultar las secciones correspondientes de [`auditoria-bloqueos-esquema.md`](auditoria-bloqueos-esquema.md); ahi se describen rutas disponibles, brechas del esquema, datos personales, autenticacion, inventario, compras y clientes. Sus antiguos porcentajes de disponibilidad estan retirados por no representar acceptance tests actuales.
 - SRS v1.0 y Specs 009-012: la comparacion esta separada arriba para pedidos, cartera, ventas e indicadores. No se infiere que una referencia de las Specs a SRS v2.0 sea requisito del SRS v1.0.
 - Rúbrica SENA: **no evaluable**, archivo oficial no encontrado. Solicitarla antes de cerrar puntaje o evidencias.
-- Pendientes transversales: correo (TBD-02), intereses de mora (TBD-07), fiscalidad formal y evidencia en vivo de OpenRouteService.
+- Pendientes transversales: correo (TBD-02), intereses de mora (TBD-07) y fiscalidad formal.
 
 ## Secuencia manual de migraciones
 
@@ -156,6 +155,6 @@ Para una base donde `001` y `002` ya fueron aplicadas, la secuencia DDL propuest
 
 ## Criterios de cierre
 
-**Cumplido:** pruebas unitarias, integracion MySQL en base aislada, Newman sin fallos con reporte, y llamada real a Nominatim.
+**Cumplido:** pruebas unitarias, integracion MySQL en base aislada, Newman sin fallos con reporte, y llamadas reales a Nominatim y OSRM.
 
 **Pendiente:** los puntos listados en el Dictamen.

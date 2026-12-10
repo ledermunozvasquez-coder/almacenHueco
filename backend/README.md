@@ -76,4 +76,4 @@ No habilite estas variables contra produccion ni contra la base `almacen`. El ul
 
 ## Envio y variables externas
 
-Nominatim se configura mediante `EXTERNAL_API_BASE_URL`. Para cotizar distancia y duracion reales, configure `OPENROUTESERVICE_API_KEY` localmente en `.env`; la clave nunca debe guardarse en el repositorio ni en Postman. Sin ella, el servicio genera una estimación Haversine explícitamente marcada como `haversine`, no como ruta real.
+La cotizacion de envios usa Nominatim (`EXTERNAL_API_BASE_URL`) y OSRM (`OSRM_API_URL`); ninguno requiere clave de API. Con `RUTAS_PROVEEDOR=haversine` la distancia se estima en linea recta y la respuesta lo indica.
