@@ -1,0 +1,10 @@
+/* Vista ventas — ajustes propios de la página (el resto viene de los componentes). */
+.p-ventas .o-filters {
+  margin-bottom: var(--ds-space-4);
+}
+
+[data-precio-linea] {
+  display: block;
+  padding: var(--ds-space-2) 0;
+  color: #ffffff;
+}

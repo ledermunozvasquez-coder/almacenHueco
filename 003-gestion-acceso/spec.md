@@ -2,11 +2,19 @@
 
 **Feature Branch**: `003-gestion-acceso`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.3 · **Historias**: HU-22 – HU-26  
 **Input**: "Controla el ingreso al sistema, el registro de clientes y la recuperación de contraseña. Actores: Administrador, Vendedor, Cliente."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: (FR-008) ¿El cliente que se registra en línea queda activo de inmediato o requiere aprobación de la bodega? → A: Queda **activo de inmediato** con rol Cliente y tipo de cliente «Al Detal». La bodega puede inactivarlo después (spec 008).
+- Q: (TBD-02) ¿Cómo se entrega el enlace de recuperación de contraseña? → A: v1 no tiene servicio de correo. El token se guarda como SHA-256 en `TokenRecuperacion` (migración 012), vale 30 minutos y es de un solo uso. Fuera de producción la API devuelve `token_desarrollo` para pruebas; en producción solo responde el mensaje genérico. El envío por correo queda para una versión posterior.
+- Q: ¿Dónde guarda el frontend el JWT? → A: En `sessionStorage`. Nunca se muestra en el HTML ni en la consola. Un 401 borra la sesión y lleva al login; el cierre de sesión revoca el `jti` con `POST /auth/logout`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -90,7 +98,7 @@
 - **FR-005**: El sistema DEBE restablecer la contraseña con un enlace vigente, exigiendo coincidencia y la política de complejidad. *(RF-ACC-05 · HU-25)*
 - **FR-006**: El sistema DEBE permitir el registro de clientes con sus datos, contraseña y autorización de datos, creando su ficha como cliente al detal. *(RF-ACC-06 · HU-26)*
 - **FR-007**: El sistema DEBE vincular la cuenta a la ficha existente cuando el documento ya esté registrado por la bodega y no tenga usuario. *(RF-ACC-07 · HU-26)*
-- **FR-008**: [NEEDS CLARIFICATION: Si el cliente que se registra en línea queda activo de inmediato o requiere aprobación de la bodega antes de hacer pedidos.]
+- **FR-008**: El cliente registrado en línea queda activo de inmediato con rol Cliente y tipo «Al Detal»; no requiere aprobación previa (ver Clarifications 2026-12-10).
 
 ### Requerimientos no funcionales aplicables
 
@@ -152,6 +160,31 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Reglas de negocio:**
 
 - **RN-04**: La contraseña tiene mínimo 8 caracteres con una mayúscula, una minúscula y un signo de puntuación.
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Iniciar sesión | `FRONTEND/src/pages/acceso/login.html` | Público |
+| Crear cuenta de cliente | `FRONTEND/src/pages/acceso/registro.html` | Público |
+| Recuperar contraseña | `FRONTEND/src/pages/acceso/recuperar.html` | Público |
+| Restablecer contraseña | `FRONTEND/src/pages/acceso/restablecer.html` | Público |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `POST /auth/login`, `POST /auth/logout`, `POST /auth/recuperar`, `POST /auth/restablecer`, `POST /auth/registro`.
+
+**Componentes**: plantilla autenticacion, campo-formulario, alerta, boton (estado de carga).
+
+**Interacciones**:
+- Login: redirige a la vista inicial del rol o a la ruta `volver` (solo del mismo origen); muestra el motivo de llegada (sesión expirada, cerrada, requiere sesión).
+- Registro: valida la coincidencia de contraseñas y la autorización de datos antes de enviar; 409 por correo o documento duplicado.
+- Recuperar: mensaje genérico; en desarrollo muestra el enlace con `token_desarrollo`.
+- Restablecer: toma el token de la URL y redirige al login al terminar.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

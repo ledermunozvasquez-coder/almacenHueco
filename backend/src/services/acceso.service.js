@@ -38,15 +38,10 @@ function errorCredenciales() {
   });
 }
 
-function errorNoDisponible(operacion, pendientes) {
-  return new ErrorAplicacion(
-    'La operación requiere soporte de base de datos o servicio externo pendiente',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_ACCESO_PENDIENTE',
-      details: { operacion, pendientes },
-    }
-  );
+const MINUTOS_TOKEN_RECUPERACION = 30;
+
+function hashToken(token) {
+  return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
 async function verificarContrasena(contrasena, hash, passwordHasher) {
@@ -67,6 +62,7 @@ function crearServicioAcceso(repository, opciones = {}) {
   const almacen = opciones.sesiones || sesiones;
   const secreto = opciones.jwtSecret || entorno.jwtSecret;
   const crearId = opciones.crearId || (() => crypto.randomUUID());
+  const entornoActual = opciones.nodeEnv || entorno.nodeEnv;
 
   return {
     async iniciarSesion({ correo, contrasena }) {
@@ -104,7 +100,7 @@ function crearServicioAcceso(repository, opciones = {}) {
       const token = jwt.sign(
         { sub: String(fila.id_usuario), jti },
         secreto,
-        { algorithm: 'HS256', expiresIn: '8h' }
+        { algorithm: 'HS256', expiresIn: entorno.jwtExpiresIn || '8h' }
       );
       return {
         mensaje: 'Sesión iniciada',
@@ -120,27 +116,105 @@ function crearServicioAcceso(repository, opciones = {}) {
       return { mensaje: 'Se ha cerrado la sesión correctamente' };
     },
 
-    async recuperarContrasena() {
-      throw errorNoDisponible('recuperar_contrasena', [
-        'TokenRecuperacion no está en schema.sql',
-        'El envío de correo depende de la decisión pendiente TBD-02',
-      ]);
+    async recuperarContrasena({ correo }) {
+      const respuesta = {
+        mensaje: 'Si el correo está registrado, recibirá un enlace para restablecer la contraseña',
+      };
+      const fila = await repository.obtenerUsuarioPorCorreo(correo.trim().toLowerCase());
+      if (!fila || Number(fila.estado) !== 1) {
+        return respuesta;
+      }
+      const token = crypto.randomBytes(32).toString('hex');
+      await repository.guardarTokenRecuperacion({
+        idUsuario: fila.id_usuario,
+        tokenHash: hashToken(token),
+        minutos: MINUTOS_TOKEN_RECUPERACION,
+      });
+      // TBD-02 (correo) resuelto en /speckit.clarify: mientras no exista servicio SMTP,
+      // fuera de producción el token se devuelve para poder completar el flujo.
+      if (entornoActual !== 'production') {
+        respuesta.token_desarrollo = token;
+        respuesta.expira_en_minutos = MINUTOS_TOKEN_RECUPERACION;
+      }
+      return respuesta;
     },
 
-    async restablecerContrasena() {
-      throw errorNoDisponible('restablecer_contrasena', [
-        'TokenRecuperacion no está en schema.sql',
-        'No hay almacenamiento persistente para tokens de un solo uso',
-      ]);
+    async restablecerContrasena({ token, contrasena }) {
+      const hash = await passwordHasher.hash(contrasena, COSTO_BCRYPT);
+      await repository.ejecutarTransaccion(async (conexion) => {
+        const registro = await repository.obtenerTokenVigente(hashToken(token.trim()), conexion);
+        if (!registro) {
+          throw new ErrorAplicacion('El enlace de recuperación no es válido o ya expiró', {
+            statusCode: 400,
+            code: 'TOKEN_RECUPERACION_INVALIDO',
+          });
+        }
+        await repository.actualizarHashContrasena(registro.id_usuario, hash, conexion);
+        await repository.marcarTokenUsado(registro.id, conexion);
+      });
+      return { mensaje: 'La contraseña se restableció correctamente' };
     },
 
-    async registrarCliente() {
-      throw errorNoDisponible('registro_cliente', [
-        'ROL no tiene un rol Cliente definido en seed.sql',
-        'Clientes no tiene una relación con Usuario',
-        'No hay campo de ciudad para registrar la ubicación solicitada',
-        'La spec deja pendiente la activación/aprobación de cuentas nuevas',
-      ]);
+    async registrarCliente(datos) {
+      const correo = datos.correo.trim().toLowerCase();
+      if (await repository.obtenerUsuarioPorCorreo(correo)) {
+        throw new ErrorAplicacion('Ya existe una cuenta con ese correo', {
+          statusCode: 409,
+          code: 'CORREO_DUPLICADO',
+        });
+      }
+      if (await repository.existeDocumento(datos.documento.trim())) {
+        throw new ErrorAplicacion('Ya existe un registro con ese documento', {
+          statusCode: 409,
+          code: 'DOCUMENTO_DUPLICADO',
+        });
+      }
+      const idRol = await repository.obtenerIdRol('Cliente');
+      const idTipo = await repository.obtenerIdTipoClienteDetal();
+      if (!idRol || !idTipo) {
+        throw new ErrorAplicacion('El rol Cliente o el tipo Al Detal no están configurados', {
+          statusCode: 503,
+          code: 'CONFIGURACION_REGISTRO_INCOMPLETA',
+        });
+      }
+      const hash = await passwordHasher.hash(datos.contrasena, COSTO_BCRYPT);
+      const base = {
+        tipo_documento: datos.tipo_documento,
+        documento: datos.documento.trim(),
+        nombre: datos.nombre.trim(),
+        apellido: datos.apellido.trim(),
+        direccion: datos.direccion.trim(),
+        ciudad: datos.ciudad.trim(),
+        celular: datos.celular,
+        correo,
+      };
+      try {
+        const ids = await repository.ejecutarTransaccion(async (conexion) => {
+          const idUsuario = await repository.crearUsuarioCliente({ ...base, hash, id_rol: idRol }, conexion);
+          const idCliente = await repository.crearClientePortal({
+            ...base,
+            id_tipo_cliente: idTipo,
+            id_usuario: idUsuario,
+          }, conexion);
+          return { idUsuario, idCliente };
+        });
+        // Clarify FR-008: la cuenta queda activa de inmediato (sin aprobación de bodega).
+        return {
+          mensaje: 'Cuenta creada. Ya puede iniciar sesión',
+          id_usuario: ids.idUsuario,
+          id_cliente: ids.idCliente,
+          estado: 'activo',
+        };
+      } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+          throw new ErrorAplicacion('El correo o el documento ya están registrados', {
+            statusCode: 409,
+            code: 'REGISTRO_DUPLICADO',
+            cause: error,
+          });
+        }
+        throw error;
+      }
     },
   };
 }

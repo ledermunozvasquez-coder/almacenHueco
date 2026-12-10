@@ -39,8 +39,8 @@ function crearControladorUsuarios(servicio) {
     }),
 
     eliminar: ejecutar(async (req, res) => {
-      await servicio.eliminar(req.params.id);
-      res.status(204).end();
+      await servicio.eliminar(req.params.id, req.usuario);
+      responderExito(res, { ...Object.fromEntries(Object.entries(req.params).map(([clave, valor]) => [clave, Number(valor)])), eliminado: true });
     }),
 
     obtenerMiPerfil: ejecutar(async (req, res) => {

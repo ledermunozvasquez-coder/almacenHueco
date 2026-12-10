@@ -13,7 +13,7 @@ El esquema permite consultas, clasificación mediante `Tipo_Cliente`, contacto f
 - El repositorio consulta `Clientes`, `Tipo_Cliente`, `Credito`, `Pedidos` y `Detalle_pedido` con `mysql2/promise` y parámetros.
 - El servicio aplica reglas de unicidad para el documento, edición limitada a columnas físicas, bloqueo de borrado con pedidos y confirmación de desactivación cuando existen pedidos abiertos.
 - Administrador y Vendedor pueden consultar, registrar (sujeto a bloqueo de esquema) y editar; solo Administrador puede borrar lógicamente y cambiar el estado.
-- El alta devuelve `501` tras validar mientras no se pueda persistir el consentimiento de datos y la ficha completa; no se guarda información personal sin trazabilidad del consentimiento.
+- El alta persiste la ficha completa y el consentimiento (`acepta_tratamiento_datos`, `fecha_autorizacion`) con la migración 012; ya no responde `501`.
 - El estado de cliente inactivo deberá ser verificado por las operaciones de creación de pedidos/ventas al implementarse Specs 009 y 011; ese cumplimiento transversal aún no se afirma.
 
 ## Cambios de base de datos pendientes de aprobación
@@ -31,3 +31,10 @@ La columna `estado_cliente` y la relación `Tipo_Cliente_id` ya existen; no se p
 ## Pruebas y dependencias
 
 Pruebas unitarias con repositorios dobles y una prueba de integración opcional condicionada a `RUN_DB_INTEGRATION=1`. No se añade ninguna dependencia.
+
+## Frontend (Atomic Design, vanilla)
+
+- Vista: `FRONTEND/src/pages/clientes/clientes.html` (`.html` + `.css` + `.js`), montada con la plantilla `templates/panel` (o `autenticacion` / `tienda` en vistas públicas).
+- Datos: servicio de `FRONTEND/src/services/`; `http.js` es el único punto con `fetch`, añade el Bearer y desempaqueta `{ ok, data, meta, error }`.
+- Listados: organismo `tabla-datos` (filas clonadas de `<template>`); filtros con `barra-filtros`; altas y ediciones en `<dialog>` fijos con `formulario-entidad`; confirmaciones con `dialogo`.
+- Seguridad: ruta protegida por sesión y rol (`montarPanel({ roles })`), botones restringidos con `data-roles`; el JWT no aparece en el DOM ni en la consola.

@@ -2,11 +2,21 @@
 
 **Feature Branch**: `013-integracion-envio`  
 **Created**: 2026-12-01  
-**Status**: Draft  
-**Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.9 · **Historias**: HU-89 – HU-93  
+**Status**: Clarified — implementado (backend + frontend); falta evidencia de llamadas reales a Nominatim/ORS y de MySQL migrado.  
+**Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS encontrado**: v1.0 (envios fuera de alcance) · **Historias**: HU-89 – HU-93
 **Input**: "Permite calcular el costo y tiempo de entrega de un pedido enviando la dirección del cliente a una API externa de geocodificación (Nominatim) y una API externa de rutas (OpenRouteService), para que el vendedor conozca el flete estimado antes de registrar el envío. Actores: Administrador, Vendedor, Cliente."
 
 > Spec adicional de API externa. Consume servicios reales (Nominatim para geocodificación y OpenRouteService para distancia/tiempo de ruta). No es una API ficticia ni consumo solo desde frontend.
+
+> Estado de implementacion: con `OPENROUTESERVICE_API_KEY` la ruta se calcula con ORS; sin clave se usa una estimacion Haversine identificada con `proveedor_ruta: "haversine"` y `aviso` (ver Clarifications). El repositorio tiene pruebas con mocks, pero no evidencia de llamadas reales ni de MySQL migrado. La referencia a SRS v2.0 citada en versiones anteriores no se puede verificar porque ese archivo no esta disponible.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Qué ocurre si `OPENROUTESERVICE_API_KEY` no está configurada? → A: La geocodificación sigue usando Nominatim (real) y la distancia se **estima con Haversine** (línea recta, 40 km/h). La respuesta lo indica con `proveedor_ruta: "haversine"` y `aviso`. Con clave configurada se usa ORS; si ORS falla se responde 502/503/504, sin respaldo silencioso.
+- Q: ¿Cómo se informan los fallos externos? → A: 502 (respuesta inválida del proveedor), 503 (servicio no disponible o sin configuración), 504 (tiempo de espera). El middleware conserva `message`, `code` y `details` en esos estados y la UI muestra un mensaje específico para cada uno.
+- Q: ¿Hay caché? → A: Sí: en memoria por consulta; la respuesta indica `desde_cache` y la UI muestra una insignia «Desde caché».
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -39,12 +49,12 @@
 
 **Como** Vendedor, **quiero** asociar el resultado de una cotización de envío a un pedido, **para** que el valor del flete quede registrado al despachar.
 
-**Prueba independiente (Independent Test)**: Se prueba de forma aislada invocando `PATCH /api/v1/pedidos/:id/envio` con los datos de cotización, verificando escenarios 1 a 2.
+**Prueba independiente (Independent Test)**: Se prueba invocando `POST /api/v1/pedidos/:id/cotizacion` para calcular y asociar una cotizacion. El registro posterior de transportadora, guia y flete se hace con `PATCH /api/v1/pedidos/:id/envio` (ruta de Spec 009).
 
 **Escenarios de aceptación (Acceptance Scenarios)**:
 
-1. **Dado** un pedido pagado y una cotización válida, **cuando** registro el envío con transportadora, guía y valor de flete, **entonces** el pedido pasa a estado enviado y se guarda la cotización (200).
-2. **Dado** un pedido sin pagar o con saldo pendiente, **cuando** intento registrar el envío, **entonces** el sistema lo impide (409).
+1. **Dado** un pedido y direcciones validas, **cuando** uso `POST /api/v1/pedidos/:id/cotizacion`, **entonces** se persiste la cotizacion asociada. Despues, `PATCH /api/v1/pedidos/:id/envio` registra transportadora, guia y flete.
+2. **Dado** un pedido sin venta activa o con saldo pendiente, **cuando** intento registrar el envio mediante PATCH, **entonces** el sistema lo impide (409).
 
 ### Historia 4 — Historial de cotizaciones (Prioridad: P3) · HU-92
 
@@ -65,7 +75,7 @@
 
 **Escenarios de aceptación (Acceptance Scenarios)**:
 
-1. **Dado** variables de entorno `EXTERNAL_API_BASE_URL`, `EXTERNAL_API_TIMEOUT_MS` y opcionalmente `OPENROUTESERVICE_API_KEY`, **cuando** la aplicación inicia, **entonces** el servicio de envío usa la configuración externa sin fallar.
+1. **Dado** variables de entorno `EXTERNAL_API_BASE_URL`, `EXTERNAL_API_TIMEOUT_MS` y `OPENROUTESERVICE_API_KEY`, **cuando** se solicita una cotizacion, **entonces** el servicio usa la configuracion externa real. La clave ORS es obligatoria para calcular rutas.
 2. **Dado** una petición real a Nominatim con una dirección de Medellín, **cuando** la API responde, **entonces** el sistema devuelve coordenadas reales (200 en vivo).
 
 ## Requerimientos (Requirements) *(obligatorio)*
@@ -78,9 +88,9 @@
 - **FR-EXT-04**: El sistema DEBE aplicar un timeout configurable a cada llamada a la API externa y responder 504 si se excede. *(RF-EXT-04 · HU-93)*
 - **FR-EXT-05**: El sistema DEBE responder 502/503 cuando la API externa devuelva errores de servidor o no esté disponible. *(RF-EXT-05 · HU-89, HU-90)*
 - **FR-EXT-06**: El sistema DEBE cachear las respuestas de geocodificación y cotización por un TTL configurable, evitando llamadas repetidas a la API externa. *(RF-EXT-06 · HU-90)*
-- **FR-EXT-07**: El sistema DEBE exponer endpoints bajo `/api/v1/envio/*` siguiendo el sobre uniforme `{ ok, data, meta, error }`. *(RF-EXT-07 · HU-89 a HU-92)*
+- **FR-EXT-07**: El sistema DEBE exponer geocodificacion/cotizacion/historial bajo `/api/v1/envio/*` y la asociacion a pedido bajo `/api/v1/pedidos/:id/cotizacion`, siguiendo `{ ok, data, meta, error }`. *(RF-EXT-07 · HU-89 a HU-92)*
 - **FR-EXT-08**: El sistema DEBE validar todas las entradas con express-validator antes de llamar a la API externa (422 para datos inválidos). *(RF-EXT-08 · HU-89 a HU-92)*
-- **FR-EXT-09**: El sistema DEBE requerir autenticación JWT y rol Administrador o Vendedor en todos los endpoints de envío. *(RF-EXT-09 · HU-89 a HU-92)*
+- **FR-EXT-09**: El sistema DEBE requerir autenticacion JWT y rol Administrador o Vendedor en endpoints de cotizacion; los endpoints de pedido conservan las reglas de acceso de Spec 009. *(RF-EXT-09 · HU-89 a HU-92)*
 - **FR-EXT-10**: El sistema DEBE registrar cada cotización exitosa en una tabla de historial con origen, destino, distancia, tiempo, costo y usuario. *(RF-EXT-10 · HU-90, HU-92)*
 
 ### Requerimientos no funcionales aplicables
@@ -92,7 +102,7 @@
 
 ### Entidades clave (Key Entities)
 
-- **CotizacionEnvio**: Registro de cotización. Atributos: id_cotizacion, origen, destino, lat_origen, lng_origen, lat_destino, lng_destino, distancia_km, tiempo_min, costo_flete, fecha_consulta, id_usuario.
+- **CotizacionEnvio**: Registro de cotizacion. Atributos: id_cotizacion, origen, destino, lat_origen, lng_origen, lat_destino, lng_destino, distancia_km, tiempo_min, costo_flete, fecha_consulta, id_usuario, id_pedido opcional.
 - **Geocodificacion**: Resultado de geocodificación. Atributos: direccion_entrada, latitud, longitud, direccion_normalizada, proveedor, fecha_consulta.
 
 ## Criterios de éxito (Success Criteria) *(obligatorio)*
@@ -106,7 +116,7 @@
 ## Supuestos (Assumptions)
 
 - Se requiere acceso a internet para llamar a Nominatim y OpenRouteService.
-- OpenRouteService requiere una API key opcional; sin ella, el endpoint de cotización usa una estimación basada en distancia geodésica (haversine) y documenta la limitación.
+- OpenRouteService requiere una API key para calcular rutas. Sin ella, la distancia se estima con Haversine y la respuesta lo indica (`proveedor_ruta: "haversine"`, `aviso`); con clave, los fallos de ORS responden 502/503/504.
 - Las direcciones de origen y destino se envían como texto libre; la geocodificación las resuelve antes de calcular la ruta.
 
 ## Insumos para `/speckit.plan` (no normativo)
@@ -117,7 +127,8 @@
 |---|---|---|---|
 | GET | `/api/v1/envio/geocodificar?direccion=` | Geocodificar una dirección (Nominatim) | HU-89 |
 | GET | `/api/v1/envio/cotizar?origen=&destino=` | Calcular distancia, tiempo y costo de flete (OpenRouteService) | HU-90 |
-| PATCH | `/api/v1/pedidos/:id/envio` | Registrar envío con transportadora, guía y flete | HU-91 |
+| POST | `/api/v1/pedidos/:id/cotizacion` | Calcular y asociar una cotizacion al pedido (ruta de codigo no incluida en la tabla sugerida original) | HU-91 |
+| PATCH | `/api/v1/pedidos/:id/envio` | Registrar envio con transportadora, guia y flete despues de verificar el pago | HU-91 / Spec 009 |
 | GET | `/api/v1/envio/cotizaciones?page&limit` | Historial de cotizaciones de envío | HU-92 |
 
 **Pantallas (frontend vanilla):**
@@ -155,6 +166,26 @@
 - HU-89: `direccion` (string, 3–200 caracteres, obligatorio)
 - HU-90: `origen` y `destino` (string, 3–200 caracteres, obligatorios)
 - HU-91: `transportadora` (2–60), `numero_guia` (2–40), `valor_flete` (≥0)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Envíos | `FRONTEND/src/pages/envios/envios.html` | Administrador, Vendedor |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /envio/cotizar`, `GET /envio/cotizaciones`, `POST /pedidos/:id/cotizacion`.
+
+**Componentes**: formulario fijo de cotización, ficha-entidad (resultado: distancia, tiempo, flete, proveedor de ruta, aviso), insignia «Desde caché», tabla-datos (cotizaciones registradas).
+
+**Interacciones**:
+- Con `?pedido=<id>` (desde Pedidos) se muestra el aviso del pedido y el botón «Registrar cotización en el pedido».
+- Mensajes específicos para 502/503/504 del servicio de mapas; 422 por cada campo.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

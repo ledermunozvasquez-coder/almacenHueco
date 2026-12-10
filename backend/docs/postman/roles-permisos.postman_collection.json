@@ -1,135 +1,709 @@
 {
   "info": {
-    "name": "Almacén El Hueco — Spec 001 Roles y permisos",
-    "description": "Colección de endpoints de Spec 001. Las operaciones de escritura requieren aprobación y aplicación manual de database/migraciones/001_roles_permisos.sql. Use un nombre de rol único en cada ejecución.",
+    "name": "Almacén El Hueco - 001 - Roles y permisos",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-012 y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "rolId", "value": "1" },
-    { "key": "permisoId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "clara.benavidez12@gmail.com",
+      "type": "string"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "correoVendedor",
+      "value": "vendedor@elhueco.com",
+      "type": "string"
+    },
+    {
+      "key": "claveVendedor",
+      "value": "vendedor123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idHistorial",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idRolNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idUsuarioNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCategoriaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idSubcategoria",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProductoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProveedorNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCompraNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idPedidoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idVentaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCreditoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteMayorista",
+      "value": "999999",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "HU-01 Crear rol",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Bodeguero\",\n  \"descripcion\": \"Acceso para bodega\",\n  \"permisos\": [1]\n}",
-          "options": { "raw": { "language": "json" } }
+      "name": "Preparación (login)",
+      "item": [
+        {
+          "name": "Éxito - Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
+          }
         },
-        "url": "{{baseUrl}}/roles"
-      }
+        {
+          "name": "Éxito - Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('tokenVendedor', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\",\n  \"contrasena\": \"{{claveVendedor}}\"\n}"
+            }
+          }
+        }
+      ]
     },
     {
-      "name": "HU-02 Editar rol",
-      "request": {
-        "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"descripcion\": \"Descripción actualizada\"\n}",
-          "options": { "raw": { "language": "json" } }
+      "name": "001 - Roles y permisos",
+      "description": "Casos de éxito y de error de la spec 001 - Roles y permisos.",
+      "item": [
+        {
+          "name": "Éxito - Listar roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
         },
-        "url": "{{baseUrl}}/roles/{{rolId}}"
-      }
-    },
-    {
-      "name": "HU-03 Listar roles",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles?page=1&limit=10"
-      }
-    },
-    {
-      "name": "HU-04 Buscar roles",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles?q=vend&page=1&limit=10"
-      }
-    },
-    {
-      "name": "HU-05 Detalle de rol",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles/{{rolId}}"
-      }
-    },
-    {
-      "name": "HU-06 Cambiar estado",
-      "request": {
-        "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"estado\": \"inactivo\"\n}",
-          "options": { "raw": { "language": "json" } }
+        {
+          "name": "Éxito - Listar permisos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/permisos?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permisos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
         },
-        "url": "{{baseUrl}}/roles/{{rolId}}/estado"
-      }
-    },
-    {
-      "name": "HU-07 Eliminar rol",
-      "request": {
-        "method": "DELETE",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles/{{rolId}}"
-      }
-    },
-    {
-      "name": "HU-08 Listar permisos disponibles",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/permisos?page=1&limit=10"
-      }
-    },
-    {
-      "name": "HU-08 Asociar permisos",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"permisos\": [1, 2]\n}",
-          "options": { "raw": { "language": "json" } }
+        {
+          "name": "Éxito - Crear rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_rol'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idRolNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Auditor {{$randomInt}}\",\n  \"descripcion\": \"Consulta de reportes\",\n  \"permisos\": [\n    1\n  ]\n}"
+            }
+          }
         },
-        "url": "{{baseUrl}}/roles/{{rolId}}/permisos"
-      }
-    },
-    {
-      "name": "HU-09 Listar permisos de rol",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles/{{rolId}}/permisos?page=1&limit=10"
-      }
-    },
-    {
-      "name": "HU-10 Buscar permisos de rol",
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles/{{rolId}}/permisos?q=ventas&page=1&limit=10"
-      }
-    },
-    {
-      "name": "HU-11 Retirar permiso",
-      "request": {
-        "method": "DELETE",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/roles/{{rolId}}/permisos/{{permisoId}}"
-      }
+        {
+          "name": "Éxito - Detalle del rol creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Consulta y auditoría\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Crear rol con nombre corto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"A\",\n  \"descripcion\": \"x\",\n  \"permisos\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_REQUERIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_REQUERIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.invalido.firma",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 403 - Vendedor sin permiso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (403)', function () {",
+                  "  pm.expect([403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error ACCESO_DENEGADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ACCESO_DENEGADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Rol inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error ROL_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ROL_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Eliminar rol creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

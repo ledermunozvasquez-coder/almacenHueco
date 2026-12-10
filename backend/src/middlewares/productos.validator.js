@@ -52,7 +52,14 @@ const validarCrear = [
     'existencia_inicial',
     'stock_minimo',
     'estado',
+    'precio_venta',
   ]),
+  body('referencia').optional({ nullable: true }).trim().isLength({ max: 40 })
+    .withMessage('La referencia no puede superar 40 caracteres'),
+  body('precio_venta').optional().isFloat({ min: 0 })
+    .withMessage('El precio de venta debe ser un número no negativo'),
+  body('estado').optional().isIn(['activo', 'inactivo'])
+    .withMessage('El estado debe ser activo o inactivo'),
   body('codigo').trim().isLength({ min: 1, max: 20 })
     .withMessage('El código es obligatorio y no puede superar 20 caracteres'),
   body('nombre').trim().isLength({ min: 2, max: 100 })
@@ -84,9 +91,14 @@ const validarActualizar = [
     'talla',
     'color',
     'costo',
-    'precio_mayorista',
+    'precio_venta',
     'precio_detal',
+    'stock_minimo',
   ]),
+  body('precio_venta').optional().isFloat({ min: 0 })
+    .withMessage('El precio de venta debe ser un número no negativo'),
+  body('stock_minimo').optional().isInt({ min: 0 })
+    .withMessage('El stock mínimo debe ser un entero no negativo'),
   body('codigo').optional().trim().isLength({ min: 1, max: 20 })
     .withMessage('El código no puede superar 20 caracteres'),
   body('referencia').optional().trim().isLength({ max: 40 })
@@ -103,8 +115,6 @@ const validarActualizar = [
     .withMessage('El color no puede superar 30 caracteres'),
   body('costo').optional().isFloat({ min: 0 })
     .withMessage('El costo debe ser un número no negativo'),
-  body('precio_mayorista').optional().isFloat({ min: 0 })
-    .withMessage('El precio mayorista debe ser un número no negativo'),
   body('precio_detal').optional().isFloat({ min: 0 })
     .withMessage('El precio detal debe ser un número no negativo'),
 ];
@@ -115,6 +125,16 @@ const validarCambioEstado = [
     .withMessage('El estado debe ser activo o inactivo'),
   body('motivo').trim().isLength({ min: 2, max: 150 })
     .withMessage('El motivo debe tener entre 2 y 150 caracteres'),
+];
+
+const validarImagenes = [
+  ...validarIdProducto,
+  body('imagenes').isArray({ min: 1, max: 5 })
+    .withMessage('Envíe entre 1 y 5 URLs de imagen en el arreglo imagenes'),
+  body('imagenes.*').isURL({ protocols: ['http', 'https'], require_protocol: true })
+    .withMessage('Cada imagen debe ser una URL http(s) válida')
+    .isLength({ max: 255 })
+    .withMessage('La URL de la imagen no puede superar 255 caracteres'),
 ];
 
 const validarAjuste = [
@@ -168,6 +188,7 @@ module.exports = {
   validarActualizar,
   validarCambioEstado,
   validarAjuste,
+  validarImagenes,
   validarRangoFechas,
   validarMeses,
   validarMovimientos,

@@ -2,11 +2,19 @@
 
 **Feature Branch**: `010-creditos-abonos`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.10 · **Historias**: HU-80 – HU-94  
 **Input**: "Gestiona la cartera de los mayoristas con crédito (cupo, día de pago acordado, saldo) y los abonos de los clientes a sus pedidos, que reducen el saldo del pedido y, si es a crédito, el del crédito. Actores: Administrador, Vendedor, Cliente."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: (TBD-07) ¿Hay cupo máximo, documentos exigidos e intereses de mora? → A: El cupo máximo lo fija el Administrador por cliente al crear el crédito; un pedido que lo supere responde 409 `CUPO_CREDITO_INSUFICIENTE`. El crédito solo se otorga a clientes mayoristas (409 `CLIENTE_NO_MAYORISTA`). En v1 **no se cobran intereses de mora**: el vencimiento cambia el estado a «vencido» y se envía un recordatorio. Los documentos para otorgar crédito se verifican fuera del sistema y se anotan en `condiciones`.
+- Q: ¿Quién verifica los abonos? → A: El Administrador aprueba o rechaza (con motivo) los abonos pendientes. Las transferencias exigen la URL del soporte.
+- Q: ¿El cliente puede registrar abonos? → A: Sí, a sus propios pedidos (`POST /clientes/me/pedidos/:id/abonos`); quedan pendientes de verificación.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -233,7 +241,7 @@
 - **FR-019**: El sistema DEBE generar el comprobante del abono en PDF en 5 segundos o menos. *(RF-CRE-19 · HU-93)*
 - **FR-020**: El sistema DEBE listar los créditos con día de pago en los próximos 5 días y los vencidos con saldo, permitiendo enviar recordatorios. *(RF-CRE-20 · HU-94)*
 - **FR-021**: El sistema DEBE marcar diariamente como vencidos los créditos con saldo después de su día de pago y bloquear sus nuevos pedidos a crédito. *(RF-CRE-21 · HU-94)*
-- **FR-022**: [NEEDS CLARIFICATION: Cupo máximo por cliente, documentos exigidos para otorgar crédito y si se cobran intereses de mora (la matriz menciona «reliquidar intereses») — TBD-07.]
+- **FR-022**: Cupo máximo definido por el Administrador por cliente; documentos verificados fuera del sistema y anotados en `condiciones`; sin intereses de mora en v1 (ver Clarifications 2026-12-10, TBD-07).
 
 ### Requerimientos no funcionales aplicables
 
@@ -351,6 +359,27 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 
 - HU-80: id_cliente (mayorista activo); cupo_aprobado (> 0, ≤ cupo máximo de la política); dia_pago (1–28); fecha_inicio; plazo_meses (1–24); condiciones (≤500); tasa_interes_mora (opcional)
 - HU-87: id_pedido (con saldo); metodo_pago (efectivo | transferencia); valor (> 0, ≤ saldo); soporte (imagen o PDF ≤ 2 MB, obligatorio si es transferencia); nota_credito (opcional)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Créditos y abonos | `FRONTEND/src/pages/creditos/creditos.html` | Administrador, Vendedor (consulta y registro de abonos), Cliente (los suyos) |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /creditos`, `GET /clientes/me/creditos`, `POST /creditos`, `PATCH /creditos/:id/estado`, `PATCH /creditos/:id/anulacion`, `GET /abonos`, `GET /clientes/me/abonos`, `POST /pedidos/:id/abonos`, `POST /clientes/me/pedidos/:id/abonos`, `PATCH /abonos/:id/verificacion`, `PATCH /abonos/:id/anulacion`, `GET /abonos/:id/pdf`, `GET /clientes`.
+
+**Componentes**: dos tabla-datos (créditos y abonos) con su barra-filtros, formulario-entidad (crédito, estado, abono), dialogo con motivo.
+
+**Interacciones**:
+- Aprobar o rechazar solo los abonos pendientes; anular con motivo.
+- Registrar un abono indicando el pedido; con `?pedido=` el diálogo se abre con ese pedido.
+- Descargar el comprobante PDF del abono.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

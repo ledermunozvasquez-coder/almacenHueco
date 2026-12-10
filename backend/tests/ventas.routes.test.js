@@ -111,7 +111,7 @@ test('rutas de ventas aplican filtros, permisos y bloqueos trazables', async (t)
       productos: [{ id_producto: 1, cantidad: 1 }],
     }),
   });
-  assert.equal(crearBloqueada.status, 501);
+  assert.equal(crearBloqueada.status, 503);
 
   const anulacionNoAutorizada = await fetch(`${baseUrl}/ventas/1/anulacion`, {
     method: 'PATCH',
@@ -120,10 +120,22 @@ test('rutas de ventas aplican filtros, permisos y bloqueos trazables', async (t)
   });
   assert.equal(anulacionNoAutorizada.status, 403);
 
+  const confirmacion = await fetch(`${baseUrl}/ventas/1/confirmacion`, {
+    method: 'PATCH',
+    headers: headers(vendedor),
+  });
+  assert.equal(confirmacion.status, 200);
+
+  const comprobante = await fetch(`${baseUrl}/ventas/1/comprobante.pdf`, {
+    headers: headers(vendedor),
+  });
+  assert.equal(comprobante.status, 200);
+  assert.match(comprobante.headers.get('content-disposition'), /comprobante-interno/);
+
   const anulacionBloqueada = await fetch(`${baseUrl}/ventas/1/anulacion`, {
     method: 'PATCH',
     headers: headers(admin, true),
     body: JSON.stringify({ motivo: 'Error', confirmar: true }),
   });
-  assert.equal(anulacionBloqueada.status, 501);
+  assert.equal(anulacionBloqueada.status, 503);
 });

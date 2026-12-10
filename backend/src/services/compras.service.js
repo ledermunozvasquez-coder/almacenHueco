@@ -5,17 +5,6 @@ const {
   generarPdfPeriodo,
 } = require('../utils/reporte-compras');
 
-const CAMPOS_COMPRA_PENDIENTES = [
-  'Compras.estado',
-  'Compras.metodo_pago',
-  'Compras.Usuario_id',
-  'Compras.motivo_anulacion',
-  'Compras.fecha_compra',
-  'Producto.costo_promedio',
-  'Producto.precio_mayorista',
-  'Producto.precio_detal',
-  'Proveedores.estado',
-];
 const TAMANO_MAXIMO_PDF = 10 * 1024 * 1024;
 
 function validarTamanoPdf(contenido) {
@@ -32,17 +21,6 @@ function validarTamanoPdf(contenido) {
     });
   }
   return contenido;
-}
-
-function errorPendiente(operacion, pendientes = CAMPOS_COMPRA_PENDIENTES) {
-  return new ErrorAplicacion(
-    'La operación requiere columnas o reglas que no existen en schema.sql',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_COMPRAS_PENDIENTE',
-      details: { operacion, pendientes },
-    }
-  );
 }
 
 function errorCompraNoEncontrada() {
@@ -67,27 +45,21 @@ function calcularPeriodo(mes) {
   };
 }
 
-function crearServicioCompras(repository, generadoresPdf = {}) {
+function crearServicioCompras(repository, generadoresPdf = {}, inventarioService = null) {
   const pdfCompra = generadoresPdf.generarPdfCompra || generarPdfCompra;
   const pdfPeriodo = generadoresPdf.generarPdfPeriodo || generarPdfPeriodo;
 
   function adjuntarMeta(data, meta = {}) {
     return {
       data,
-      meta: {
-        ...meta,
-        campos_no_disponibles: CAMPOS_COMPRA_PENDIENTES,
-        fecha_usada: 'Compras.fecha_creacion (registro)',
-      },
+      meta,
     };
   }
 
   return {
     async listar(filtros = {}) {
-      if (filtros.estado !== undefined && filtros.estado !== '') {
-        throw errorPendiente('filtrar_por_estado', ['Compras.estado']);
-      }
       const resultado = await repository.listar({
+        estado: filtros.estado || undefined,
         page: Number(filtros.page || 1),
         limit: Number(filtros.limit || 10),
         q: (filtros.q || '').trim(),
@@ -109,24 +81,103 @@ function crearServicioCompras(repository, generadoresPdf = {}) {
       return adjuntarMeta(crearCompra(fila));
     },
 
-    async crear() {
-      throw errorPendiente('crear_compra', [
-        ...CAMPOS_COMPRA_PENDIENTES,
-        'Compras requiere persistir método de pago, proveedor activo y detalles en una sola transacción',
-        'Inventario requiere stock reservado para poder revertir compras sin sobreventa',
-      ]);
+    async crear(datos, usuario) {
+      const proveedor = await repository.obtenerProveedor(Number(datos.id_proveedor));
+      if (!proveedor) {
+        throw new ErrorAplicacion('El proveedor no existe', {
+          statusCode: 422,
+          code: 'PROVEEDOR_NO_EXISTE',
+        });
+      }
+      if (Number(proveedor.estado) !== 1) {
+        throw new ErrorAplicacion('No se pueden registrar compras a un proveedor inactivo', {
+          statusCode: 409,
+          code: 'PROVEEDOR_INACTIVO',
+        });
+      }
+      const ids = datos.productos.map((linea) => Number(linea.id_producto));
+      if (new Set(ids).size !== ids.length) {
+        throw new ErrorAplicacion('Un producto no puede repetirse en la misma compra', {
+          statusCode: 422,
+          code: 'PRODUCTO_REPETIDO',
+        });
+      }
+      const productos = await repository.obtenerProductos(ids);
+      const inexistentes = ids.filter((id) => !productos.some((p) => Number(p.id) === id));
+      if (inexistentes.length > 0) {
+        throw new ErrorAplicacion('Uno o más productos no existen', {
+          statusCode: 422,
+          code: 'PRODUCTO_NO_EXISTE',
+          details: { productos: inexistentes },
+        });
+      }
+      const lineas = datos.productos.map((linea) => {
+        const cantidad = Number(linea.cantidad);
+        const costo = Number(linea.costo_unitario);
+        return {
+          id_producto: Number(linea.id_producto),
+          cantidad,
+          costo_unitario: costo,
+          subtotal: Math.round(cantidad * costo * 100) / 100,
+        };
+      });
+      const total = lineas.reduce((suma, linea) => suma + linea.subtotal, 0);
+
+      const idCompra = await repository.ejecutarTransaccion(async (conexion) => {
+        const codigo = await repository.generarCodigo(conexion);
+        const id = await repository.crear({
+          codigo,
+          total,
+          id_proveedor: Number(datos.id_proveedor),
+          metodo_pago: datos.metodo_pago,
+          fecha_compra: datos.fecha_compra,
+          id_usuario: usuario.id,
+        }, conexion);
+        for (const linea of lineas) {
+          await repository.crearDetalle({ ...linea, id_compra: id, fecha_compra: datos.fecha_compra }, conexion);
+          await repository.actualizarCostoProducto(linea.id_producto, linea.costo_unitario, conexion);
+          await inventarioService.registrarEntrada({
+            idProducto: linea.id_producto,
+            cantidad: linea.cantidad,
+            motivo: `Compra ${codigo}`,
+            idUsuario: usuario.id,
+            conexion,
+          });
+        }
+        return id;
+      });
+      return crearCompra(await repository.obtenerPorId(idCompra));
     },
 
-    async anular(id) {
-      if (!await repository.obtenerPorId(Number(id))) {
+    async anular(id, datos, usuario) {
+      const fila = await repository.obtenerPorId(Number(id));
+      if (!fila) {
         throw errorCompraNoEncontrada();
       }
-      throw errorPendiente('anular_compra', [
-        'Compras.estado',
-        'Compras.motivo_anulacion',
-        'Compras.Usuario_id',
-        'Producto.stock_reservado para impedir existencia disponible negativa',
-      ]);
+      if (fila.estado === 'anulada') {
+        throw new ErrorAplicacion('La compra ya está anulada', {
+          statusCode: 409,
+          code: 'COMPRA_YA_ANULADA',
+        });
+      }
+      await repository.ejecutarTransaccion(async (conexion) => {
+        if (!await repository.marcarAnulada({ id: Number(id), motivo: datos.motivo }, conexion)) {
+          throw new ErrorAplicacion('La compra ya está anulada', {
+            statusCode: 409,
+            code: 'COMPRA_YA_ANULADA',
+          });
+        }
+        for (const detalle of fila.detalles || []) {
+          await inventarioService.revertirEntrada({
+            idProducto: Number(detalle.id_producto),
+            cantidad: Number(detalle.cantidad),
+            motivo: `Anulación compra ${fila.codigo}`,
+            idUsuario: usuario.id,
+            conexion,
+          });
+        }
+      });
+      return crearCompra(await repository.obtenerPorId(Number(id)));
     },
 
     async generarPdf(id) {
@@ -156,7 +207,5 @@ function crearServicioCompras(repository, generadoresPdf = {}) {
 
 module.exports = {
   crearServicioCompras,
-  CAMPOS_COMPRA_PENDIENTES,
   calcularPeriodo,
-  errorPendiente,
 };

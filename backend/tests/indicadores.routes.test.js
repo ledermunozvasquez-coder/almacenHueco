@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 const crearRutas = require('../src/routes/indicadores.routes').crearRutasIndicadores;
 const manejarErrores = require('../src/middlewares/manejar-errores.middleware');
 
-test('indicadores exigen Admin, validan filtros y exponen límites del esquema', async (t) => {
+test('indicadores exigen Admin, validan filtros y filtran por vendedor', async (t) => {
   const repository = {
     async consultarPeriodo() { return { total_ventas: 100, semanas: [] }; },
     async listarVentasProducto() {
@@ -62,11 +62,11 @@ test('indicadores exigen Admin, validan filtros y exponen límites del esquema',
   assert.equal(comparativo.status, 200);
   assert.equal((await comparativo.json()).data.length, 2);
 
-  const vendedorNoDisponible = await fetch(
+  const paretoVendedor = await fetch(
     `${baseUrl}/pareto-productos?desde=2026-10-01&hasta=2026-10-31&vendedor=2`,
     { headers: headers(admin) }
   );
-  assert.equal(vendedorNoDisponible.status, 501);
+  assert.equal(paretoVendedor.status, 200);
 
   const categoria = await fetch(
     `${baseUrl}/ventas-categoria?desde=2026-10-01&hasta=2026-10-31`,

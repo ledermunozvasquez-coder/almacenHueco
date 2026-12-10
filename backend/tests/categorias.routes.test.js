@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 const crearRutasCategorias = require('../src/routes/categorias.routes').crearRutasCategorias;
 const manejarErrores = require('../src/middlewares/manejar-errores.middleware');
 
-test('rutas de categorías aplican permiso, validación y bloqueos documentados', async (t) => {
+test('rutas de categorías aplican permiso, validación y historial', async (t) => {
   const repository = {
     async esAdministradorConPermiso(id, permiso) {
       return id === 1 && permiso === 'Gestionar Productos';
@@ -76,6 +76,10 @@ test('rutas de categorías aplican permiso, validación y bloqueos documentados'
   app.use(express.json());
   app.use('/api/v1', crearRutasCategorias({
     repository,
+    rolesRepository: repository,
+    historialRepository: {
+      async listarPorRegistro() { return [{ id_historial: 1, accion: 'ACTUALIZAR' }]; },
+    },
     jwtSecret: process.env.JWT_SECRET,
   }));
   app.use(manejarErrores);
@@ -120,7 +124,7 @@ test('rutas de categorías aplican permiso, validación y bloqueos documentados'
   });
   assert.equal(invalida.status, 422);
 
-  const parentNoDisponible = await fetch(`${baseUrl}/categorias`, {
+  const subcategoria = await fetch(`${baseUrl}/categorias`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${admin}`,
@@ -132,7 +136,7 @@ test('rutas de categorías aplican permiso, validación y bloqueos documentados'
       id_categoria_padre: 1,
     }),
   });
-  assert.equal(parentNoDisponible.status, 501);
+  assert.equal(subcategoria.status, 201);
 
   const conProductos = await fetch(`${baseUrl}/categorias/2`, {
     method: 'DELETE',
@@ -143,5 +147,6 @@ test('rutas de categorías aplican permiso, validación y bloqueos documentados'
   const historial = await fetch(`${baseUrl}/categorias/1/historial`, {
     headers: { Authorization: `Bearer ${admin}` },
   });
-  assert.equal(historial.status, 501);
+  assert.equal(historial.status, 200);
+  assert.equal((await historial.json()).data[0].accion, 'ACTUALIZAR');
 });

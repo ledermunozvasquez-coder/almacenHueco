@@ -32,7 +32,7 @@ function crearControladorCompras(servicio) {
     }),
 
     crear: ejecutar(async (req, res) => {
-      responderExito(res, await servicio.crear(req.body), null, 201);
+      responderExito(res, await servicio.crear(req.body, req.usuario), null, 201);
     }),
 
     anular: ejecutar(async (req, res) => {

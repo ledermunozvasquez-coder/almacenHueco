@@ -125,14 +125,28 @@ test('el perfil propio rechaza cuentas inactivas', async () => {
   );
 });
 
-test('eliminación se bloquea porque schema.sql no registra todas sus dependencias', async () => {
-  const servicio = crearServicioUsuarios({});
-  await assert.rejects(
-    servicio.eliminar(4),
-    (error) => error.statusCode === 501
-      && error.code === 'ESQUEMA_USUARIOS_PENDIENTE'
-      && error.details.dependencias_no_relacionadas.length === 2
-  );
+test('eliminación exige que el usuario no tenga operaciones ni sea el propio', async () => {
+  let eliminado;
+  const servicio = crearServicioUsuarios({
+    async obtenerPorId(id) { return id === 99 ? null : filaUsuario(); },
+    async contarDependencias(id) {
+      return id === 4
+        ? { ventas: 2, compras: 0, pedidos: 0, movimientos: 0, historial: 0 }
+        : { ventas: 0, compras: 0, pedidos: 0, movimientos: 0, historial: 0 };
+    },
+    async eliminar(id) { eliminado = id; return true; },
+  });
+  await assert.rejects(servicio.eliminar(4, { id: 1 }), {
+    statusCode: 409,
+    code: 'USUARIO_CON_OPERACIONES',
+  });
+  await assert.rejects(servicio.eliminar(1, { id: 1 }), {
+    statusCode: 409,
+    code: 'AUTOELIMINACION_NO_PERMITIDA',
+  });
+  await assert.rejects(servicio.eliminar(99, { id: 1 }), { statusCode: 404 });
+  assert.deepEqual(await servicio.eliminar(5, { id: 1 }), { id_usuario: 5, eliminado: true });
+  assert.equal(eliminado, 5);
 });
 
 test('reporte normaliza filtros y conserva totales', async () => {

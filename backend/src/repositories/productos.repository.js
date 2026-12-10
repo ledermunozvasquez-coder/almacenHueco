@@ -2,7 +2,15 @@ const { pool } = require('../config/base-datos');
 
 const SELECT_PRODUCTOS = `
   SELECT p.id AS id_producto,
+         p.codigo,
+         p.referencia,
          p.nombre,
+         p.descripcion,
+         p.talla,
+         p.color,
+         p.motivo_inactivacion,
+         p.stock_reservado,
+         p.Impuesto_id AS id_impuesto,
          p.Categoria_id AS id_categoria,
          c.nombre AS categoria,
          p.precio_venta,
@@ -13,9 +21,17 @@ const SELECT_PRODUCTOS = `
   INNER JOIN Categoria c ON c.id = p.Categoria_id
   LEFT JOIN Inventario i ON i.Producto_id = p.id`;
 
-function construirFiltros({ categoria, estado, q }, alias = 'p') {
+function construirFiltros({ categoria, estado, q, talla, color }, alias = 'p') {
   const condiciones = [];
   const parametros = [];
+  if (talla) {
+    condiciones.push(`LOWER(${alias}.talla) = LOWER(?)`);
+    parametros.push(talla);
+  }
+  if (color) {
+    condiciones.push(`LOWER(${alias}.color) LIKE LOWER(?)`);
+    parametros.push(`%${color}%`);
+  }
   if (categoria !== undefined) {
     condiciones.push(`${alias}.Categoria_id = ?`);
     parametros.push(categoria);
@@ -26,11 +42,11 @@ function construirFiltros({ categoria, estado, q }, alias = 'p') {
   }
   if (q) {
     if (/^\d+$/.test(q)) {
-      condiciones.push(`(${alias}.id = ? OR LOWER(${alias}.nombre) LIKE LOWER(?))`);
-      parametros.push(Number(q), `%${q}%`);
+      condiciones.push(`(${alias}.id = ? OR LOWER(${alias}.nombre) LIKE LOWER(?) OR LOWER(${alias}.codigo) LIKE LOWER(?))`);
+      parametros.push(Number(q), `%${q}%`, `%${q}%`);
     } else {
-      condiciones.push(`LOWER(${alias}.nombre) LIKE LOWER(?)`);
-      parametros.push(`%${q}%`);
+      condiciones.push(`(LOWER(${alias}.nombre) LIKE LOWER(?) OR LOWER(${alias}.codigo) LIKE LOWER(?) OR LOWER(${alias}.referencia) LIKE LOWER(?))`);
+      parametros.push(`%${q}%`, `%${q}%`, `%${q}%`);
     }
   }
   return {
@@ -64,11 +80,190 @@ async function obtenerPorId(id, connection = pool) {
     `${SELECT_PRODUCTOS} WHERE p.id = ? LIMIT 1`,
     [id]
   );
+  if (!filas[0]) return null;
+  const [imagenes] = await connection.execute(
+    'SELECT id AS id_imagen, url, orden FROM ImagenProducto WHERE Producto_id = ? ORDER BY orden, id',
+    [id]
+  );
+  return { ...filas[0], imagenes };
+}
+
+async function obtenerCosto(id, connection = pool) {
+  const [filas] = await connection.execute(
+    'SELECT precio_compra, precio_venta FROM Producto WHERE id = ? LIMIT 1',
+    [id]
+  );
   return filas[0] || null;
 }
 
-async function listarCatalogo({ categoria, q }, connection = pool) {
-  const filtros = construirFiltros({ categoria, q, estado: 1 });
+async function existeCodigo(codigo, idExcluir, connection = pool) {
+  const condiciones = ['codigo = ?'];
+  const parametros = [codigo];
+  if (idExcluir !== undefined && idExcluir !== null) {
+    condiciones.push('id <> ?');
+    parametros.push(idExcluir);
+  }
+  const [filas] = await connection.execute(
+    `SELECT id FROM Producto WHERE ${condiciones.join(' AND ')} LIMIT 1`,
+    parametros
+  );
+  return filas.length > 0;
+}
+
+async function obtenerCategoriaActiva(idCategoria, connection = pool) {
+  const [filas] = await connection.execute(
+    'SELECT id, estado FROM Categoria WHERE id = ? LIMIT 1',
+    [idCategoria]
+  );
+  return filas[0] || null;
+}
+
+async function obtenerImpuestoPorDefecto(connection = pool) {
+  const [filas] = await connection.execute(
+    "SELECT id, porcentaje FROM Impuestos ORDER BY (nombre = 'IVA') DESC, id LIMIT 1",
+    []
+  );
+  return filas[0] || null;
+}
+
+async function obtenerMargenDetal(connection = pool) {
+  const [filas] = await connection.execute(
+    "SELECT porcentaje FROM Tipo_Cliente WHERE LOWER(nombre) = LOWER('Al Detal') LIMIT 1",
+    []
+  );
+  return filas[0] ? Number(filas[0].porcentaje) : 25;
+}
+
+async function ejecutarTransaccion(operacion, baseDatos = pool) {
+  const conexion = await baseDatos.getConnection();
+  try {
+    await conexion.beginTransaction();
+    const resultado = await operacion(conexion);
+    await conexion.commit();
+    return resultado;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}
+
+async function crear(datos, connection = pool) {
+  const [resultado] = await connection.execute(
+    `INSERT INTO Producto (
+       codigo, referencia, nombre, descripcion, talla, color,
+       precio_compra, precio_venta, fecha_creacion, fecha_actualizacion,
+       Categoria_id, Impuesto_id, estado
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_DATE, CURRENT_DATE, ?, ?, ?)`,
+    [
+      datos.codigo,
+      datos.referencia || null,
+      datos.nombre,
+      datos.descripcion || null,
+      datos.talla,
+      datos.color,
+      datos.precio_compra,
+      datos.precio_venta,
+      datos.id_categoria,
+      datos.id_impuesto,
+      datos.estado,
+    ]
+  );
+  return Number(resultado.insertId);
+}
+
+async function crearInventario({ idProducto, cantidad, stockMinimo }, connection = pool) {
+  const [resultado] = await connection.execute(
+    `INSERT INTO Inventario (cantidad, stock_minimo, stock_maximo, fecha_actualizacion, Producto_id)
+     VALUES (?, ?, NULL, CURRENT_DATE, ?)`,
+    [cantidad, stockMinimo, idProducto]
+  );
+  return Number(resultado.insertId);
+}
+
+const COLUMNAS_ACTUALIZABLES = {
+  codigo: 'codigo',
+  referencia: 'referencia',
+  nombre: 'nombre',
+  descripcion: 'descripcion',
+  talla: 'talla',
+  color: 'color',
+  id_categoria: 'Categoria_id',
+  precio_compra: 'precio_compra',
+  precio_venta: 'precio_venta',
+  estado: 'estado',
+  motivo_inactivacion: 'motivo_inactivacion',
+};
+
+async function actualizar(id, cambios, connection = pool) {
+  const columnas = Object.keys(cambios).filter((campo) => COLUMNAS_ACTUALIZABLES[campo]);
+  if (columnas.length === 0) return true;
+  const [resultado] = await connection.execute(
+    `UPDATE Producto
+     SET ${columnas.map((campo) => `${COLUMNAS_ACTUALIZABLES[campo]} = ?`).join(', ')},
+         fecha_actualizacion = CURRENT_DATE
+     WHERE id = ?`,
+    [...columnas.map((campo) => cambios[campo]), id]
+  );
+  return resultado.affectedRows > 0;
+}
+
+async function actualizarStockMinimo(idProducto, stockMinimo, connection = pool) {
+  await connection.execute(
+    'UPDATE Inventario SET stock_minimo = ?, fecha_actualizacion = CURRENT_DATE WHERE Producto_id = ?',
+    [stockMinimo, idProducto]
+  );
+}
+
+async function contarDependencias(id, connection = pool) {
+  const [filas] = await connection.execute(
+    `SELECT
+       (SELECT COUNT(*) FROM Detalle_Venta WHERE Producto_id = ?) AS ventas,
+       (SELECT COUNT(*) FROM Detalle_Compra WHERE Producto_id = ?) AS compras,
+       (SELECT COUNT(*) FROM Detalle_pedido WHERE Producto_id = ?) AS pedidos,
+       (SELECT COUNT(*) FROM Detalle_devoluciones WHERE Producto_id = ?) AS devoluciones`,
+    [id, id, id, id]
+  );
+  const fila = filas[0];
+  return {
+    ventas: Number(fila.ventas),
+    compras: Number(fila.compras),
+    pedidos: Number(fila.pedidos),
+    devoluciones: Number(fila.devoluciones),
+  };
+}
+
+async function eliminar(id, connection = pool) {
+  await connection.execute(
+    `DELETE m FROM Movimiento_Inventario m
+     INNER JOIN Inventario i ON i.id = m.Inventario_id
+     WHERE i.Producto_id = ?`,
+    [id]
+  );
+  await connection.execute('DELETE FROM Inventario WHERE Producto_id = ?', [id]);
+  const [resultado] = await connection.execute('DELETE FROM Producto WHERE id = ?', [id]);
+  return resultado.affectedRows > 0;
+}
+
+async function contarImagenes(idProducto, connection = pool) {
+  const [filas] = await connection.execute(
+    'SELECT COUNT(*) AS total FROM ImagenProducto WHERE Producto_id = ?',
+    [idProducto]
+  );
+  return Number(filas[0].total);
+}
+
+async function agregarImagen({ idProducto, url, orden }, connection = pool) {
+  const [resultado] = await connection.execute(
+    'INSERT INTO ImagenProducto (Producto_id, url, orden) VALUES (?, ?, ?)',
+    [idProducto, url, orden]
+  );
+  return Number(resultado.insertId);
+}
+
+async function listarCatalogo({ categoria, q, talla, color }, connection = pool) {
+  const filtros = construirFiltros({ categoria, q, talla, color, estado: 1 });
   const [filas] = await connection.execute(
     `${SELECT_PRODUCTOS}
      ${filtros.where}
@@ -158,6 +353,20 @@ async function listarExistenciasBajas(connection = pool) {
 }
 
 module.exports = {
+  ejecutarTransaccion,
+  obtenerCosto,
+  existeCodigo,
+  obtenerCategoriaActiva,
+  obtenerImpuestoPorDefecto,
+  obtenerMargenDetal,
+  crear,
+  crearInventario,
+  actualizar,
+  actualizarStockMinimo,
+  contarDependencias,
+  eliminar,
+  contarImagenes,
+  agregarImagen,
   listar,
   obtenerPorId,
   listarCatalogo,

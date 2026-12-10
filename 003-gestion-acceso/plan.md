@@ -15,8 +15,16 @@
   de correo. La migración propuesta
   `backend/database/migraciones/002_token_recuperacion.sql` no está aplicada.
   El envío está sujeto a TBD-02; los endpoints informan
-  `501 ESQUEMA_ACCESO_PENDIENTE` mientras falten.
+  `501 ESQUEMA_ACCESO_PENDIENTE` mientras faltaban; la migración 012 crea `TokenRecuperacion` y las operaciones quedaron habilitadas.
 - El registro requiere un rol Cliente, una relación entre `Usuario` y `Clientes`, la ciudad solicitada y una decisión para la activación/aprobación. El esquema/seed vigentes no proveen esos elementos, por lo que el endpoint no crea registros parciales.
 
 No se modifica el esquema vigente ni se considera aprobada o aplicada ninguna
 migración de `CAMBIOS.md`.
+
+## Frontend (Atomic Design, vanilla)
+
+- Vista: `FRONTEND/src/pages/acceso/login.html` (`.html` + `.css` + `.js`), montada con la plantilla `templates/panel` (o `autenticacion` / `tienda` en vistas públicas).
+- Datos: servicio de `FRONTEND/src/services/`; `http.js` es el único punto con `fetch`, añade el Bearer y desempaqueta `{ ok, data, meta, error }`.
+- Listados: organismo `tabla-datos` (filas clonadas de `<template>`); filtros con `barra-filtros`; altas y ediciones en `<dialog>` fijos con `formulario-entidad`; confirmaciones con `dialogo`.
+- Seguridad: ruta protegida por sesión y rol (`montarPanel({ roles })`), botones restringidos con `data-roles`; el JWT no aparece en el DOM ni en la consola.
+- Vistas públicas con la plantilla `autenticacion`; la sesión vive en `services/sesion.service.js`.

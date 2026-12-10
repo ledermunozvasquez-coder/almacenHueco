@@ -8,33 +8,56 @@ function errorCategoriaNoEncontrada() {
   });
 }
 
-function errorEsquemaCategorias(operacion, pendientes) {
-  return new ErrorAplicacion(
-    'La operación requiere soporte de categorías aún no disponible en el esquema',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_CATEGORIAS_PENDIENTE',
-      details: { operacion, pendientes },
-    }
-  );
-}
-
 function convertirEstado(estado) {
   return estado === 'activa' || estado === 'activo' || estado === '1' || estado === 1
     ? 1
     : 0;
 }
 
-function crearServicioCategorias(repository) {
+function errorDuplicada(causa) {
+  return new ErrorAplicacion('Ya existe una categoría con ese nombre', {
+    statusCode: 409,
+    code: 'CATEGORIA_DUPLICADA',
+    cause: causa,
+  });
+}
+
+function crearServicioCategorias(repository, historialRepository = null) {
   function adjuntarMeta(resultado) {
     return {
       ...resultado,
       data: resultado.data.map(crearCategoria),
-      meta: {
-        ...resultado.meta,
-        campos_no_disponibles: ['id_categoria_padre'],
-      },
     };
+  }
+
+  async function validarPadre(idPadre, idPropio) {
+    if (idPadre === undefined || idPadre === null) return null;
+    if (idPropio !== undefined && Number(idPadre) === Number(idPropio)) {
+      throw new ErrorAplicacion('Una categoría no puede ser su propia categoría padre', {
+        statusCode: 422,
+        code: 'CATEGORIA_PADRE_INVALIDA',
+      });
+    }
+    const padre = await repository.obtenerPorId(Number(idPadre));
+    if (!padre) {
+      throw new ErrorAplicacion('La categoría padre no existe', {
+        statusCode: 422,
+        code: 'CATEGORIA_PADRE_NO_EXISTE',
+      });
+    }
+    if (padre.id_categoria_padre) {
+      throw new ErrorAplicacion('Solo se admite un nivel de subcategorías', {
+        statusCode: 422,
+        code: 'JERARQUIA_MAXIMA',
+      });
+    }
+    if (Number(padre.estado) !== 1) {
+      throw new ErrorAplicacion('La categoría padre está inactiva', {
+        statusCode: 409,
+        code: 'CATEGORIA_PADRE_INACTIVA',
+      });
+    }
+    return padre;
   }
 
   return {
@@ -57,16 +80,12 @@ function crearServicioCategorias(repository) {
       }
       return {
         data: crearCategoria(fila),
-        meta: { campos_no_disponibles: ['id_categoria_padre'] },
+        meta: null,
       };
     },
 
     async crear(datos) {
-      if (datos.id_categoria_padre !== undefined && datos.id_categoria_padre !== null) {
-        throw errorEsquemaCategorias('crear_categoria_hija', [
-          'Categoria.id_categoria_padre no existe en schema.sql',
-        ]);
-      }
+      await validarPadre(datos.id_categoria_padre);
       if (await repository.existeNombre(datos.nombre)) {
         throw new ErrorAplicacion('Ya existe una categoría con ese nombre', {
           statusCode: 409,
@@ -126,22 +145,79 @@ function crearServicioCategorias(repository) {
       }
     },
 
-    async actualizar() {
-      throw errorEsquemaCategorias('actualizar_categoria', [
-        'HistorialCategoria no existe; no se puede registrar la versión anterior',
-      ]);
+    async actualizar(id, datos, usuario) {
+      const actual = await repository.obtenerPorId(Number(id));
+      if (!actual) throw errorCategoriaNoEncontrada();
+      if (datos.nombre !== undefined && await repository.existeNombre(datos.nombre, Number(id))) {
+        throw errorDuplicada();
+      }
+      const cambios = {};
+      if (datos.nombre !== undefined) cambios.nombre = datos.nombre.trim();
+      if (datos.descripcion !== undefined) cambios.descripcion = datos.descripcion;
+      try {
+        const fila = await repository.ejecutarTransaccion(async (conexion) => {
+          const actualizada = await repository.actualizar(Number(id), cambios, conexion);
+          if (historialRepository) {
+            await historialRepository.registrar({
+              tabla: 'Categoria',
+              idRegistro: Number(id),
+              accion: 'ACTUALIZAR',
+              valoresAnteriores: { nombre: actual.nombre, descripcion: actual.descripcion },
+              valoresNuevos: cambios,
+              idUsuario: usuario.id,
+            }, conexion);
+          }
+          return actualizada;
+        });
+        return crearCategoria(fila);
+      } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') throw errorDuplicada(error);
+        throw error;
+      }
     },
 
-    async obtenerHistorial() {
-      throw errorEsquemaCategorias('consultar_historial', [
-        'HistorialCategoria no existe en schema.sql',
-      ]);
+    async obtenerHistorial(id) {
+      if (!await repository.obtenerPorId(Number(id))) throw errorCategoriaNoEncontrada();
+      const filas = await historialRepository.listarPorRegistro({
+        tabla: 'Categoria',
+        idRegistro: Number(id),
+      });
+      return { data: filas, meta: { total: filas.length } };
     },
 
-    async restaurarHistorial() {
-      throw errorEsquemaCategorias('restaurar_historial', [
-        'HistorialCategoria no existe en schema.sql',
-      ]);
+    async restaurarHistorial(id, idHistorial, usuario) {
+      const actual = await repository.obtenerPorId(Number(id));
+      if (!actual) throw errorCategoriaNoEncontrada();
+      const version = await historialRepository.obtener({
+        tabla: 'Categoria',
+        idRegistro: Number(id),
+        idHistorial: Number(idHistorial),
+      });
+      if (!version || !version.valores_anteriores) {
+        throw new ErrorAplicacion('La versión del historial no existe', {
+          statusCode: 404,
+          code: 'HISTORIAL_NO_ENCONTRADO',
+        });
+      }
+      const restaurar = {};
+      if (version.valores_anteriores.nombre !== undefined) restaurar.nombre = version.valores_anteriores.nombre;
+      if (version.valores_anteriores.descripcion !== undefined) restaurar.descripcion = version.valores_anteriores.descripcion;
+      if (restaurar.nombre && await repository.existeNombre(restaurar.nombre, Number(id))) {
+        throw errorDuplicada();
+      }
+      const fila = await repository.ejecutarTransaccion(async (conexion) => {
+        const restaurada = await repository.actualizar(Number(id), restaurar, conexion);
+        await historialRepository.registrar({
+          tabla: 'Categoria',
+          idRegistro: Number(id),
+          accion: 'RESTAURAR',
+          valoresAnteriores: { nombre: actual.nombre, descripcion: actual.descripcion },
+          valoresNuevos: { ...restaurar, id_historial_origen: Number(idHistorial) },
+          idUsuario: usuario.id,
+        }, conexion);
+        return restaurada;
+      });
+      return crearCategoria(fila);
     },
   };
 }
@@ -149,5 +225,4 @@ function crearServicioCategorias(repository) {
 module.exports = {
   crearServicioCategorias,
   convertirEstado,
-  errorEsquemaCategorias,
 };

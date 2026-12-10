@@ -17,7 +17,7 @@ function filaCompra(id = 1) {
   };
 }
 
-test('listar normaliza filtros y marca campos fuera del esquema', async () => {
+test('listar normaliza filtros y aplica el estado', async () => {
   let filtros;
   const servicio = crearServicioCompras({
     async listar(valor) {
@@ -28,6 +28,7 @@ test('listar normaliza filtros y marca campos fuera del esquema', async () => {
   const resultado = await servicio.listar({ q: ' COMP-001 ', proveedor: ' Textiles ' });
 
   assert.deepEqual(filtros, {
+    estado: undefined,
     page: 1,
     limit: 10,
     q: 'COMP-001',
@@ -35,12 +36,9 @@ test('listar normaliza filtros y marca campos fuera del esquema', async () => {
     desde: undefined,
     hasta: undefined,
   });
-  assert.equal(resultado.data[0].estado, null);
-  assert.equal(resultado.meta.fecha_usada, 'Compras.fecha_creacion (registro)');
-  await assert.rejects(servicio.listar({ estado: 'anulada' }), {
-    statusCode: 501,
-    code: 'ESQUEMA_COMPRAS_PENDIENTE',
-  });
+  assert.equal(resultado.data[0].codigo, 'COMP-001');
+  await servicio.listar({ estado: 'anulada' });
+  assert.equal(filtros.estado, 'anulada');
 });
 
 test('obtener devuelve detalle físico y 404 para compra inexistente', async () => {
@@ -56,22 +54,73 @@ test('obtener devuelve detalle físico y 404 para compra inexistente', async () 
   });
 });
 
-test('crear y anular quedan bloqueados por columnas físicas pendientes', async () => {
-  const servicio = crearServicioCompras({
-    async obtenerPorId(id) { return id === 1 ? filaCompra() : null; },
+function repositorioCompras(extra = {}) {
+  const llamadas = { detalles: [], costos: [] };
+  return {
+    llamadas,
+    async ejecutarTransaccion(operacion) { return operacion({ tx: true }); },
+    async obtenerProveedor(id) { return id === 2 ? { id: 2, estado: 1 } : (id === 3 ? { id: 3, estado: 0 } : null); },
+    async obtenerProductos(ids) { return ids.filter((id) => id !== 99).map((id) => ({ id, estado: 1 })); },
+    async generarCodigo() { return 'COMP-010'; },
+    async crear(datos) { llamadas.crear = datos; return 10; },
+    async crearDetalle(datos) { llamadas.detalles.push(datos); },
+    async actualizarCostoProducto(id, costo) { llamadas.costos.push([id, costo]); },
+    async marcarAnulada(datos) { llamadas.anulada = datos; return true; },
+    async obtenerPorId(id) {
+      if (id === 10) return { ...filaCompra(10), estado: 'registrada', detalles: [{ id_producto: 3, cantidad: 2 }] };
+      if (id === 11) return { ...filaCompra(11), estado: 'anulada', detalles: [] };
+      return null;
+    },
+    ...extra,
+  };
+}
+
+test('crear registra cabecera, detalles, costo e inventario en una transacción', async () => {
+  const repository = repositorioCompras();
+  const entradas = [];
+  const servicio = crearServicioCompras(repository, {}, {
+    async registrarEntrada(datos) { entradas.push(datos); },
   });
-  await assert.rejects(servicio.crear({}), {
-    statusCode: 501,
-    code: 'ESQUEMA_COMPRAS_PENDIENTE',
+  const compra = await servicio.crear({
+    id_proveedor: 2,
+    metodo_pago: 'efectivo',
+    fecha_compra: '2026-09-10',
+    productos: [{ id_producto: 3, cantidad: 2, costo_unitario: 60000 }, { id_producto: 4, cantidad: 1, costo_unitario: 1500.5 }],
+  }, { id: 1 });
+
+  assert.equal(compra.id_compra, 10);
+  assert.equal(repository.llamadas.crear.total, 121500.5);
+  assert.equal(repository.llamadas.crear.codigo, 'COMP-010');
+  assert.equal(repository.llamadas.detalles.length, 2);
+  assert.deepEqual(repository.llamadas.costos[0], [3, 60000]);
+  assert.equal(entradas[0].motivo, 'Compra COMP-010');
+  assert.deepEqual(entradas[0].conexion, { tx: true });
+});
+
+test('crear rechaza proveedor inexistente o inactivo, productos repetidos o inexistentes', async () => {
+  const servicio = crearServicioCompras(repositorioCompras(), {}, { async registrarEntrada() {} });
+  const base = { metodo_pago: 'efectivo', fecha_compra: '2026-09-10', productos: [{ id_producto: 3, cantidad: 1, costo_unitario: 10 }] };
+  await assert.rejects(servicio.crear({ ...base, id_proveedor: 9 }, { id: 1 }), { statusCode: 422, code: 'PROVEEDOR_NO_EXISTE' });
+  await assert.rejects(servicio.crear({ ...base, id_proveedor: 3 }, { id: 1 }), { statusCode: 409, code: 'PROVEEDOR_INACTIVO' });
+  await assert.rejects(servicio.crear({
+    ...base, id_proveedor: 2, productos: [...base.productos, ...base.productos],
+  }, { id: 1 }), { statusCode: 422, code: 'PRODUCTO_REPETIDO' });
+  await assert.rejects(servicio.crear({
+    ...base, id_proveedor: 2, productos: [{ id_producto: 99, cantidad: 1, costo_unitario: 10 }],
+  }, { id: 1 }), { statusCode: 422, code: 'PRODUCTO_NO_EXISTE' });
+});
+
+test('anular revierte inventario y rechaza compras ya anuladas o inexistentes', async () => {
+  const repository = repositorioCompras();
+  const reversiones = [];
+  const servicio = crearServicioCompras(repository, {}, {
+    async revertirEntrada(datos) { reversiones.push(datos); },
   });
-  await assert.rejects(servicio.anular(1, { motivo: 'Error' }), {
-    statusCode: 501,
-    code: 'ESQUEMA_COMPRAS_PENDIENTE',
-  });
-  await assert.rejects(servicio.anular(99, { motivo: 'Error' }), {
-    statusCode: 404,
-    code: 'COMPRA_NO_ENCONTRADA',
-  });
+  await servicio.anular(10, { motivo: 'Error de digitación' }, { id: 1 });
+  assert.deepEqual(repository.llamadas.anulada, { id: 10, motivo: 'Error de digitación' });
+  assert.equal(reversiones[0].cantidad, 2);
+  await assert.rejects(servicio.anular(11, { motivo: 'x' }, { id: 1 }), { statusCode: 409, code: 'COMPRA_YA_ANULADA' });
+  await assert.rejects(servicio.anular(99, { motivo: 'x' }, { id: 1 }), { statusCode: 404, code: 'COMPRA_NO_ENCONTRADA' });
 });
 
 test('PDF individual incluye compra física y devuelve 404 si no existe', async () => {

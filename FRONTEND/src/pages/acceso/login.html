@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="acceso.css">
+  <script type="module" src="login.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/autenticacion/autenticacion.html"></div>
+  <!-- Spec 003 · Vista de inicio de sesión -->
+  <template id="contenido-pagina">
+    <div class="p-acceso">
+      <header class="t-auth__header">
+        <img class="t-auth__logo-imagen" src="../../../assets/images/fashion-core-header.png" alt="Fashion Core">
+        <h1 class="t-auth__title">Iniciar sesión</h1>
+        <p class="t-auth__subtitle">Almacén El Hueco · panel de bodega y portal de clientes</p>
+      </header>
+      <div class="molecule-alert molecule-alert--info" role="status" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">i</span><p data-alerta-mensaje></p>
+      </div>
+      <form data-formulario-login novalidate>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="login-correo">Correo</label>
+          <input class="atom-input" id="login-correo" name="correo" type="email" autocomplete="username" maxlength="100" required>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="login-contrasena">Contraseña</label>
+          <input class="atom-input" id="login-contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <button class="atom-button atom-button--primary atom-button--full" type="submit">Ingresar</button>
+      </form>
+      <p class="t-auth__footer">
+        <a href="recuperar.html">¿Olvidó su contraseña?</a> ·
+        <a href="registro.html">Crear cuenta de cliente</a> ·
+        <a href="../catalogo/catalogo.html">Ver catálogo</a>
+      </p>
+    </div>
+  </template>
+</body>
+</html>

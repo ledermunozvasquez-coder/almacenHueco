@@ -1,162 +1,745 @@
 {
   "info": {
-    "name": "Almacén El Hueco — Spec 005 Productos",
-    "description": "Las operaciones marcadas como pendientes responden 501 de forma explícita hasta aprobar y aplicar cambios a schema.sql. No se incluyen credenciales. Ejemplos de respuestas 200, 422 y 501: backend/docs/productos.md.",
+    "name": "Almacén El Hueco - 005 - Productos",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-012 y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "productoId", "value": "1" },
-    { "key": "categoriaId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "clara.benavidez12@gmail.com",
+      "type": "string"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "correoVendedor",
+      "value": "vendedor@elhueco.com",
+      "type": "string"
+    },
+    {
+      "key": "claveVendedor",
+      "value": "vendedor123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idHistorial",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idRolNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idUsuarioNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCategoriaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idSubcategoria",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProductoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProveedorNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCompraNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idPedidoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idVentaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCreditoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteMayorista",
+      "value": "999999",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "Catálogo público",
+      "name": "Preparación (login)",
       "item": [
         {
-          "name": "Consultar catálogo",
+          "name": "Éxito - Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/catalogo?categoria={{categoriaId}}&q=jean"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
           }
         },
         {
-          "name": "Filtrar talla (501: campo pendiente)",
+          "name": "Éxito - Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('tokenVendedor', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/catalogo?talla=30"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\",\n  \"contrasena\": \"{{claveVendedor}}\"\n}"
+            }
           }
         }
       ]
     },
     {
-      "name": "Administración de productos",
+      "name": "005 - Productos",
+      "description": "Casos de éxito y de error de la spec 005 - Productos.",
       "item": [
         {
-          "name": "Listar y buscar",
+          "name": "Éxito - Catálogo público con filtros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos?page=1&limit=10&categoria={{categoriaId}}&estado=activo&q=jean"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo?q=camiseta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "camiseta"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
           }
         },
         {
-          "name": "Detalle",
+          "name": "Éxito - Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/{{productoId}}"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
           }
         },
         {
-          "name": "Crear (501: columnas pendientes)",
+          "name": "Éxito - Crear producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_producto'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idProductoNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigo\": \"JSD-2045-30-AZ\",\n  \"nombre\": \"Jean slim dama\",\n  \"id_categoria\": 1,\n  \"talla\": \"30\",\n  \"color\": \"azul\",\n  \"costo\": 40000,\n  \"existencia_inicial\": 12,\n  \"stock_minimo\": 2\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/productos"
+              "raw": "{\n  \"codigo\": \"PRD-{{$timestamp}}\",\n  \"nombre\": \"Jean slim dama\",\n  \"descripcion\": \"Jean tiro alto\",\n  \"id_categoria\": 2,\n  \"talla\": \"30\",\n  \"color\": \"azul\",\n  \"costo\": 40000,\n  \"existencia_inicial\": 12,\n  \"stock_minimo\": 2\n}"
+            }
           }
         },
         {
-          "name": "Editar (501: columnas/historial pendientes)",
+          "name": "Éxito - Detalle del producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar costo (recalcula precio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Jean slim dama\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/productos/{{productoId}}"
+              "raw": "{\n  \"costo\": 42000\n}"
+            }
           }
         },
         {
-          "name": "Cambiar estado (501: motivo/reservas/historial pendientes)",
+          "name": "Éxito - Agregar imagen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/imagenes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "imagenes"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"estado\": \"inactivo\",\n  \"motivo\": \"Descontinuado por proveedor\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "raw": "{\n  \"imagenes\": [\n    \"https://picsum.photos/seed/jean/600/600\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Ajuste de existencias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/ajustes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "ajustes"
+              ]
             },
-            "url": "{{baseUrl}}/productos/{{productoId}}/estado"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad_fisica\": 10,\n  \"motivo\": \"Conteo físico mensual\"\n}"
+            }
           }
         },
         {
-          "name": "Productos sin ventas",
+          "name": "Éxito - Existencias bajas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/sin-ventas?meses=6"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/existencias-bajas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "existencias-bajas"
+              ]
+            }
           }
         },
         {
-          "name": "Comportamiento",
+          "name": "Error 422 - Costo negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/{{productoId}}/comportamiento?desde=2026-01-01&hasta=2026-01-31&page=1&limit=10"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"X1\",\n  \"nombre\": \"Jean\",\n  \"id_categoria\": 2,\n  \"talla\": \"30\",\n  \"color\": \"azul\",\n  \"costo\": -1,\n  \"existencia_inicial\": 1,\n  \"stock_minimo\": 0\n}"
+            }
           }
         },
         {
-          "name": "Eliminar (501: auditoría pendiente)",
+          "name": "Error 409 - Eliminar producto con ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PRODUCTO_CON_MOVIMIENTOS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PRODUCTO_CON_MOVIMIENTOS');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/{{productoId}}"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "1"
+              ]
+            }
           }
         },
         {
-          "name": "Subir imágenes (501: entidad pendiente)",
-          "request": {
-            "method": "POST",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "body": { "mode": "formdata", "formdata": [] },
-            "url": "{{baseUrl}}/productos/{{productoId}}/imagenes"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Inventario",
-      "item": [
-        {
-          "name": "Existencias bajas",
+          "name": "Error 404 - Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PRODUCTO_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PRODUCTO_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/existencias-bajas"
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "999999"
+              ]
+            }
           }
         },
         {
-          "name": "Ajustar existencia",
+          "name": "Éxito - Inactivar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "estado"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cantidad_fisica\": 12,\n  \"motivo\": \"Conteo físico\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/productos/{{productoId}}/ajustes"
-          }
-        },
-        {
-          "name": "Kardex",
-          "request": {
-            "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/productos/{{productoId}}/movimientos?page=1&limit=10"
+              "raw": "{\n  \"estado\": \"inactivo\",\n  \"motivo\": \"Fin de temporada\"\n}"
+            }
           }
         }
       ]

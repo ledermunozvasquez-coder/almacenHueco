@@ -1,0 +1,10 @@
+Evidencia de envío (Spec 013) contra la API local con MySQL de pruebas
+
+GET /envio/geocodificar?direccion=Carrera 52 45-10, Medellín -> HTTP 200
+{"ok":true,"data":{"direccion_entrada":"Carrera 52 45-10, Medellín","latitud":6.2580004,"longitud":-75.5674829,"direccion_normalizada":"Carrera 52, Jesús Nazareno, Comuna 10 - La Candelaria, Perímetro Urbano Medellín, Medellín, Valle de Aburrá, Antioquia, RAP del Agua y la Montaña, 050010, Colombia","proveedor":"nominatim","desde_cache":true},"meta":null,"error":null}
+
+POST /pedidos/1/cotizacion -> HTTP 200
+{"ok":true,"data":{"id_pedido":1,"id_cotizacion":1,"distancia_km":12.38,"tiempo_min":19,"costo_flete":19856,"moneda":"COP"},"meta":null,"error":null}
+
+GET /envio/cotizaciones?page=1&limit=10 -> HTTP 200
+{"ok":true,"data":[{"id_cotizacion":1,"origen":"El Hueco, Medellín","destino":"Envigado, Antioquia","lat_origen":"6.2741101","lng_origen":"-75.6274853","lat_destino":"6.1701348","lng_destino":"-75.5874150","distancia_km":"12.38","tiempo_min":19,"costo_flete":"19856.00","fecha_consulta":"2026-12-10T17:28:34.000Z","id_usuario":1,"id_pedido":1}],"meta":{"page":1,"limit":10,"total":1},"error":null}

@@ -13,6 +13,12 @@ const CAMPOS_CLIENTE = `
          c.fecha_creacion,
          c.fecha_actualizacion,
          c.estado_cliente,
+         c.razon_social,
+         c.direccion,
+         c.ciudad,
+         c.acepta_tratamiento_datos,
+         c.fecha_autorizacion,
+         c.id_vendedor_asignado,
          t.nombre AS tipo_cliente,
          t.porcentaje AS porcentaje_tipo_cliente
   FROM Clientes c
@@ -169,6 +175,11 @@ async function actualizar(id, cambios, connection = pool) {
     correo: 'correo',
     Tipo_Cliente_id: 'Tipo_Cliente_id',
     estado_cliente: 'estado_cliente',
+    razon_social: 'razon_social',
+    direccion: 'direccion',
+    ciudad: 'ciudad',
+    id_vendedor_asignado: 'id_vendedor_asignado',
+    acepta_tratamiento_datos: 'acepta_tratamiento_datos',
   };
   const entradas = Object.entries(cambios)
     .filter(([campo]) => Object.prototype.hasOwnProperty.call(columnas, campo));
@@ -193,7 +204,46 @@ async function actualizar(id, cambios, connection = pool) {
   return filas.length > 0;
 }
 
+async function crear(datos, connection = pool) {
+  const [resultado] = await connection.execute(
+    `INSERT INTO Clientes (
+       tipo_documento, documento, primer_nombre, primer_apellido, telefono, correo,
+       razon_social, direccion, ciudad, id_vendedor_asignado,
+       acepta_tratamiento_datos, fecha_autorizacion,
+       fecha_creacion, fecha_actualizacion, estado_cliente, Tipo_Cliente_id, Usuario_id
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP, CURRENT_DATE, CURRENT_DATE, 1, ?, ?)`,
+    [
+      datos.tipo_documento,
+      datos.documento,
+      datos.primer_nombre,
+      datos.primer_apellido,
+      datos.telefono,
+      datos.correo || null,
+      datos.razon_social || null,
+      datos.direccion,
+      datos.ciudad,
+      datos.id_vendedor_asignado || null,
+      datos.id_tipo_cliente,
+      datos.id_usuario || null,
+    ]
+  );
+  return Number(resultado.insertId);
+}
+
+async function existeVendedor(idUsuario, connection = pool) {
+  const [filas] = await connection.execute(
+    `SELECT u.id FROM Usuario u
+     INNER JOIN ROL r ON r.id = u.ROL_id
+     WHERE u.id = ? AND u.estado = 1 AND r.nombre IN ('Vendedor', 'Administrador')
+     LIMIT 1`,
+    [idUsuario]
+  );
+  return filas.length > 0;
+}
+
 module.exports = {
+  crear,
+  existeVendedor,
   listar,
   obtenerPorId,
   existeDocumento,

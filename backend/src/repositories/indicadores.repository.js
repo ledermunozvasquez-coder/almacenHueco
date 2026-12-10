@@ -1,13 +1,18 @@
 const { pool } = require('../config/base-datos');
 
-async function consultarPeriodo({ desde, hasta }, connection = pool) {
+function filtroVendedor(vendedor) {
+  return vendedor ? { sql: ' AND v.id_vendedor = ?', parametros: [Number(vendedor)] } : { sql: '', parametros: [] };
+}
+
+async function consultarPeriodo({ desde, hasta, vendedor }, connection = pool) {
+  const filtro = filtroVendedor(vendedor);
   const [totales] = await connection.execute(
     `SELECT COALESCE(SUM(v.valor_total), 0) AS total_ventas
      FROM Ventas v
      WHERE v.estado <> 'ANULADA'
        AND v.fecha_creacion >= ?
-       AND v.fecha_creacion < ?`,
-    [desde, hasta]
+       AND v.fecha_creacion < ?${filtro.sql}`,
+    [desde, hasta, ...filtro.parametros]
   );
   const [semanas] = await connection.execute(
     `SELECT YEARWEEK(v.fecha_creacion, 3) AS semana,
@@ -16,15 +21,16 @@ async function consultarPeriodo({ desde, hasta }, connection = pool) {
      FROM Ventas v
      WHERE v.estado <> 'ANULADA'
        AND v.fecha_creacion >= ?
-       AND v.fecha_creacion < ?
+       AND v.fecha_creacion < ?${filtro.sql}
      GROUP BY YEARWEEK(v.fecha_creacion, 3)
      ORDER BY semana`,
-    [desde, hasta]
+    [desde, hasta, ...filtro.parametros]
   );
   return { total_ventas: Number(totales[0].total_ventas), semanas };
 }
 
-async function listarVentasProducto({ desde, hasta }, connection = pool) {
+async function listarVentasProducto({ desde, hasta, vendedor }, connection = pool) {
+  const filtro = filtroVendedor(vendedor);
   const [filas] = await connection.execute(
     `SELECT p.id AS id_producto,
             p.nombre AS producto,
@@ -35,10 +41,10 @@ async function listarVentasProducto({ desde, hasta }, connection = pool) {
      INNER JOIN Producto p ON p.id = dv.Producto_id
      WHERE v.estado <> 'ANULADA'
        AND v.fecha_creacion >= ?
-       AND v.fecha_creacion < ?
+       AND v.fecha_creacion < ?${filtro.sql}
      GROUP BY p.id, p.nombre
      ORDER BY valor_vendido DESC, p.id`,
-    [desde, hasta]
+    [desde, hasta, ...filtro.parametros]
   );
   return filas;
 }
@@ -67,7 +73,8 @@ async function consultarTotalesMes({ desde, hasta }, connection = pool) {
   const [compras] = await connection.execute(
     `SELECT COALESCE(SUM(c.valor_total), 0) AS total_compras
      FROM Compras c
-     WHERE c.fecha_creacion >= ?
+     WHERE COALESCE(c.estado, 'registrada') <> 'anulada'
+       AND c.fecha_creacion >= ?
        AND c.fecha_creacion < ?`,
     [desde, hasta]
   );

@@ -1,6 +1,8 @@
 const express = require('express');
 const comprasRepository = require('../repositories/compras.repository');
 const rolesRepository = require('../repositories/roles.repository');
+const inventarioRepository = require('../repositories/inventario.repository');
+const crearServicioInventario = require('../services/inventario.service');
 const { crearServicioCompras } = require('../services/compras.service');
 const crearControladorCompras = require('../controllers/compras.controller');
 const crearAutenticar = require('../middlewares/autenticar.middleware');
@@ -14,7 +16,9 @@ function crearRutasCompras(dependencias = {}) {
   const repositorioRoles = dependencias.rolesRepository || rolesRepository;
   const servicio = dependencias.service || crearServicioCompras(
     repositorio,
-    dependencias.generadoresPdf
+    dependencias.generadoresPdf,
+    dependencias.inventarioService
+      || crearServicioInventario(dependencias.inventarioRepository || inventarioRepository)
   );
   const controlador = crearControladorCompras(servicio);
   const router = express.Router();

@@ -40,16 +40,9 @@ function crearControladorRoles(servicio) {
       );
     }),
 
-    cambiarEstadoRol: ejecutar(async (req, res) => {
-      responderExito(
-        res,
-        await servicio.cambiarEstadoRol(Number(req.params.id), req.body.estado, req.usuario)
-      );
-    }),
-
     eliminarRol: ejecutar(async (req, res) => {
       await servicio.eliminarRol(Number(req.params.id), req.usuario);
-      res.status(204).end();
+      responderExito(res, { ...Object.fromEntries(Object.entries(req.params).map(([clave, valor]) => [clave, Number(valor)])), eliminado: true });
     }),
 
     listarPermisosDisponibles: ejecutar(async (req, res) => {
@@ -87,7 +80,7 @@ function crearControladorRoles(servicio) {
         Number(req.params.idPermiso),
         req.usuario
       );
-      res.status(204).end();
+      responderExito(res, { ...Object.fromEntries(Object.entries(req.params).map(([clave, valor]) => [clave, Number(valor)])), eliminado: true });
     }),
   };
 }

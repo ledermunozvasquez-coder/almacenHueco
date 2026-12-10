@@ -15,7 +15,7 @@ cambios de permisos inmediatamente.
 | `GET /roles?page&limit` | HU-03 | Implementado con descripción, estado y usuario creador |
 | `GET /roles?q&page&limit` | HU-04 | Busca por nombre o descripción |
 | `GET /roles/:id` | HU-05 | Devuelve rol, permisos, fechas y usuario creador |
-| `PATCH /roles/:id/estado` | HU-06 | Implementado; impide inactivar roles base o roles con usuarios activos |
+| `PATCH /roles/:id/estado` | HU-06 | **No implementado**: la ruta no existe y `ROL` no tiene columna `estado`; requiere una migración |
 | `DELETE /roles/:id` | HU-07 | Implementado; impide eliminar roles con usuarios asociados |
 | `GET /permisos?page&limit&q` | HU-08 | Devuelve permisos activos para nuevas asociaciones |
 | `POST /roles/:id/permisos` | HU-08 | Implementado de forma idempotente y transaccional |
@@ -95,7 +95,8 @@ hasta ejecutar la migración aprobada.
 El `schema.sql` vigente no contiene `ROL.descripcion`, `ROL.estado`,
 `ROL.id_usuario_creador`, `Permisos.descripcion`, `Permisos.estado` ni
 `HistorialCambios`. La migración propuesta en
-[`001_roles_permisos.sql`](../database/migraciones/001_roles_permisos.sql) no se ha
+La migración legada de roles fue retirada; no se ejecuta desde
+`database/migraciones/` y no se ha
 aplicado y requiere aprobación del diseño de auditoría, valores iniciales y
 conversión de fechas. Hasta que se apruebe y aplique, **no se ha verificado el
 funcionamiento de estas rutas contra MySQL**; las consultas de la implementación

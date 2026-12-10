@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roles y permisos · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="roles.css">
+  <script type="module" src="roles.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/panel/panel.html"></div>
+
+  <!-- Spec 001 · contenido de la vista (se clona dentro del slot de la plantilla) -->
+  <template id="contenido-pagina">
+    <div class="p-roles">
+      <header class="o-page-header o-list-actions">
+        <div class="o-list-actions__left">
+          <div>
+            <h1 class="o-page-header__title">Roles y permisos</h1>
+            <p class="o-page-header__subtitle">Spec 001 · Defina roles y asocie los permisos de cada uno</p>
+          </div>
+        </div>
+        <div class="o-list-actions__right">
+          <button class="atom-button atom-button--primary" type="button" data-accion="nuevo">Nuevo rol</button>
+        </div>
+      </header>
+      <form class="o-filters" role="search" data-filtros>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-rol-q">Buscar rol</label>
+          <input class="atom-input" id="filtro-rol-q" name="q" type="search" maxlength="100">
+        </div>
+        <button class="atom-button atom-button--secondary" type="submit">Filtrar</button>
+        <button class="atom-button atom-button--ghost" type="reset">Limpiar</button>
+      </form>
+      <section class="o-data-table" data-tabla>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>No hay registros que coincidan con la búsqueda.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Nombre</th><th class="o-data-table__th" scope="col">Descripción</th><th class="o-data-table__th" scope="col">Creado</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+        <nav class="molecule-pagination" aria-label="Paginación" data-paginacion hidden>
+          <button class="molecule-pagination__button" type="button" data-pagina="anterior">Anterior</button>
+          <span class="molecule-pagination__ellipsis" data-pagina-texto aria-live="polite"></span>
+          <button class="molecule-pagination__button" type="button" data-pagina="siguiente">Siguiente</button>
+        </nav>
+      </section>
+    </div>
+  </template>
+
+  <template id="plantilla-opcion"><option></option></template>
+  <template id="plantilla-fila">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="nombre"></span></td>
+      <td class="o-data-table__td"><span data-campo="descripcion"></span></td>
+      <td class="o-data-table__td"><span data-campo="fecha_creacion" data-formato="fecha"></span></td>
+      <td class="o-data-table__td"><div class="molecule-action-group"><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="editar">Editar</button><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="permisos">Permisos</button><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="eliminar">Eliminar</button></div></td>
+    </tr>
+  </template>
+  <template id="plantilla-permiso">
+    <label class="o-entity-form__casilla"><input type="checkbox" data-permiso> <span data-campo="nombre"></span></label>
+  </template>
+
+  <dialog class="o-modal__panel" id="dialogo-rol" aria-labelledby="dialogo-rol-titulo">
+    <form data-formulario novalidate>
+      <header class="o-modal__header">
+        <h2 class="o-modal__title" id="dialogo-rol-titulo" data-formulario-titulo>Nuevo rol</h2>
+        <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+      </header>
+      <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+        <div class="o-entity-form__grid">
+        <div class="molecule-form-field">
+          <label class="atom-label" for="rol-nombre">Nombre</label>
+          <input class="atom-input" id="rol-nombre" name="nombre" type="text" required minlength="3" maxlength="40">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="rol-descripcion">Descripción</label>
+          <textarea class="atom-textarea" id="rol-descripcion" name="descripcion" rows="3" required minlength="5" maxlength="150"></textarea>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <fieldset class="o-entity-form__completo" data-solo-crear>
+          <legend class="atom-label">Permisos (al menos uno)</legend>
+          <div class="p-roles__permisos" data-lista-permisos></div>
+        </fieldset>
+        </div>
+      </div>
+      <footer class="o-modal__footer">
+        <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+        <button class="atom-button atom-button--primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="o-modal__panel" id="dialogo-permisos" aria-labelledby="dialogo-permisos-titulo">
+    <form data-formulario novalidate>
+      <header class="o-modal__header">
+        <h2 class="o-modal__title" id="dialogo-permisos-titulo" data-formulario-titulo>Permisos del rol</h2>
+        <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+      </header>
+      <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+        <div class="o-entity-form__grid">
+        <fieldset class="o-entity-form__completo">
+          <legend class="atom-label">Marque los permisos que tendrá el rol</legend>
+          <div class="p-roles__permisos" data-lista-permisos></div>
+        </fieldset>
+        </div>
+      </div>
+      <footer class="o-modal__footer">
+        <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+        <button class="atom-button atom-button--primary" type="submit">Guardar permisos</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

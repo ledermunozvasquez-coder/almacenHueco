@@ -1,101 +1,535 @@
 {
   "info": {
-    "name": "Almacén El Hueco — Spec 008 Clientes",
-    "description": "Consultas y cambios soportados por el esquema actual. Alta y campos de ficha ausentes responden 501 de forma explícita. No contiene credenciales.",
+    "name": "Almacén El Hueco - 008 - Clientes",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-012 y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "clienteId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "clara.benavidez12@gmail.com",
+      "type": "string"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "correoVendedor",
+      "value": "vendedor@elhueco.com",
+      "type": "string"
+    },
+    {
+      "key": "claveVendedor",
+      "value": "vendedor123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idHistorial",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idRolNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idUsuarioNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCategoriaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idSubcategoria",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProductoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProveedorNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCompraNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idPedidoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idVentaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCreditoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteMayorista",
+      "value": "999999",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "Consultas (Administrador o Vendedor)",
+      "name": "Preparación (login)",
       "item": [
         {
-          "name": "Listar y buscar clientes",
+          "name": "Éxito - Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/clientes?page=1&limit=10&tipo=detal&estado=activo&q=ana"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
           }
         },
         {
-          "name": "Detalle con créditos y pedidos",
+          "name": "Éxito - Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('tokenVendedor', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/clientes/{{clienteId}}"
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\",\n  \"contrasena\": \"{{claveVendedor}}\"\n}"
+            }
           }
         }
       ]
     },
     {
-      "name": "Operaciones",
+      "name": "008 - Clientes",
+      "description": "Casos de éxito y de error de la spec 008 - Clientes.",
       "item": [
         {
-          "name": "Crear cliente (501: consentimiento no persistible)",
+          "name": "Éxito - Listar clientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_cliente'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idClienteNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Ana\",\n  \"apellido\": \"Pérez\",\n  \"tipo_documento\": \"Cédula\",\n  \"numero_documento\": \"1234567890\",\n  \"correo\": \"ana@example.test\",\n  \"telefono\": \"3001234567\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": true\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/clientes"
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Camila\",\n  \"apellido\": \"Torres\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"1{{$timestamp}}\",\n  \"correo\": \"camila@correo.test\",\n  \"telefono\": \"3157778899\",\n  \"direccion\": \"Calle 30 # 65-12\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": true\n}"
+            }
           }
         },
         {
-          "name": "Editar teléfono (campo físico)",
+          "name": "Éxito - Detalle del cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{idClienteNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{idClienteNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar dirección",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{idClienteNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{idClienteNuevo}}"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"telefono\": \"3009876543\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/clientes/{{clienteId}}"
+              "raw": "{\n  \"direccion\": \"Carrera 70 # 44-01\"\n}"
+            }
           }
         },
         {
-          "name": "Editar ciudad (501: columna ausente)",
+          "name": "Error 422 - Sin autorización de datos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ciudad\": \"Medellín\"\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/clientes/{{clienteId}}"
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Camila\",\n  \"apellido\": \"Torres\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"444555\",\n  \"telefono\": \"3157778899\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": false\n}"
+            }
           }
         },
         {
-          "name": "Desactivar cliente (Administrador; requiere confirmación si hay pedidos abiertos)",
+          "name": "Error 409 - Documento duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error DOCUMENTO_CLIENTE_DUPLICADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('DOCUMENTO_CLIENTE_DUPLICADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"estado\": \"inactivo\",\n  \"confirmar_pedidos_pendientes\": true\n}",
-              "options": { "raw": { "language": "json" } }
-            },
-            "url": "{{baseUrl}}/clientes/{{clienteId}}/estado"
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Ever\",\n  \"apellido\": \"Julio\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"1001234567\",\n  \"telefono\": \"3154445566\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": true\n}"
+            }
           }
         },
         {
-          "name": "Eliminar cliente (borrado lógico; sin pedidos)",
+          "name": "Error 404 - Cliente inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CLIENTE_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CLIENTE_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "DELETE",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-            "url": "{{baseUrl}}/clientes/{{clienteId}}"
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "999999"
+              ]
+            }
           }
         }
       ]

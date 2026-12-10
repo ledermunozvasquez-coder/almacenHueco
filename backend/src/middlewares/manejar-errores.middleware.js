@@ -18,11 +18,13 @@ function manejarErrores(error, req, res, next) {
     : Number.isInteger(error.status) && error.status >= 400 && error.status < 600
       ? error.status
       : 500;
+  // 502/503/504 provienen de dependencias externas (API de envíos, base de datos):
+  // su mensaje y detalles son seguros y útiles para el cliente.
+  const ESTADOS_EXPUESTOS = [501, 502, 503, 504];
   const esErrorExpuesto = error instanceof ErrorAplicacion
-    && (statusCode < 500 || statusCode === 501 || statusCode === 503);
-  const esServicioNoDisponible = error instanceof ErrorAplicacion && statusCode === 503;
+    && (statusCode < 500 || ESTADOS_EXPUESTOS.includes(statusCode));
 
-  if (statusCode === 500 || statusCode === 503) {
+  if (statusCode >= 500) {
     console.error(error);
   }
 
@@ -32,7 +34,7 @@ function manejarErrores(error, req, res, next) {
       : statusCode === 500
         ? 'ERROR_INTERNO'
         : 'SOLICITUD_INVALIDA',
-    message: esErrorExpuesto || esServicioNoDisponible
+    message: esErrorExpuesto
       ? error.message
       : statusCode >= 500
         ? 'Error interno del servidor'

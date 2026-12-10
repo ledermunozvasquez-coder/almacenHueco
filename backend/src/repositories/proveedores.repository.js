@@ -11,16 +11,33 @@ const CAMPOS_PROVEEDOR = `
          p.nit_proveedor AS nit,
          p.telefono,
          p.correo_electronico AS correo,
+         p.razon_social,
+         p.regimen,
+         p.ciudad,
+         p.ubicacion,
+         p.direccion,
+         p.nombre_contacto,
+         p.apellido_contacto,
+         p.tipo_documento_contacto,
+         p.documento_contacto,
+         p.categoria_productos,
+         p.estado,
          p.fecha_creacion,
          p.fecha_actualizacion
   FROM Proveedores p`;
 
-function construirFiltros({ q }) {
+function construirFiltros({ q, estado }) {
   const condiciones = [];
   const parametros = [];
+  if (estado !== undefined) {
+    condiciones.push('p.estado = ?');
+    parametros.push(estado);
+  }
   if (q) {
     condiciones.push(`(
       LOWER(p.nit_proveedor) LIKE LOWER(?) OR
+      LOWER(p.razon_social) LIKE LOWER(?) OR
+      LOWER(p.ciudad) LIKE LOWER(?) OR
       LOWER(p.documento) LIKE LOWER(?) OR
       LOWER(p.telefono) LIKE LOWER(?) OR
       LOWER(p.correo_electronico) LIKE LOWER(?) OR
@@ -29,7 +46,7 @@ function construirFiltros({ q }) {
       LOWER(p.primer_apellido) LIKE LOWER(?) OR
       LOWER(p.segundo_apellido) LIKE LOWER(?)
     )`);
-    parametros.push(...Array(8).fill(`%${q}%`));
+    parametros.push(...Array(10).fill(`%${q}%`));
   }
   return {
     where: condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '',
@@ -37,8 +54,8 @@ function construirFiltros({ q }) {
   };
 }
 
-async function listar({ page, limit, q }, connection = pool) {
-  const filtros = construirFiltros({ q });
+async function listar({ page, limit, q, estado }, connection = pool) {
+  const filtros = construirFiltros({ q, estado });
   const offset = (page - 1) * limit;
   const [filas] = await connection.execute(
     `${CAMPOS_PROVEEDOR}
@@ -110,7 +127,93 @@ async function eliminar(idProveedor, connection = pool) {
   return resultado.affectedRows > 0;
 }
 
+const COLUMNAS = {
+  nit: 'nit_proveedor',
+  razon_social: 'razon_social',
+  regimen: 'regimen',
+  ciudad: 'ciudad',
+  ubicacion: 'ubicacion',
+  direccion: 'direccion',
+  nombre_contacto: 'nombre_contacto',
+  apellido_contacto: 'apellido_contacto',
+  tipo_documento_contacto: 'tipo_documento_contacto',
+  documento_contacto: 'documento_contacto',
+  correo: 'correo_electronico',
+  telefono: 'telefono',
+  categoria_productos: 'categoria_productos',
+  estado: 'estado',
+};
+
+async function crear(datos, connection = pool) {
+  const [resultado] = await connection.execute(
+    `INSERT INTO Proveedores (
+       tipo_documento, documento, primer_nombre, nit_proveedor, telefono,
+       correo_electronico, razon_social, regimen, ciudad, ubicacion, direccion,
+       nombre_contacto, apellido_contacto, tipo_documento_contacto,
+       documento_contacto, categoria_productos, estado,
+       fecha_creacion, fecha_actualizacion
+     ) VALUES ('NIT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_DATE, CURRENT_DATE)`,
+    [
+      datos.nit,
+      datos.razon_social.slice(0, 45),
+      datos.nit,
+      datos.telefono,
+      datos.correo,
+      datos.razon_social,
+      datos.regimen,
+      datos.ciudad,
+      datos.ubicacion,
+      datos.direccion,
+      datos.nombre_contacto,
+      datos.apellido_contacto,
+      datos.tipo_documento_contacto,
+      datos.documento_contacto,
+      datos.categoria_productos || null,
+    ]
+  );
+  return Number(resultado.insertId);
+}
+
+async function actualizar(id, cambios, connection = pool) {
+  const campos = Object.keys(cambios).filter((campo) => COLUMNAS[campo]);
+  if (campos.length === 0) return true;
+  const asignaciones = campos.map((campo) => `${COLUMNAS[campo]} = ?`);
+  const valores = campos.map((campo) => cambios[campo]);
+  if (cambios.nit !== undefined) {
+    asignaciones.push('documento = ?');
+    valores.push(cambios.nit);
+  }
+  if (cambios.razon_social !== undefined) {
+    asignaciones.push('primer_nombre = ?');
+    valores.push(cambios.razon_social.slice(0, 45));
+  }
+  const [resultado] = await connection.execute(
+    `UPDATE Proveedores
+     SET ${asignaciones.join(', ')}, fecha_actualizacion = CURRENT_DATE
+     WHERE id = ?`,
+    [...valores, id]
+  );
+  return resultado.affectedRows > 0;
+}
+
+async function existeDocumento(documento, idExcluir, connection = pool) {
+  const condiciones = ['documento = ?'];
+  const parametros = [documento];
+  if (idExcluir !== undefined && idExcluir !== null) {
+    condiciones.push('id <> ?');
+    parametros.push(idExcluir);
+  }
+  const [filas] = await connection.execute(
+    `SELECT id FROM Proveedores WHERE ${condiciones.join(' AND ')} LIMIT 1`,
+    parametros
+  );
+  return filas.length > 0;
+}
+
 module.exports = {
+  crear,
+  actualizar,
+  existeDocumento,
   listar,
   obtenerPorId,
   existeNit,

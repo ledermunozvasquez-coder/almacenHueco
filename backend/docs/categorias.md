@@ -1,5 +1,7 @@
 # Spec 004 — Categorías de productos
 
+> **Actualización 2026-12-10 (migración 012):** jerarquía de dos niveles (`Categoria_padre_id`), edición, historial y restauración están implementados usando `HistorialCambios`. Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 ## Endpoints
 
 | Método | Ruta | Comportamiento |
@@ -7,11 +9,11 @@
 | `POST` | `/api/v1/categorias` | Crea una categoría raíz con nombre y descripción. |
 | `GET` | `/api/v1/categorias?page&limit&estado&q` | Lista por orden alfabético, estado, id o nombre; incluye cantidad de productos. |
 | `GET` | `/api/v1/categorias/:id` | Devuelve detalle y productos asociados. |
-| `PATCH` / `PUT` | `/api/v1/categorias/:id` | Responde `501 ESQUEMA_CATEGORIAS_PENDIENTE` porque la spec exige historial, pero falta `HistorialCategoria`. |
+| `PATCH` / `PUT` | `/api/v1/categorias/:id` | Edita nombre, descripción y padre; registra el cambio en `HistorialCambios`. 422 `JERARQUIA_MAXIMA`, 409 `CATEGORIA_PADRE_INACTIVA`. |
 | `PATCH` | `/api/v1/categorias/:id/estado` | Cambia el estado físico 1/0 y devuelve activa/inactiva. |
 | `DELETE` | `/api/v1/categorias/:id` | Elimina solo si no hay productos asociados; en caso contrario devuelve 409. |
-| `GET` | `/api/v1/categorias/:id/historial` | Responde `501` hasta que exista `HistorialCategoria`. |
-| `POST` | `/api/v1/categorias/:id/historial/:idHistorial/restauracion` | Responde `501` hasta que exista `HistorialCategoria`. |
+| `GET` | `/api/v1/categorias/:id/historial` | Lista las versiones registradas en `HistorialCambios`. |
+| `POST` | `/api/v1/categorias/:id/historial/:idHistorial/restauracion` | Restaura la versión y registra la acción `RESTAURAR`. |
 
 Todas las rutas requieren JWT y el permiso semilla `Gestionar Productos`.
 

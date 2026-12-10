@@ -1,0 +1,8 @@
+/* Vista productos (spec 005) */
+.p-productos .o-filters {
+  margin-bottom: var(--ds-space-4);
+}
+
+.p-productos small {
+  color: #9ca3af;
+}

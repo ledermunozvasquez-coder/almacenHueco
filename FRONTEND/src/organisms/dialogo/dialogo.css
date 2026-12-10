@@ -1,0 +1,101 @@
+/* Fashion Core — organisms/dialogo (estilos extraídos del sistema de diseño) */
+
+.o-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+  z-index: var(--ds-z-modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ds-space-4);
+}
+
+.o-modal__panel {
+  background-color: var(--ds-color-bg-card);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--ds-shadow-lg);
+  animation: o-modal-slide var(--ds-transition-base) ease-out;
+}
+
+@keyframes o-modal-slide {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.o-modal__header {
+  padding: var(--ds-space-5);
+  border-bottom: 1px solid var(--ds-color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.o-modal__title {
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.o-modal__close {
+  padding: var(--ds-space-2);
+  color: var(--ds-color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--ds-radius);
+  cursor: pointer;
+}
+
+.o-modal__close:hover {
+  background-color: var(--ds-color-bg-hover);
+  color: var(--ds-color-text-primary);
+}
+
+.o-modal__body {
+  padding: var(--ds-space-5);
+}
+
+.o-modal__footer {
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border-top: 1px solid var(--ds-color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-3);
+}
+
+/* Diálogo nativo <dialog> con la apariencia de Fashion Core */
+dialog.o-modal__panel {
+  margin: auto;
+  padding: 0;
+  color: #ffffff;
+  width: min(100% - 2rem, 560px);
+}
+
+dialog.o-modal__panel.o-modal__panel--ancho {
+  max-width: 900px;
+  width: min(100% - 2rem, 900px);
+}
+
+dialog.o-modal__panel::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.o-modal__panel .atom-label {
+  color: #d1d5db;
+}
+
+.o-modal__close {
+  color: #ffffff;
+  font-size: var(--ds-font-size-xl);
+}
+
+.o-modal__panel .o-modal__title {
+  color: #ffffff;
+}

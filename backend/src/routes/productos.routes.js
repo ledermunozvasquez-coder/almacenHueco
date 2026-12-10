@@ -2,6 +2,7 @@ const express = require('express');
 const productosRepository = require('../repositories/productos.repository');
 const inventarioRepository = require('../repositories/inventario.repository');
 const rolesRepository = require('../repositories/roles.repository');
+const historialRepository = require('../repositories/historial.repository');
 const { crearServicioProductos } = require('../services/productos.service');
 const crearServicioInventario = require('../services/inventario.service');
 const crearControladorProductos = require('../controllers/productos.controller');
@@ -18,7 +19,10 @@ function crearRutasProductos(dependencias = {}) {
   const servicioInventario = crearServicioInventario(repositorioInventario);
   const servicio = crearServicioProductos(
     repositorioProductos,
-    dependencias.inventarioService || servicioInventario
+    dependencias.inventarioService || servicioInventario,
+    dependencias.historialRepository === undefined
+      ? historialRepository
+      : dependencias.historialRepository
   );
   const controlador = crearControladorProductos(servicio);
   const router = express.Router();
@@ -70,7 +74,7 @@ function crearRutasProductos(dependencias = {}) {
     '/productos/:id/imagenes',
     autenticar,
     crearRequerirAdministrador(repositorioRoles, 'Gestionar Productos'),
-    validadores.validarIdProducto,
+    validadores.validarImagenes,
     validarCampos,
     controlador.subirImagenes
   );

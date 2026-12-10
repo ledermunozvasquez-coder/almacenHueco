@@ -1,6 +1,8 @@
 -- ============================================================
 -- SEED SQL — DATOS DE PRUEBA PARA ESPECS 009, 010, 011, 012
 -- Almacén El Hueco (Medellín)
+-- Requisito: ejecutar antes schema.sql y las migraciones de
+-- database/migrations/ (001 a 012), en orden.
 -- ============================================================
 USE almacen;
 
@@ -27,7 +29,8 @@ INSERT INTO Usuario (
 ) VALUES
 ('Cédula','2233445566','Ana',NULL,'García',NULL,
     1,'Carrera 15 # 40-50, Medellín','3002223344','ana.garcia@email.com',
-    SHA2('cliente123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',2);
+    SHA2('cliente123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',
+    (SELECT id FROM ROL WHERE nombre = 'Cliente'));
 
 -- ============================================================
 -- CLIENTES ADICIONALES PARA PRUEBAS
@@ -49,21 +52,17 @@ INSERT INTO Clientes (
 INSERT INTO Pedidos (
     codigo, fecha_pedido, observaciones, estado, fecha_vencimiento,
     fecha_creacion, fecha_actualizacion, Clientes_id, Usuario_id,
-    metodo_pago, subtotal, iva, total, total_abonado, saldo,
-    requiere_envio, transportadora, numero_guia, motivo_anulacion
+    metodo_pago, requiere_envio, transportadora, numero_guia, motivo_anulacion
 ) VALUES
 ('PED-002','2026-09-12','Pedido de camisetas','confirmado','2026-09-13 10:00:00',
     '2026-09-12','2026-09-12',2,2,
-    'credito', 50000.00, 9500.00, 59500.00, 0.00, 59500.00,
-    0, NULL, NULL, NULL),
+    'credito', 0, NULL, NULL, NULL),
 ('PED-003','2026-09-13','Pedido para envío a Pereira','entregado','2026-09-14 10:00:00',
     '2026-09-13','2026-09-13',3,2,
-    'efectivo', 75000.00, 14250.00, 89250.00, 89250.00, 0.00,
-    1, 'Servientrega', 'GUIA-123456', NULL),
+    'efectivo', 1, 'Servientrega', 'GUIA-123456', NULL),
 ('PED-004','2026-09-14','Pedido pendiente de pago','pendiente',NULL,
     '2026-09-14','2026-09-14',2,2,
-    'efectivo', 25000.00, 4750.00, 29750.00, 0.00, 29750.00,
-    0, NULL, NULL, NULL);
+    'efectivo', 0, NULL, NULL, NULL);
 
 -- DETALLE PEDIDO para PED-002
 INSERT INTO Detalle_pedido (

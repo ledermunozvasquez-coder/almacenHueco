@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="catalogo.css">
+  <script type="module" src="catalogo.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/tienda/tienda.html"></div>
+
+  <!-- Spec 005 · contenido de la vista (se clona dentro del slot de la plantilla) -->
+  <template id="contenido-pagina">
+    <div class="p-catalogo">
+      <header class="o-page-header o-list-actions">
+        <div class="o-list-actions__left">
+          <div>
+            <h1 class="o-page-header__title">Catálogo</h1>
+            <p class="o-page-header__subtitle">Spec 005 · Productos activos de Fashion Core</p>
+          </div>
+        </div>
+        <div class="o-list-actions__right">
+
+        </div>
+      </header>
+      <form class="o-filters" role="search" data-filtros>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-catalogo-q">Buscar producto</label>
+          <input class="atom-input" id="filtro-catalogo-q" name="q" type="search" maxlength="100">
+        </div>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-catalogo-talla">Talla</label>
+          <input class="atom-input" id="filtro-catalogo-talla" name="talla" type="search" maxlength="10">
+        </div>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-catalogo-color">Color</label>
+          <input class="atom-input" id="filtro-catalogo-color" name="color" type="search" maxlength="30">
+        </div>
+        <button class="atom-button atom-button--secondary" type="submit">Filtrar</button>
+        <button class="atom-button atom-button--ghost" type="reset">Limpiar</button>
+      </form>
+      <section data-catalogo>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando catálogo…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>No hay productos que coincidan con la búsqueda.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="p-catalogo__rejilla" data-tabla-cuerpo hidden></div>
+        <nav class="molecule-pagination" aria-label="Paginación" data-paginacion hidden>
+          <button class="molecule-pagination__button" type="button" data-pagina="anterior">Anterior</button>
+          <span class="molecule-pagination__ellipsis" data-pagina-texto aria-live="polite"></span>
+          <button class="molecule-pagination__button" type="button" data-pagina="siguiente">Siguiente</button>
+        </nav>
+      </section>
+    </div>
+  </template>
+
+  <template id="plantilla-opcion"><option></option></template>
+  <template id="plantilla-fila">
+    <article class="molecule-product-card">
+      <img class="molecule-product-card__image" data-campo="imagen" data-atributo="src" alt="" loading="lazy">
+      <div class="molecule-product-card__content">
+        <p class="molecule-product-card__category" data-campo="categoria"></p>
+        <h3 class="molecule-product-card__name" data-campo="nombre"></h3>
+        <p class="molecule-product-card__price" data-campo="precio_venta" data-formato="moneda"></p>
+        <p class="molecule-product-card__stock">Talla <span data-campo="talla"></span> · <span data-campo="color"></span></p>
+        <span class="atom-badge atom-badge--danger" data-agotado hidden>Agotado</span>
+      </div>
+    </article>
+  </template>
+
+
+</body>
+</html>

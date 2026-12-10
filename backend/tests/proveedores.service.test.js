@@ -17,25 +17,21 @@ function proveedorFila(id = 1) {
   };
 }
 
-test('listar conserva los campos físicos y advierte que no puede verificar estado', async () => {
+test('listar aplica filtro de estado y búsqueda', async () => {
   let filtros;
   const servicio = crearServicioProveedores({
     async listar(valor) {
       filtros = valor;
-      return { data: [proveedorFila()], meta: { page: 1, limit: 10, total: 1 } };
+      return { data: [{ ...proveedorFila(), estado: 1 }], meta: { page: 1, limit: 10, total: 1 } };
     },
   });
-  const resultado = await servicio.listar({ q: ' Textiles ' });
+  const resultado = await servicio.listar({ q: ' Textiles ', estado: 'activo' });
 
-  assert.deepEqual(filtros, { page: 1, limit: 10, q: 'Textiles' });
+  assert.deepEqual(filtros, { estado: 1, page: 1, limit: 10, q: 'Textiles' });
   assert.equal(resultado.data[0].nombre_registrado, 'Textiles del Sur');
-  assert.equal(resultado.data[0].estado, null);
-  assert.equal(resultado.meta.estado_verificado, false);
-  assert.equal(resultado.meta.filtro_estado_aplicado, false);
-  await assert.rejects(servicio.listar({ estado: 'activo' }), {
-    statusCode: 501,
-    code: 'ESQUEMA_PROVEEDORES_PENDIENTE',
-  });
+  assert.equal(resultado.data[0].estado, 'activo');
+  await servicio.listar({});
+  assert.equal(filtros.estado, undefined);
 });
 
 test('detalle modela compras y devuelve 404 cuando no existe', async () => {
@@ -48,37 +44,47 @@ test('detalle modela compras y devuelve 404 cuando no existe', async () => {
   });
   const resultado = await servicio.obtener(1);
   assert.equal(resultado.data.ultimas_compras[0].total, 100);
-  assert.ok(resultado.meta.campos_no_disponibles.includes('Proveedores.estado'));
   await assert.rejects(servicio.obtener(99), {
     statusCode: 404,
     code: 'PROVEEDOR_NO_ENCONTRADO',
   });
 });
 
-test('crear rechaza NIT duplicado o reporta los campos físicos pendientes', async () => {
+test('crear rechaza NIT duplicado y registra un proveedor activo', async () => {
   const duplicado = crearServicioProveedores({
     async existeNit() { return true; },
+    async existeDocumento() { return false; },
   });
   await assert.rejects(duplicado.crear({ nit: '812345678' }), {
     statusCode: 409,
     code: 'NIT_DUPLICADO',
   });
 
-  const pendiente = crearServicioProveedores({
+  let datosCreados;
+  const servicio = crearServicioProveedores({
     async existeNit() { return false; },
+    async existeDocumento() { return false; },
+    async crear(datos) { datosCreados = datos; return 5; },
+    async obtenerPorId(id) { return { ...proveedorFila(id), razon_social: 'Textiles SAS', estado: 1 }; },
   });
-  await assert.rejects(pendiente.crear({ nit: '812345678' }), (error) => {
-    assert.equal(error.statusCode, 501);
-    assert.equal(error.code, 'ESQUEMA_PROVEEDORES_PENDIENTE');
-    assert.ok(error.details.pendientes.includes('Proveedores.razon_social'));
-    return true;
-  });
+  const creado = await servicio.crear({ nit: ' 900123 ', razon_social: 'Textiles SAS' });
+  assert.equal(datosCreados.nit, '900123');
+  assert.equal(creado.id_proveedor, 5);
+  assert.equal(creado.estado, 'activo');
 });
 
-test('edición impide cambiar NIT si hay compras y bloquea cambios no verificables', async () => {
+test('edición impide cambiar NIT con compras y bloquea proveedores inactivos', async () => {
+  let cambios;
   const repository = {
-    async obtenerPorId(id) { return id === 1 ? proveedorFila() : null; },
+    async obtenerPorId(id) {
+      if (id === 1) return { ...proveedorFila(), estado: 1 };
+      if (id === 2) return { ...proveedorFila(2), estado: 0 };
+      return null;
+    },
     async contarCompras() { return 2; },
+    async existeNit() { return false; },
+    async existeDocumento() { return false; },
+    async actualizar(id, datos) { cambios = datos; return true; },
   };
   const servicio = crearServicioProveedores(repository);
 
@@ -86,9 +92,12 @@ test('edición impide cambiar NIT si hay compras y bloquea cambios no verificabl
     statusCode: 409,
     code: 'NIT_PROVEEDOR_CON_COMPRAS',
   });
-  await assert.rejects(servicio.actualizar(1, { telefono: '3001234567' }), {
-    statusCode: 501,
-    code: 'ESQUEMA_PROVEEDORES_PENDIENTE',
+  const actualizado = await servicio.actualizar(1, { telefono: '3001234567' });
+  assert.deepEqual(cambios, { telefono: '3001234567' });
+  assert.equal(actualizado.id_proveedor, 1);
+  await assert.rejects(servicio.actualizar(2, { telefono: '3001234567' }), {
+    statusCode: 409,
+    code: 'PROVEEDOR_INACTIVO',
   });
   await assert.rejects(servicio.actualizar(99, { telefono: '3001234567' }), {
     statusCode: 404,
@@ -96,14 +105,14 @@ test('edición impide cambiar NIT si hay compras y bloquea cambios no verificabl
   });
 });
 
-test('estado queda bloqueado por ausencia de columna física', async () => {
+test('cambiarEstado actualiza la columna estado', async () => {
+  let cambios;
   const servicio = crearServicioProveedores({
     async obtenerPorId(id) { return id === 1 ? proveedorFila() : null; },
+    async actualizar(id, datos) { cambios = datos; return true; },
   });
-  await assert.rejects(servicio.cambiarEstado(1, 'inactivo'), {
-    statusCode: 501,
-    code: 'ESQUEMA_PROVEEDORES_PENDIENTE',
-  });
+  assert.deepEqual(await servicio.cambiarEstado(1, 'inactivo'), { id_proveedor: 1, estado: 'inactivo' });
+  assert.deepEqual(cambios, { estado: 0 });
   await assert.rejects(servicio.cambiarEstado(99, 'inactivo'), {
     statusCode: 404,
     code: 'PROVEEDOR_NO_ENCONTRADO',
