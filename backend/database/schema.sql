@@ -579,7 +579,7 @@ INSERT INTO Usuario (
     fecha_creacion, fecha_actualizacion, ROL_id
 ) VALUES
 ('Cédula','434567890','Clara Cristina Benavidez',NULL,'El Hueco',NULL,
-    1,'Cra 54 # 50-99 piso 3, Medellín','3008993467',' clara.benavidez12@gmail.com',
+    1,'Cra 54 # 50-99 piso 3, Medellín','3008993467','clara.benavidez12@gmail.com',
     SHA2('admin123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',1),
 ('Cédula','987654321','María',NULL,'Vendedora',NULL,
     1,'Calle 50 #10-20, Medellín','3109876543','vendedor@elhueco.com',

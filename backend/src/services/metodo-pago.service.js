@@ -32,7 +32,7 @@ function crearServicioMetodoPago(repository) {
     async crear(datos, usuario) {
       const idNuevo = await repository.insertar({
         nombre: datos.nombre,
-        descripcion: datos.descripcion,
+        descripcion: datos.descripcion ?? null,
         idUsuarioCreador: Number(usuario.id),
       });
       return (await this.obtener(idNuevo)).data;
@@ -47,8 +47,8 @@ function crearServicioMetodoPago(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        nombre: datos.nombre,
-        descripcion: datos.descripcion,
+        nombre: datos.nombre === undefined ? existe.nombre : datos.nombre,
+        descripcion: datos.descripcion === undefined ? existe.descripcion : datos.descripcion,
       });
       return (await this.obtener(Number(id))).data;
     },

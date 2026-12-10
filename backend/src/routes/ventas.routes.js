@@ -5,6 +5,8 @@ const { crearServicioVentas } = require('../services/ventas.service');
 const crearControladorVentas = require('../controllers/ventas.controller');
 const crearAutenticar = require('../middlewares/autenticar.middleware');
 const crearRequerirRol = require('../middlewares/requerir-rol.middleware');
+const crearLimitarPedidoVendedor = require('../middlewares/limitar-pedido-vendedor.middleware');
+const pedidosRepository = require('../repositories/pedidos.repository');
 const crearRequerirAdministrador = require('../middlewares/requerir-administrador.middleware');
 const validarCampos = require('../middlewares/validar-campos.middleware');
 const validadores = require('../middlewares/ventas.validator');
@@ -27,6 +29,11 @@ function crearRutasVentas(dependencias = {}) {
   const permisosAdmin = crearRequerirAdministrador(
     repositorioRoles,
     'Gestionar Ventas'
+  );
+
+  const pedidoDelVendedor = crearLimitarPedidoVendedor(
+    repositorioRoles,
+    dependencias.pedidosRepository || pedidosRepository
   );
 
   router.get(
@@ -105,6 +112,7 @@ function crearRutasVentas(dependencias = {}) {
     '/pedidos/:id/venta',
     autenticar,
     rolesBodega,
+    pedidoDelVendedor,
     validadores.validarIdPedido,
     validarCampos,
     controlador.facturarPedido

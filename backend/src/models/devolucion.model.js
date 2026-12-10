@@ -5,6 +5,7 @@ function crearDevolucion(fila) {
     motivo: fila.motivo,
     id_venta: Number(fila.Ventas_id),
     id_cliente: Number(fila.Clientes_id),
+    estado: fila.estado === 0 ? 'inactivo' : 'activo',
   };
 }
 

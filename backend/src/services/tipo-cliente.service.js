@@ -33,10 +33,13 @@ function crearServicioTipoCliente(repository) {
     async crear(datos, usuario) {
       const idNuevo = await repository.insertar({
         nombre: datos.nombre,
-        descripcion: datos.descripcion,
+        descripcion: datos.descripcion ?? '',
         porcentaje: datos.porcentaje,
         idUsuarioCreador: Number(usuario.id),
       });
+      if (datos.estado !== undefined) {
+        await repository.cambiarEstado(idNuevo, datos.estado);
+      }
       return (await this.obtener(idNuevo)).data;
     },
 
@@ -49,10 +52,13 @@ function crearServicioTipoCliente(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        nombre: datos.nombre,
-        descripcion: datos.descripcion,
-        porcentaje: datos.porcentaje,
+        nombre: datos.nombre === undefined ? existe.nombre : datos.nombre,
+        descripcion: datos.descripcion === undefined ? existe.descripcion : datos.descripcion ?? '',
+        porcentaje: datos.porcentaje === undefined ? existe.porcentaje : datos.porcentaje,
       });
+      if (datos.estado !== undefined) {
+        await repository.cambiarEstado(Number(id), datos.estado);
+      }
       return (await this.obtener(Number(id))).data;
     },
 

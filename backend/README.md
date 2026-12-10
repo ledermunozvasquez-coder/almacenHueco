@@ -23,7 +23,7 @@ No ejecute `schema.sql` sobre una base existente: contiene operaciones destructi
 `schema.sql` borra y vuelve a crear la base `almacen`: uselo solo cuando no haya datos que conservar. El orden es:
 
 1. `database/schema.sql`
-2. Todas las migraciones de `database/migrations/`, de `001` a `012`, en orden.
+2. Todas las migraciones de `database/migrations/`, de `001` a `013`, en orden.
 3. `database/seed.sql` (datos de prueba; requiere las columnas de las migraciones).
 
 ## Migraciones manuales
@@ -38,6 +38,7 @@ Las migraciones `001` y `002` de `database/migrations/` ya se aplicaron; no las 
 6. `010_add_creditos_abonos_cliente_portal.sql`
 7. `011_add_pedido_venta_workflow.sql`
 8. `012_completar_esquema_operaciones.sql` — completa el esquema de productos, proveedores, clientes, compras, categorias, usuarios y acceso; habilita las operaciones que antes respondian `501`.
+9. `013_add_estado_tablas_auxiliares.sql` — agrega `estado` a `Tipo_Cliente`, `Impuestos` y `Devoluciones`; sin ella esas rutas responden `500`.
 
 `009_add_id_pedido_cotizaciones_envio.sql` es una validacion de solo lectura; no agrega DDL ni se aplica como migracion. La migracion 008 ya crea `CotizacionEnvio.id_pedido` y su FK. La carpeta `database/migraciones/` fue retirada. Solo use `database/migrations/`.
 

@@ -1,6 +1,13 @@
 const ErrorAplicacion = require('../utils/error-aplicacion');
 const { responderError } = require('../utils/respuesta-api');
 
+// Restricciones de MySQL que ningún servicio capturó: son errores del cliente.
+const ERRORES_INTEGRIDAD = {
+  ER_DUP_ENTRY: [409, 'REGISTRO_DUPLICADO', 'Ya existe un registro con esos datos'],
+  ER_ROW_IS_REFERENCED_2: [409, 'REGISTRO_EN_USO', 'No se puede eliminar porque otros registros dependen de este'],
+  ER_NO_REFERENCED_ROW_2: [422, 'REFERENCIA_INVALIDA', 'Uno de los identificadores enviados no existe'],
+};
+
 function manejarErrores(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
@@ -11,6 +18,11 @@ function manejarErrores(error, req, res, next) {
       code: 'JSON_INVALIDO',
       message: 'El cuerpo de la solicitud contiene JSON inválido',
     });
+  }
+
+  if (Object.hasOwn(ERRORES_INTEGRIDAD, error.code) && !(error instanceof ErrorAplicacion)) {
+    const [status, code, message] = ERRORES_INTEGRIDAD[error.code];
+    return responderError(res, status, { code, message });
   }
 
   const statusCode = error instanceof ErrorAplicacion

@@ -5,6 +5,8 @@ const { crearServicioCreditosAbonos } = require('../services/creditos-abonos.ser
 const crearControlador = require('../controllers/creditos-abonos.controller');
 const crearAutenticar = require('../middlewares/autenticar.middleware');
 const crearRequerirRol = require('../middlewares/requerir-rol.middleware');
+const crearLimitarPedidoVendedor = require('../middlewares/limitar-pedido-vendedor.middleware');
+const pedidosRepository = require('../repositories/pedidos.repository');
 const validarCampos = require('../middlewares/validar-campos.middleware');
 const validadores = require('../middlewares/creditos-abonos.validator');
 const ErrorAplicacion = require('../utils/error-aplicacion');
@@ -23,6 +25,11 @@ function crearRutasCreditosAbonos(dependencias = {}) {
   const soloAdministrador = crearRequerirRol(
     repositorioRoles,
     ['Administrador']
+  );
+
+  const pedidoDelVendedor = crearLimitarPedidoVendedor(
+    repositorioRoles,
+    dependencias.pedidosRepository || pedidosRepository
   );
 
   function limitarAlcanceVendedor() {
@@ -148,6 +155,7 @@ function crearRutasCreditosAbonos(dependencias = {}) {
     '/pedidos/:id/abonos',
     autenticar,
     lecturaBodega,
+    pedidoDelVendedor,
     validadores.validarRegistrarAbono,
     validarCampos,
     controlador.registrarAbono

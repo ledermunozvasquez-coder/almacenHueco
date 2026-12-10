@@ -502,7 +502,7 @@ const carpetas = SPECS.map((spec) => ({
 const descripcion = [
   'Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.',
   'Cada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.',
-  'Ejecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-012 y seed.sql, en ese orden.',
+  'Ejecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-013 y seed.sql, en ese orden.',
   'Generada por scripts/generar-postman.js; no editar a mano.',
 ].join('\n');
 

@@ -41,7 +41,7 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ id_producto, cantidad, precio_unitario, precio_total, id_pedido, id_usuario }, connection) {
+async function insertar({ id_producto, cantidad, precio_unitario, precio_total, id_pedido, id_usuario }, connection = pool) {
   const [resultado] = await connection.execute(
     `INSERT INTO Detalle_pedido (Producto_id, cantidad, precio_unitario, precio_total, Pedidos_id)
      VALUES (?, ?, ?, ?, ?)`,
@@ -50,7 +50,7 @@ async function insertar({ id_producto, cantidad, precio_unitario, precio_total, 
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { cantidad, precio_unitario, precio_total }, connection) {
+async function actualizar(id, { cantidad, precio_unitario, precio_total }, connection = pool) {
   await connection.execute(
     `UPDATE Detalle_pedido
      SET cantidad = ?, precio_unitario = ?, precio_total = ?
@@ -59,7 +59,7 @@ async function actualizar(id, { cantidad, precio_unitario, precio_total }, conne
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Detalle_pedido WHERE id = ?', [id]);
 }
 

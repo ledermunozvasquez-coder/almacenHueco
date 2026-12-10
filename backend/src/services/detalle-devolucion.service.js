@@ -51,9 +51,9 @@ function crearServicioDetalleDevolucion(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        cantidad: datos.cantidad,
-        precio_unitario: datos.precio_unitario,
-        precio_total: datos.precio_total,
+        cantidad: datos.cantidad === undefined ? existe.cantidad : datos.cantidad,
+        precio_unitario: datos.precio_unitario === undefined ? existe.precio_unitario : datos.precio_unitario,
+        precio_total: datos.precio_total === undefined ? existe.precio_total : datos.precio_total,
       });
       return (await this.obtener(Number(id))).data;
     },

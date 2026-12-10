@@ -15,5 +15,6 @@ Secuencia pendiente:
 6. `010_add_creditos_abonos_cliente_portal.sql`
 7. `011_add_pedido_venta_workflow.sql`
 8. `012_completar_esquema_operaciones.sql` — habilita las operaciones que antes respondían 501 (productos, proveedores, clientes, compras, categorías, registro y recuperación de contraseña).
+9. `013_add_estado_tablas_auxiliares.sql` — agrega `estado` a `Tipo_Cliente`, `Impuestos` y `Devoluciones`; sin ella esas rutas responden `500`.
 
 Las migraciones `001` y `002` ya fueron aplicadas y no se deben ejecutar nuevamente.

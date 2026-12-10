@@ -2,12 +2,12 @@
 
 ## Dictamen
 
-**Listo para revision, con pendientes declarados** (2026-12-10). Verificado sobre una base MySQL desechable creada con `schema.sql`, migraciones 001-012 y `seed.sql`:
+**Listo para revision, con pendientes declarados** (2026-12-10). Verificado sobre una base MySQL desechable creada con `schema.sql`, migraciones 001-013 y `seed.sql`:
 
 | Verificacion | Resultado | Evidencia |
 |---|---|---|
-| `npm test` (unitarias y rutas) | 226 aprobadas, 0 fallidas, 13 omitidas (las de MySQL), 1 pendiente declarada | — |
-| `npm run test:integration` (MySQL) | 13 aprobadas, 0 fallidas, 1 pendiente declarada (HU-06) | [`evidencias/integracion-mysql.txt`](evidencias/integracion-mysql.txt) |
+| `npm test` (unitarias y rutas) | 228 aprobadas, 0 fallidas, 14 omitidas (las de MySQL), 1 pendiente declarada | — |
+| `npm run test:integration` (MySQL) | 14 aprobadas, 0 fallidas, 1 pendiente declarada (HU-06) | [`evidencias/integracion-mysql.txt`](evidencias/integracion-mysql.txt) |
 | `npm run test:api` (Newman) | 119 peticiones, 281 validaciones, 0 fallidas | [`postman/reportes/newman-junit.xml`](postman/reportes/newman-junit.xml) |
 | Nominatim real, cotizacion asociada a pedido e historial | HTTP 200 | [`evidencias/envio-spec013.txt`](evidencias/envio-spec013.txt) |
 
@@ -30,6 +30,10 @@ Pendientes:
 - Corregido: la solicitud a OpenRouteService usaba un parametro que el API no admite.
 - Corregidas tres pruebas de integracion desactualizadas.
 - La coleccion Postman crea su propio cliente mayorista y exige `201` al otorgar credito.
+- Corregidas las nueve tablas auxiliares (`/tipo-clientes`, `/impuestos`, `/metodos-pago`, `/detalle-*`, `/devoluciones`, `/movimientos-inventario`): crear, editar o eliminar respondia `500` (migracion `013`).
+- Corregido: un vendedor podia registrar abonos y facturar pedidos de clientes no asignados.
+- Corregido: repetir el parametro `q` respondia `500`; duplicados y registros en uso ahora responden `409`.
+- Limitacion conocida: las rutas `/detalle-*` y `/movimientos-inventario` escriben directo en la tabla, sin recalcular totales ni existencias.
 
 ## Fuentes y limites de evaluacion
 
@@ -137,6 +141,7 @@ Para una base donde `001` y `002` ya fueron aplicadas, la secuencia DDL propuest
 6. `010_add_creditos_abonos_cliente_portal.sql`
 7. `011_add_pedido_venta_workflow.sql`
 8. `012_completar_esquema_operaciones.sql`
+9. `013_add_estado_tablas_auxiliares.sql`
 
 `009_add_id_pedido_cotizaciones_envio.sql` es solo una consulta de validacion; no se ejecuta como migracion DDL. La migracion 008 crea `id_pedido` y su FK una sola vez. No ejecutar `001`/`002`, no mezclar carpetas de migración ni ejecutar SQL ni `schema.sql` destructivo sobre una base existente. Detalles y rollback propuesto en [`../database/PLAN_EJECUCION_MIGRACIONES.md`](../database/PLAN_EJECUCION_MIGRACIONES.md), [`../database/ROLLBACK_MIGRACIONES.md`](../database/ROLLBACK_MIGRACIONES.md) y [`../database/VALIDACIONES_PREVIAS_MIGRACIONES.sql`](../database/VALIDACIONES_PREVIAS_MIGRACIONES.sql).
 

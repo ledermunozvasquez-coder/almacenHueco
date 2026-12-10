@@ -3,6 +3,10 @@ const { pool } = require('../config/base-datos');
 async function listar({ page, limit, id_venta, id_cliente, q, estado }, connection = pool) {
   const condiciones = [];
   const parametros = [];
+  if (estado !== undefined) {
+    condiciones.push('estado = ?');
+    parametros.push(estado === 'activo' || estado === '1' ? 1 : 0);
+  }
   if (id_venta) {
     condiciones.push('Ventas_id = ?');
     parametros.push(id_venta);
@@ -18,7 +22,7 @@ async function listar({ page, limit, id_venta, id_cliente, q, estado }, connecti
   const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
   const offset = (page - 1) * limit;
   const [filas] = await connection.execute(
-    `SELECT id, fecha, motivo, Ventas_id, Clientes_id
+    `SELECT id, fecha, motivo, Ventas_id, Clientes_id, estado
      FROM Devoluciones
      ${where}
      ORDER BY id DESC
@@ -37,7 +41,7 @@ async function listar({ page, limit, id_venta, id_cliente, q, estado }, connecti
 
 async function obtenerPorId(id, connection = pool) {
   const [filas] = await connection.execute(
-    `SELECT id, fecha, motivo, Ventas_id, Clientes_id
+    `SELECT id, fecha, motivo, Ventas_id, Clientes_id, estado
      FROM Devoluciones
      WHERE id = ? LIMIT 1`,
     [id]
@@ -45,7 +49,7 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ fecha, motivo, id_venta, id_cliente, id_usuario }, connection) {
+async function insertar({ fecha, motivo, id_venta, id_cliente, id_usuario }, connection = pool) {
   const [resultado] = await connection.execute(
     `INSERT INTO Devoluciones (fecha, motivo, Ventas_id, Clientes_id)
      VALUES (?, ?, ?, ?)`,
@@ -54,7 +58,7 @@ async function insertar({ fecha, motivo, id_venta, id_cliente, id_usuario }, con
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { motivo }, connection) {
+async function actualizar(id, { motivo }, connection = pool) {
   await connection.execute(
     `UPDATE Devoluciones
      SET motivo = ?
@@ -63,17 +67,17 @@ async function actualizar(id, { motivo }, connection) {
   );
 }
 
-async function cambiarEstado(id, estado, connection) {
-  // Devoluciones no tiene columna estado en schema.sql; se elimina lógicamente si fuera necesario
+async function cambiarEstado(id, estado, connection = pool) {
+  const valor = estado === 'activo' || estado === '1' || estado === 1 ? 1 : 0;
   await connection.execute(
     `UPDATE Devoluciones
-     SET motivo = CONCAT(motivo, ' [estado: ', ?, ']')
+     SET estado = ?
      WHERE id = ?`,
-    [estado, id]
+    [valor, id]
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Devoluciones WHERE id = ?', [id]);
 }
 

@@ -23,6 +23,17 @@ app.use(cors({
 
 app.use(express.json({ limit: '1mb' }));
 
+// La búsqueda `q` debe ser un solo texto; repetida llega como arreglo u objeto.
+app.use((req, res, next) => {
+  if (req.query.q !== undefined && typeof req.query.q !== 'string') {
+    return next(new ErrorAplicacion('El parámetro q debe ser un texto', {
+      statusCode: 422,
+      code: 'VALIDACION_FALLIDA',
+    }));
+  }
+  return next();
+});
+
 // Rutas principales de la API
 app.use('/api/v1', apiRoutes);
 

@@ -10,7 +10,7 @@ Las colecciones automáticas de `docs/postman/` (Newman) cubren los casos princi
 
 ### 1.1 Antes de empezar
 
-1. MySQL debe tener aplicados, en este orden, `schema.sql`, las migraciones 001–012 y `seed.sql` (ver `backend/README.md`).
+1. MySQL debe tener aplicados, en este orden, `schema.sql`, las migraciones 001–013 y `seed.sql` (ver `backend/README.md`).
 2. En `backend/`, inicia la API con `npm run dev`. Comprueba que responde con `GET http://localhost:3000/api/v1/health`.
 3. En Postman, crea un **entorno** llamado `El Hueco local` con estas variables:
 

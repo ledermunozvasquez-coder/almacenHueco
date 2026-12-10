@@ -51,7 +51,7 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ tipo_movimiento, cantidad, motivo, id_inventario, id_usuario }, connection) {
+async function insertar({ tipo_movimiento, cantidad, motivo, id_inventario, id_usuario }, connection = pool) {
   const [resultado] = await connection.execute(
     `INSERT INTO Movimiento_Inventario (tipo_movimiento, cantidad, motivo, fecha, Inventario_id, Usuario_id)
      VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?)`,
@@ -60,7 +60,7 @@ async function insertar({ tipo_movimiento, cantidad, motivo, id_inventario, id_u
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { motivo }, connection) {
+async function actualizar(id, { motivo }, connection = pool) {
   await connection.execute(
     `UPDATE Movimiento_Inventario
      SET motivo = ?
@@ -69,7 +69,7 @@ async function actualizar(id, { motivo }, connection) {
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Movimiento_Inventario WHERE id = ?', [id]);
 }
 

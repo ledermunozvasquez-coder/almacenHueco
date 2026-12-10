@@ -41,35 +41,35 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ nombre, descripcion, porcentaje, idUsuarioCreador }, connection) {
+async function insertar({ nombre, descripcion, porcentaje, idUsuarioCreador }, connection = pool) {
   const [resultado] = await connection.execute(
-    `INSERT INTO Tipo_Cliente (nombre, descripcion, porcentaje, fecha_creacion, fecha_actualizacion)
-     VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+    `INSERT INTO Tipo_Cliente (nombre, descripcion, porcentaje)
+     VALUES (?, ?, ?)`,
     [nombre, descripcion, porcentaje]
   );
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { nombre, descripcion, porcentaje }, connection) {
+async function actualizar(id, { nombre, descripcion, porcentaje }, connection = pool) {
   await connection.execute(
     `UPDATE Tipo_Cliente
-     SET nombre = ?, descripcion = ?, porcentaje = ?, fecha_actualizacion = CURRENT_TIMESTAMP
+     SET nombre = ?, descripcion = ?, porcentaje = ?
      WHERE id = ?`,
     [nombre, descripcion, porcentaje, id]
   );
 }
 
-async function cambiarEstado(id, estado, connection) {
+async function cambiarEstado(id, estado, connection = pool) {
   const valor = estado === 'activa' || estado === '1' || estado === 1 ? 1 : 0;
   await connection.execute(
     `UPDATE Tipo_Cliente
-     SET estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP
+     SET estado = ?
      WHERE id = ?`,
     [valor, id]
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Tipo_Cliente WHERE id = ?', [id]);
 }
 

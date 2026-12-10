@@ -52,7 +52,7 @@ function crearServicioMovimientoInventario(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        motivo: datos.motivo,
+        motivo: datos.motivo === undefined ? existe.motivo : datos.motivo,
       });
       return (await this.obtener(Number(id))).data;
     },

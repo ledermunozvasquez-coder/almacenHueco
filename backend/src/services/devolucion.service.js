@@ -35,7 +35,7 @@ function crearServicioDevolucion(repository) {
     async crear(datos, usuario) {
       const idNuevo = await repository.insertar({
         fecha: datos.fecha,
-        motivo: datos.motivo,
+        motivo: datos.motivo ?? null,
         id_venta: datos.id_venta,
         id_cliente: datos.id_cliente,
         id_usuario: Number(usuario.id),
@@ -52,7 +52,7 @@ function crearServicioDevolucion(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        motivo: datos.motivo,
+        motivo: datos.motivo === undefined ? existe.motivo : datos.motivo,
       });
       return (await this.obtener(Number(id))).data;
     },

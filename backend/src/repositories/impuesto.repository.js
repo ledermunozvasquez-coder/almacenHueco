@@ -41,7 +41,7 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ nombre, porcentaje, descripcion, idUsuarioCreador }, connection) {
+async function insertar({ nombre, porcentaje, descripcion, idUsuarioCreador }, connection = pool) {
   const [resultado] = await connection.execute(
     `INSERT INTO Impuestos (nombre, porcentaje, descripcion)
      VALUES (?, ?, ?)`,
@@ -50,7 +50,7 @@ async function insertar({ nombre, porcentaje, descripcion, idUsuarioCreador }, c
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { nombre, porcentaje, descripcion }, connection) {
+async function actualizar(id, { nombre, porcentaje, descripcion }, connection = pool) {
   await connection.execute(
     `UPDATE Impuestos
      SET nombre = ?, porcentaje = ?, descripcion = ?
@@ -59,7 +59,7 @@ async function actualizar(id, { nombre, porcentaje, descripcion }, connection) {
   );
 }
 
-async function cambiarEstado(id, estado, connection) {
+async function cambiarEstado(id, estado, connection = pool) {
   const valor = estado === 'activo' || estado === '1' || estado === 1 ? 1 : 0;
   await connection.execute(
     `UPDATE Impuestos
@@ -69,7 +69,7 @@ async function cambiarEstado(id, estado, connection) {
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Impuestos WHERE id = ?', [id]);
 }
 

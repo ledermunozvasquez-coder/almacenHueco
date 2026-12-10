@@ -34,9 +34,12 @@ function crearServicioImpuesto(repository) {
       const idNuevo = await repository.insertar({
         nombre: datos.nombre,
         porcentaje: datos.porcentaje,
-        descripcion: datos.descripcion,
+        descripcion: datos.descripcion ?? null,
         idUsuarioCreador: Number(usuario.id),
       });
+      if (datos.estado !== undefined) {
+        await repository.cambiarEstado(idNuevo, datos.estado);
+      }
       return (await this.obtener(idNuevo)).data;
     },
 
@@ -49,10 +52,13 @@ function crearServicioImpuesto(repository) {
         });
       }
       await repository.actualizar(Number(id), {
-        nombre: datos.nombre,
-        porcentaje: datos.porcentaje,
-        descripcion: datos.descripcion,
+        nombre: datos.nombre === undefined ? existe.nombre : datos.nombre,
+        porcentaje: datos.porcentaje === undefined ? existe.porcentaje : datos.porcentaje,
+        descripcion: datos.descripcion === undefined ? existe.descripcion : datos.descripcion,
       });
+      if (datos.estado !== undefined) {
+        await repository.cambiarEstado(Number(id), datos.estado);
+      }
       return (await this.obtener(Number(id))).data;
     },
 

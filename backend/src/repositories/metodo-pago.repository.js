@@ -37,7 +37,7 @@ async function obtenerPorId(id, connection = pool) {
   return filas[0] || null;
 }
 
-async function insertar({ nombre, descripcion, idUsuarioCreador }, connection) {
+async function insertar({ nombre, descripcion, idUsuarioCreador }, connection = pool) {
   const [resultado] = await connection.execute(
     `INSERT INTO Metodos_de_pago (nombre, descripcion)
      VALUES (?, ?)`,
@@ -46,7 +46,7 @@ async function insertar({ nombre, descripcion, idUsuarioCreador }, connection) {
   return Number(resultado.insertId);
 }
 
-async function actualizar(id, { nombre, descripcion }, connection) {
+async function actualizar(id, { nombre, descripcion }, connection = pool) {
   await connection.execute(
     `UPDATE Metodos_de_pago
      SET nombre = ?, descripcion = ?
@@ -55,7 +55,7 @@ async function actualizar(id, { nombre, descripcion }, connection) {
   );
 }
 
-async function eliminar(id, connection) {
+async function eliminar(id, connection = pool) {
   await connection.execute('DELETE FROM Metodos_de_pago WHERE id = ?', [id]);
 }
 
