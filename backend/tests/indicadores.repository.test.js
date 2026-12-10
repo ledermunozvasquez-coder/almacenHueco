@@ -62,8 +62,8 @@ test('resumen mensual y existencias agregan tablas físicas con fechas parametri
   await repository.listarExistenciasPorCategoria(connection);
   assert.match(consultas[0].sql, /FROM Compras c/);
   assert.deepEqual(consultas[0].parametros, ['2026-10-01', '2026-11-01']);
-  assert.match(consultas[2].sql, /Inventario i ON i\.Producto_id = p\.id/);
-  assert.equal(consultas[2].parametros, undefined);
+  assert.match(consultas[3].sql, /Inventario i ON i\.Producto_id = p\.id/);
+  assert.equal(consultas[3].parametros, undefined);
 });
 
 test('consultarTotalesMes excluye compras anuladas (Compras.estado, migración 012)', async () => {

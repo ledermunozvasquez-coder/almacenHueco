@@ -1,10 +1,8 @@
 const ErrorAplicacion = require('../utils/error-aplicacion');
 const { generarPdfPareto } = require('../utils/reporte-indicadores');
 
-const CAMPOS_NO_DISPONIBLES = [
-  'Detalle_Venta.costo_unitario para calcular ganancia bruta histórica',
-  'Inventario.existencia promedio histórica para calcular rotación',
-];
+const FORMULA_ROTACION =
+  'unidades vendidas / existencia promedio estimada (existencia actual + unidades vendidas / 2)';
 const TAMANO_MAXIMO_PDF = 10 * 1024 * 1024;
 
 function errorFormato(mensaje, codigo) {
@@ -163,7 +161,6 @@ function crearServicioIndicadores(repository, generadores = {}) {
           total_origen: 'Ventas.valor_total',
           estados_excluidos: ['ANULADA'],
           vendedor: filtros.vendedor ? Number(filtros.vendedor) : null,
-          campos_no_disponibles: CAMPOS_NO_DISPONIBLES,
         },
       };
     },
@@ -176,6 +173,7 @@ function crearServicioIndicadores(repository, generadores = {}) {
         producto: fila.producto,
         unidades_vendidas: Number(fila.unidades_vendidas),
         valor_vendido: Number(fila.valor_vendido),
+        existencia_actual: Number(fila.existencia_actual || 0),
       }));
       const totalVendido = productosBase.reduce(
         (total, producto) => total + producto.valor_vendido,
@@ -188,7 +186,10 @@ function crearServicioIndicadores(repository, generadores = {}) {
           ...producto,
           porcentaje: Number((producto.valor_vendido / totalVendido * 100).toFixed(2)),
           porcentaje_acumulado: Number((acumulado / totalVendido * 100).toFixed(2)),
-          rotacion: null,
+          rotacion: Number((
+            producto.unidades_vendidas
+            / (producto.existencia_actual + producto.unidades_vendidas / 2 || 1)
+          ).toFixed(2)),
         };
       }).filter((producto, indice, lista) => (
         indice === 0 || lista[indice - 1].porcentaje_acumulado < 80
@@ -215,8 +216,7 @@ function crearServicioIndicadores(repository, generadores = {}) {
           hasta: filtros.hasta,
           total_vendido: totalVendido,
           umbral_pareto: 80,
-          rotacion_disponible: false,
-          campos_no_disponibles: CAMPOS_NO_DISPONIBLES,
+          rotacion_formula: FORMULA_ROTACION,
         },
       };
     },
@@ -255,7 +255,9 @@ function crearServicioIndicadores(repository, generadores = {}) {
           mes: periodo,
           compras: Number(resultado.total_compras),
           ventas: Number(resultado.total_ventas),
-          ganancia_bruta: null,
+          ganancia_bruta: Number((
+            Number(resultado.total_ventas) - Number(resultado.total_costo || 0)
+          ).toFixed(2)),
         });
       }
       const existencias = await repository.listarExistenciasPorCategoria();
@@ -271,13 +273,10 @@ function crearServicioIndicadores(repository, generadores = {}) {
           })),
         },
         meta: {
-          ganancia_bruta_disponible: false,
-          motivo_ganancia_no_disponible:
-            'Detalle_Venta.costo_unitario no existe; no se usa el costo actual como costo histórico',
+          ganancia_bruta_formula: 'ventas - costo de lo vendido (Detalle_Venta.costo_unitario)',
           compras_estado_disponible: true,
           compras_excluidas: ['anulada'],
           periodo_inicio: rangoActual.desde,
-          campos_no_disponibles: CAMPOS_NO_DISPONIBLES,
         },
       };
     },

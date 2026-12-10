@@ -13,13 +13,14 @@ function generarPdfPareto({ desde, hasta, productos, totalVendido }) {
     documento.fontSize(14).text('Pareto de productos vendidos');
     documento.fontSize(9)
       .text(`Periodo: ${desde} a ${hasta}`)
-      .text('La rotación requiere existencia promedio histórica, no disponible en schema.sql.');
+      .text('Rotación = unidades vendidas / existencia promedio estimada.');
     documento.moveDown();
 
     for (const producto of productos) {
       documento.fontSize(9).text(
         `${producto.producto} | Unidades: ${producto.unidades_vendidas} | `
         + `Valor: ${producto.valor_vendido.toFixed(2)} | `
+        + `Rotación: ${producto.rotacion ?? 'N/A'} | `
         + `Acumulado: ${producto.porcentaje_acumulado.toFixed(2)}%`
       );
     }

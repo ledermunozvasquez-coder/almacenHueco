@@ -1,6 +1,6 @@
 # Indicadores de desempeño — Spec 012
 
-> **Actualización 2026-12-10 (migración 012):** el filtro `vendedor` está implementado en comparativo y Pareto, y los totales de compras excluyen las anuladas (`Compras.estado`). Ganancia bruta y rotación siguen sin calcularse por falta de datos y se informan en `meta.campos_no_disponibles`. Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+> **Actualización 2026-12-10 (migraciones 012 y 014):** el filtro `vendedor` está implementado, los totales de compras excluyen las anuladas, la ganancia bruta es ventas − costo de lo vendido (`Detalle_Venta.costo_unitario`) y la rotación es unidades vendidas / existencia promedio estimada. Las menciones a datos «no disponibles» o a `501` que queden más abajo describen un estado anterior.
 
 Base `/api/v1`. Todos los endpoints requieren JWT de Administrador con permiso
 `Gestionar Ventas` (RN-24). Las consultas usan agregaciones SQL parametrizadas y
@@ -11,9 +11,9 @@ excluyen ventas cuyo estado físico sea `ANULADA`.
 | Ruta | Parámetros | Datos devueltos |
 |---|---|---|
 | `GET /indicadores/ventas-comparativo` | `periodos` con dos o más valores separados por coma | Total de ventas por periodo, variación respecto al anterior y detalle semanal. |
-| `GET /indicadores/pareto-productos` | `desde`, `hasta`; opcional `formato=pdf` | Productos hasta el 80% acumulado por valor; rotación indicada como no disponible. |
+| `GET /indicadores/pareto-productos` | `desde`, `hasta`; opcional `formato=pdf` | Productos hasta el 80% acumulado por valor, con su rotación. |
 | `GET /indicadores/ventas-categoria` | `desde`, `hasta` | Unidades y valor vendidos por categoría. |
-| `GET /indicadores/compras-ganancias` | `mes=YYYY-MM` | Compras/ventas de ese mes y tres meses previos, ganancia bruta no disponible, existencias actuales por categoría. |
+| `GET /indicadores/compras-ganancias` | `mes=YYYY-MM` | Compras, ventas y ganancia bruta de ese mes y tres meses previos, y existencias por categoría. |
 
 `periodos` acepta `YYYY-MM`, `YYYY-Www`, `YYYY-Qn` o `YYYY`; ejemplo:
 `/indicadores/ventas-comparativo?periodos=2026-10,2026-11`. Si el total del

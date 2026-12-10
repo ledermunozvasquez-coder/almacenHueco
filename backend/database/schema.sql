@@ -752,3 +752,487 @@ UPDATE Inventario SET cantidad = 2 WHERE id = 4;
 UPDATE Inventario SET cantidad = 1 WHERE id = 5;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- ============================================================================
+-- MIGRACIONES INTEGRADAS
+-- En una instalación nueva basta con schema.sql y seed.sql. Lo que sigue es una
+-- copia de database/migrations/ para que el esquema quede completo; esos archivos
+-- solo se ejecutan por separado al actualizar una base ya existente.
+-- ============================================================================
+
+-- >>> 001_add_metodo_pago_pedidos.sql
+-- ============================================================
+-- Migración 001: Agregar metodo_pago a Pedidos
+-- ============================================================
+-- Aplica:
+ALTER TABLE Pedidos
+ADD COLUMN metodo_pago VARCHAR(45) NULL COMMENT 'Método de pago del pedido';
+
+-- Reversa:
+-- ALTER TABLE Pedidos DROP COLUMN metodo_pago;
+
+-- >>> 002_add_unique_detalle_pedido_producto.sql
+-- ============================================================
+-- Migración 002: Índice UNIQUE en Detalle_pedido(Pedidos_id, Producto_id)
+-- ============================================================
+-- Aplica (solo si no hay duplicados, ver comprobación previa):
+ALTER TABLE Detalle_pedido
+ADD CONSTRAINT uk_detalle_pedido_producto UNIQUE (Pedidos_id, Producto_id);
+
+-- Reversa:
+-- ALTER TABLE Detalle_pedido DROP INDEX uk_detalle_pedido_producto;
+
+-- >>> 003_create_historialcambios.sql
+-- ============================================================
+-- Migración 003: Crear tabla HistorialCambios
+-- ============================================================
+-- Requerida por el servicio de roles para auditoría de cambios
+-- (crearRol, actualizarRol, cambiarEstadoRol, eliminarRol,
+--  asociarPermisos, retirarPermiso)
+-- ============================================================
+-- Aplica:
+CREATE TABLE IF NOT EXISTS HistorialCambios (
+    id INT NOT NULL AUTO_INCREMENT,
+    tabla VARCHAR(45) NOT NULL COMMENT 'Nombre de la tabla afectada',
+    id_registro INT NOT NULL COMMENT 'Id del registro afectado',
+    accion VARCHAR(45) NOT NULL COMMENT 'Tipo de acción (CREAR, ACTUALIZAR, ELIMINAR, etc.)',
+    valores_anteriores JSON NULL COMMENT 'Valores antes del cambio',
+    valores_nuevos JSON NULL COMMENT 'Valores después del cambio',
+    Usuario_id INT NOT NULL COMMENT 'Usuario que realizó el cambio',
+    fecha DATETIME NOT NULL COMMENT 'Fecha y hora del cambio',
+    PRIMARY KEY (id),
+    CONSTRAINT fk_historial_usuario
+        FOREIGN KEY (Usuario_id)
+        REFERENCES Usuario(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE=InnoDB COMMENT='RF-31: Trazabilidad de operaciones';
+
+-- Reversa:
+-- DROP TABLE IF EXISTS HistorialCambios;
+
+-- >>> 004_add_credito_id_pedidos.sql
+-- ============================================================================
+-- Migración 004: Agregar credito_id a Pedidos (Spec 009 RN-17 / Spec 010)
+-- Proyecto: Almacén El Hueco
+-- Estado: Pendiente de aprobación y aplicación sobre base de datos real
+-- ============================================================================
+-- Precondición: La tabla Credito debe existir (ya existe en schema.sql).
+--               La columna Credito_id no debe existir previamente en Pedidos.
+--               Verificar con: SELECT COLUMN_NAME FROM information_schema.COLUMNS
+--               WHERE TABLE_NAME = 'Pedidos' AND COLUMN_NAME = 'credito_id';
+-- ============================================================================
+
+ALTER TABLE Pedidos
+    ADD COLUMN credito_id INT NULL COMMENT 'Credito utilizado para este pedido (FK a Credito.id)',
+    ADD CONSTRAINT fk_pedido_credito
+        FOREIGN KEY (credito_id)
+        REFERENCES Credito(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+-- Reversa:
+-- ALTER TABLE Pedidos DROP FOREIGN KEY fk_pedido_credito;
+-- ALTER TABLE Pedidos DROP COLUMN credito_id;
+
+-- >>> 005_add_pedido_id_ventas.sql
+-- ============================================================================
+-- Migración 005: Agregar pedido_id a Ventas con UNIQUE (Spec 011 HU-103)
+-- Proyecto: Almacén El Hueco
+-- Estado: Pendiente de aprobación y aplicación sobre base de datos real
+-- ============================================================================
+-- Precondición: La tabla Pedidos debe existir (ya existe en schema.sql).
+--               La columna pedido_id no debe existir previamente en Ventas.
+--               Verificar duplicados antes de crear el UNIQUE:
+--               SELECT pedido_id, COUNT(*) FROM Ventas GROUP BY pedido_id HAVING COUNT(*) > 1;
+--               (Nota: como la columna es nueva, no hay duplicados posibles inicialmente.)
+-- ============================================================================
+
+ALTER TABLE Ventas
+    ADD COLUMN pedido_id INT NULL COMMENT 'Pedido facturado por esta venta (FK a Pedidos.id)',
+    ADD CONSTRAINT fk_venta_pedido
+        FOREIGN KEY (pedido_id)
+        REFERENCES Pedidos(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    ADD CONSTRAINT uk_venta_pedido UNIQUE (pedido_id);
+
+-- Reversa:
+-- ALTER TABLE Ventas DROP INDEX uk_venta_pedido;
+-- ALTER TABLE Ventas DROP FOREIGN KEY fk_venta_pedido;
+-- ALTER TABLE Ventas DROP COLUMN pedido_id;
+
+-- >>> 006_add_pedido_id_abonos.sql
+-- ============================================================================
+-- Migración 006: Agregar pedido_id a Abonos (Spec 010 HU-87 / RF-CRE-10)
+-- Proyecto: Almacén El Hueco
+-- Estado: Pendiente de aprobación y aplicación sobre base de datos real
+-- ============================================================================
+-- Precondición: La tabla Pedidos debe existir (ya existe en schema.sql).
+--               La columna pedido_id no debe existir previamente en Abonos.
+--               Los registros históricos de abonos quedarán con pedido_id = NULL
+--               hasta que se asigne mediante backfill o decisión de negocio.
+-- ============================================================================
+
+ALTER TABLE Abonos
+    ADD COLUMN pedido_id INT NULL COMMENT 'Pedido asociado al abono (FK a Pedidos.id)',
+    ADD CONSTRAINT fk_abono_pedido
+        FOREIGN KEY (pedido_id)
+        REFERENCES Pedidos(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+-- Reversa:
+-- ALTER TABLE Abonos DROP FOREIGN KEY fk_abono_pedido;
+-- ALTER TABLE Abonos DROP COLUMN pedido_id;
+
+-- >>> 008_create_cotizaciones_envio.sql
+-- ============================================================================
+-- Migración 008: Crear tabla CotizacionEnvio (Spec 013 - API externa)
+-- Proyecto: Almacén El Hueco
+-- Estado: Pendiente de aprobación y aplicación sobre base de datos real
+-- ============================================================================
+-- Precondición: La tabla Usuario debe existir (ya existe en schema.sql).
+--               La tabla CotizacionEnvio no debe existir previamente.
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS CotizacionEnvio (
+    id_cotizacion INT NOT NULL AUTO_INCREMENT,
+    origen VARCHAR(200) NOT NULL,
+    destino VARCHAR(200) NOT NULL,
+    lat_origen DECIMAL(10,7) NOT NULL,
+    lng_origen DECIMAL(10,7) NOT NULL,
+    lat_destino DECIMAL(10,7) NOT NULL,
+    lng_destino DECIMAL(10,7) NOT NULL,
+    distancia_km DECIMAL(10,2) NOT NULL,
+    tiempo_min INT NOT NULL,
+    costo_flete DECIMAL(10,2) NOT NULL,
+    fecha_consulta DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_usuario INT NOT NULL,
+    id_pedido INT NULL COMMENT 'Pedido asociado a la cotización de envío (FK a Pedidos.id)',
+    PRIMARY KEY (id_cotizacion),
+    CONSTRAINT fk_cotizacion_usuario
+        FOREIGN KEY (id_usuario)
+        REFERENCES Usuario(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_cotizacion_pedido
+        FOREIGN KEY (id_pedido)
+        REFERENCES Pedidos(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+) ENGINE=InnoDB COMMENT='Spec 013: Historial de cotizaciones de envío (Nominatim + OpenRouteService)';
+
+-- Reversa:
+-- ALTER TABLE CotizacionEnvio DROP FOREIGN KEY fk_cotizacion_pedido;
+-- ALTER TABLE CotizacionEnvio DROP FOREIGN KEY fk_cotizacion_usuario;
+-- DROP TABLE IF EXISTS CotizacionEnvio;
+
+-- >>> 010_add_creditos_abonos_cliente_portal.sql
+-- ============================================================================
+-- Migración 010: Soporte de créditos, abonos y portal de cliente
+-- Referencias: Spec 008, Spec 010 (HU-80, HU-85, HU-87 a HU-92)
+-- Estado: Pendiente de aplicación manual
+-- ============================================================================
+-- Prevalidar Clientes.Usuario_id, las columnas añadidas y restricciones
+-- homónimas con VALIDACIONES_PREVIAS_MIGRACIONES.sql.
+-- Todas las columnas que relacionan registros históricos son NULLABLE.
+
+INSERT IGNORE INTO ROL (nombre, fecha_creacion)
+VALUES ('Cliente', CURRENT_DATE);
+
+ALTER TABLE Clientes
+    ADD COLUMN Usuario_id INT NULL COMMENT 'Cuenta opcional del portal del cliente',
+    ADD COLUMN id_vendedor_asignado INT NULL COMMENT 'Vendedor responsable del cliente',
+    ADD CONSTRAINT uk_cliente_usuario UNIQUE (Usuario_id),
+    ADD CONSTRAINT fk_cliente_usuario
+        FOREIGN KEY (Usuario_id)
+        REFERENCES Usuario(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
+    ADD CONSTRAINT fk_cliente_vendedor
+        FOREIGN KEY (id_vendedor_asignado)
+        REFERENCES Usuario(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE;
+
+ALTER TABLE Credito
+    ADD COLUMN codigo VARCHAR(15) NULL,
+    ADD COLUMN dia_pago TINYINT NULL,
+    ADD COLUMN fecha_inicio DATE NULL,
+    ADD COLUMN condiciones VARCHAR(500) NULL,
+    ADD COLUMN motivo_anulacion VARCHAR(200) NULL,
+    ADD COLUMN id_otorgado_por INT NULL,
+    ADD UNIQUE KEY uk_credito_codigo (codigo),
+    ADD CONSTRAINT fk_credito_otorgado_por
+        FOREIGN KEY (id_otorgado_por)
+        REFERENCES Usuario(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+ALTER TABLE Abonos
+    MODIFY COLUMN Credito_id INT NULL,
+    ADD COLUMN codigo VARCHAR(20) NULL,
+    ADD COLUMN soporte_url VARCHAR(255) NULL,
+    ADD COLUMN estado ENUM('pendiente', 'pagado', 'anulado') NULL DEFAULT 'pagado',
+    ADD COLUMN registrado_por ENUM('bodega', 'cliente') NULL,
+    ADD COLUMN nota_credito VARCHAR(100) NULL,
+    ADD COLUMN motivo_anulacion VARCHAR(200) NULL,
+    ADD UNIQUE KEY uk_abono_codigo (codigo);
+
+-- Reversa (solo con autorización y respaldo):
+-- ALTER TABLE Abonos DROP INDEX uk_abono_codigo;
+-- ALTER TABLE Abonos DROP COLUMN codigo, DROP COLUMN soporte_url,
+--   DROP COLUMN estado, DROP COLUMN registrado_por,
+--   DROP COLUMN nota_credito, DROP COLUMN motivo_anulacion;
+-- ALTER TABLE Abonos MODIFY COLUMN Credito_id INT NOT NULL;
+-- ALTER TABLE Credito DROP FOREIGN KEY fk_credito_otorgado_por;
+-- ALTER TABLE Credito DROP INDEX uk_credito_codigo;
+-- ALTER TABLE Credito DROP COLUMN codigo, DROP COLUMN dia_pago,
+--   DROP COLUMN fecha_inicio, DROP COLUMN condiciones,
+--   DROP COLUMN motivo_anulacion, DROP COLUMN id_otorgado_por;
+-- ALTER TABLE Clientes DROP FOREIGN KEY fk_cliente_usuario;
+-- ALTER TABLE Clientes DROP FOREIGN KEY fk_cliente_vendedor;
+-- ALTER TABLE Clientes DROP INDEX uk_cliente_usuario;
+-- ALTER TABLE Clientes DROP COLUMN Usuario_id, DROP COLUMN id_vendedor_asignado;
+-- DELETE FROM ROL
+-- WHERE nombre = 'Cliente'
+--   AND NOT EXISTS (SELECT 1 FROM Usuario WHERE ROL_id = ROL.id);
+
+-- >>> 011_add_pedido_venta_workflow.sql
+-- ============================================================================
+-- Migración 011: Soporte de ciclo de pedidos, stock reservado y ventas
+-- Referencias: Spec 009 (HU-67 a HU-78), Spec 011 (HU-95 a HU-103)
+-- Estado: Pendiente de aplicación manual
+-- ============================================================================
+-- Los campos de auditoría/flujo son NULLABLE para preservar registros
+-- históricos. Producto.stock_reservado inicia en cero para el stock existente.
+
+ALTER TABLE Producto
+    ADD COLUMN stock_reservado INT NOT NULL DEFAULT 0,
+    ADD CONSTRAINT chk_producto_stock_reservado CHECK (stock_reservado >= 0);
+
+ALTER TABLE Pedidos
+    ADD COLUMN fecha_confirmacion DATETIME NULL,
+    ADD COLUMN requiere_envio TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN transportadora VARCHAR(60) NULL,
+    ADD COLUMN numero_guia VARCHAR(40) NULL,
+    ADD COLUMN valor_flete DECIMAL(10,2) NULL,
+    ADD COLUMN motivo_anulacion VARCHAR(200) NULL;
+
+ALTER TABLE Ventas
+    ADD COLUMN id_vendedor INT NULL,
+    ADD COLUMN motivo_anulacion VARCHAR(200) NULL,
+    ADD CONSTRAINT fk_venta_vendedor
+        FOREIGN KEY (id_vendedor)
+        REFERENCES Usuario(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+-- Reversa (solo con autorización y respaldo):
+-- ALTER TABLE Ventas DROP FOREIGN KEY fk_venta_vendedor;
+-- ALTER TABLE Ventas DROP COLUMN id_vendedor, DROP COLUMN motivo_anulacion;
+-- ALTER TABLE Pedidos DROP COLUMN fecha_confirmacion, DROP COLUMN requiere_envio,
+--   DROP COLUMN transportadora, DROP COLUMN numero_guia, DROP COLUMN valor_flete,
+--   DROP COLUMN motivo_anulacion;
+-- ALTER TABLE Producto DROP CHECK chk_producto_stock_reservado;
+-- ALTER TABLE Producto DROP COLUMN stock_reservado;
+
+-- >>> 012_completar_esquema_operaciones.sql
+-- ============================================================================
+-- Migración 012: Completar el esquema para habilitar operaciones bloqueadas (501)
+-- Referencias: Spec 003 (registro y recuperación), Spec 004 (jerarquía e historial
+--              de categorías), Spec 005 (productos), Spec 006 (proveedores),
+--              Spec 007 (compras), Spec 008 (clientes)
+-- Precondición: migraciones 003, 010 y 011 aplicadas.
+-- Todas las columnas nuevas son NULLABLE o tienen DEFAULT para preservar
+-- los registros existentes.
+-- ============================================================================
+
+-- ---------------------------------------------------------------------------
+-- Spec 004: jerarquía de categorías (el historial usa HistorialCambios, 003)
+-- ---------------------------------------------------------------------------
+ALTER TABLE Categoria
+    ADD COLUMN Categoria_padre_id INT NULL COMMENT 'Categoría padre (jerarquía de un nivel)',
+    ADD CONSTRAINT fk_categoria_padre
+        FOREIGN KEY (Categoria_padre_id)
+        REFERENCES Categoria(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+-- ---------------------------------------------------------------------------
+-- Spec 005: atributos de producto e imágenes
+-- ---------------------------------------------------------------------------
+ALTER TABLE Producto
+    ADD COLUMN codigo VARCHAR(20) NULL,
+    ADD COLUMN referencia VARCHAR(40) NULL,
+    ADD COLUMN descripcion VARCHAR(300) NULL,
+    ADD COLUMN talla VARCHAR(10) NULL,
+    ADD COLUMN color VARCHAR(30) NULL,
+    ADD COLUMN motivo_inactivacion VARCHAR(150) NULL,
+    ADD UNIQUE KEY uk_producto_codigo (codigo);
+
+CREATE TABLE IF NOT EXISTS ImagenProducto (
+    id INT NOT NULL AUTO_INCREMENT,
+    Producto_id INT NOT NULL,
+    url VARCHAR(255) NOT NULL,
+    orden TINYINT NOT NULL DEFAULT 1,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_imagen_producto
+        FOREIGN KEY (Producto_id)
+        REFERENCES Producto(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB COMMENT='Spec 005: Imágenes del producto (máximo 5)';
+
+-- ---------------------------------------------------------------------------
+-- Spec 006: datos completos y estado de proveedores
+-- ---------------------------------------------------------------------------
+ALTER TABLE Proveedores
+    ADD COLUMN razon_social VARCHAR(100) NULL,
+    ADD COLUMN regimen VARCHAR(30) NULL,
+    ADD COLUMN ciudad VARCHAR(60) NULL,
+    ADD COLUMN ubicacion VARCHAR(100) NULL,
+    ADD COLUMN direccion VARCHAR(120) NULL,
+    ADD COLUMN nombre_contacto VARCHAR(50) NULL,
+    ADD COLUMN apellido_contacto VARCHAR(50) NULL,
+    ADD COLUMN tipo_documento_contacto VARCHAR(5) NULL,
+    ADD COLUMN documento_contacto VARCHAR(15) NULL,
+    ADD COLUMN categoria_productos VARCHAR(60) NULL,
+    ADD COLUMN estado TINYINT NOT NULL DEFAULT 1 COMMENT '1=Activo, 0=Inactivo';
+
+-- ---------------------------------------------------------------------------
+-- Spec 007: ciclo de vida de la compra
+-- ---------------------------------------------------------------------------
+ALTER TABLE Compras
+    ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'registrada' COMMENT 'registrada/anulada',
+    ADD COLUMN metodo_pago VARCHAR(30) NULL,
+    ADD COLUMN fecha_compra DATE NULL,
+    ADD COLUMN motivo_anulacion VARCHAR(200) NULL,
+    ADD COLUMN Usuario_id INT NULL,
+    ADD CONSTRAINT fk_compra_usuario
+        FOREIGN KEY (Usuario_id)
+        REFERENCES Usuario(id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE;
+
+-- ---------------------------------------------------------------------------
+-- Spec 008: datos completos y consentimiento del cliente (Ley 1581)
+-- ---------------------------------------------------------------------------
+ALTER TABLE Clientes
+    ADD COLUMN razon_social VARCHAR(100) NULL,
+    ADD COLUMN direccion VARCHAR(120) NULL,
+    ADD COLUMN ciudad VARCHAR(60) NULL,
+    ADD COLUMN acepta_tratamiento_datos TINYINT NOT NULL DEFAULT 0,
+    ADD COLUMN fecha_autorizacion DATETIME NULL;
+
+-- ---------------------------------------------------------------------------
+-- Spec 003: recuperación de contraseña
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS TokenRecuperacion (
+    id INT NOT NULL AUTO_INCREMENT,
+    Usuario_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL COMMENT 'SHA-256 del token; el token plano nunca se guarda',
+    expira_en DATETIME NOT NULL,
+    usado TINYINT NOT NULL DEFAULT 0,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_token_recuperacion_hash (token_hash),
+    CONSTRAINT fk_token_recuperacion_usuario
+        FOREIGN KEY (Usuario_id)
+        REFERENCES Usuario(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB COMMENT='Spec 003: Tokens de un solo uso (30 minutos)';
+
+-- Datos de referencia para registros existentes
+UPDATE Proveedores
+SET razon_social = CONCAT_WS(' ', primer_nombre, segundo_nombre, primer_apellido, segundo_apellido)
+WHERE razon_social IS NULL;
+
+UPDATE Compras
+SET fecha_compra = DATE(fecha_creacion)
+WHERE fecha_compra IS NULL;
+
+UPDATE Producto
+SET codigo = CONCAT('PRD-', LPAD(id, 4, '0'))
+WHERE codigo IS NULL;
+
+-- Reversa (solo con autorización y respaldo):
+-- DROP TABLE IF EXISTS TokenRecuperacion;
+-- ALTER TABLE Clientes DROP COLUMN razon_social, DROP COLUMN direccion,
+--   DROP COLUMN ciudad, DROP COLUMN acepta_tratamiento_datos, DROP COLUMN fecha_autorizacion;
+-- ALTER TABLE Compras DROP FOREIGN KEY fk_compra_usuario;
+-- ALTER TABLE Compras DROP COLUMN estado, DROP COLUMN metodo_pago, DROP COLUMN fecha_compra,
+--   DROP COLUMN motivo_anulacion, DROP COLUMN Usuario_id;
+-- ALTER TABLE Proveedores DROP COLUMN razon_social, DROP COLUMN regimen, DROP COLUMN ciudad,
+--   DROP COLUMN ubicacion, DROP COLUMN direccion, DROP COLUMN nombre_contacto,
+--   DROP COLUMN apellido_contacto, DROP COLUMN tipo_documento_contacto,
+--   DROP COLUMN documento_contacto, DROP COLUMN categoria_productos, DROP COLUMN estado;
+-- DROP TABLE IF EXISTS ImagenProducto;
+-- ALTER TABLE Producto DROP INDEX uk_producto_codigo;
+-- ALTER TABLE Producto DROP COLUMN codigo, DROP COLUMN referencia, DROP COLUMN descripcion,
+--   DROP COLUMN talla, DROP COLUMN color, DROP COLUMN motivo_inactivacion;
+-- ALTER TABLE Categoria DROP FOREIGN KEY fk_categoria_padre;
+-- ALTER TABLE Categoria DROP COLUMN Categoria_padre_id;
+
+-- >>> 013_add_estado_tablas_auxiliares.sql
+-- ============================================================================
+-- Migración 013: Estado en tablas auxiliares
+-- Habilita PATCH /tipo-clientes/:id/estado, /impuestos/:id/estado y
+-- /devoluciones/:id/estado, que consultaban columnas inexistentes.
+-- Las columnas tienen DEFAULT, así que los registros existentes quedan activos.
+-- ============================================================================
+
+ALTER TABLE Tipo_Cliente
+    ADD COLUMN estado TINYINT NOT NULL DEFAULT 1 COMMENT '1=Activo, 0=Inactivo';
+
+ALTER TABLE Impuestos
+    ADD COLUMN estado TINYINT NOT NULL DEFAULT 1 COMMENT '1=Activo, 0=Inactivo';
+
+ALTER TABLE Devoluciones
+    ADD COLUMN estado TINYINT NOT NULL DEFAULT 1 COMMENT '1=Activo, 0=Inactivo';
+
+-- Reversa (solo con autorización y respaldo):
+-- ALTER TABLE Tipo_Cliente DROP COLUMN estado;
+-- ALTER TABLE Impuestos DROP COLUMN estado;
+-- ALTER TABLE Devoluciones DROP COLUMN estado;
+
+-- >>> 014_add_estado_rol_y_costo_venta.sql
+-- ============================================================================
+-- Migración 014: estado y descripción de roles/permisos, costo histórico de venta
+-- Referencias: Spec 001 (HU-01, HU-05, HU-06, HU-09), Spec 012 (HU-105, HU-107)
+-- ============================================================================
+
+ALTER TABLE ROL
+    ADD COLUMN descripcion VARCHAR(150) NULL,
+    ADD COLUMN estado ENUM('activo','inactivo') NOT NULL DEFAULT 'activo',
+    ADD COLUMN id_usuario_creador INT NULL,
+    ADD CONSTRAINT fk_rol_usuario_creador
+        FOREIGN KEY (id_usuario_creador)
+        REFERENCES Usuario(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE;
+
+ALTER TABLE Permisos
+    ADD COLUMN descripcion VARCHAR(150) NULL,
+    ADD COLUMN estado ENUM('activo','inactivo') NOT NULL DEFAULT 'activo';
+
+UPDATE ROL SET descripcion = CONCAT('Rol base: ', nombre) WHERE descripcion IS NULL;
+UPDATE Permisos SET descripcion = CONCAT('Permite ', LOWER(nombre)) WHERE descripcion IS NULL;
+
+ALTER TABLE Detalle_Venta
+    ADD COLUMN costo_unitario DECIMAL(10,2) NULL COMMENT 'Costo del producto al momento de la venta';
+
+-- Las ventas anteriores no guardaron su costo: se aproxima con el precio de compra actual.
+UPDATE Detalle_Venta dv
+INNER JOIN Producto p ON p.id = dv.Producto_id
+SET dv.costo_unitario = p.precio_compra
+WHERE dv.costo_unitario IS NULL;
+
+-- Reversa (solo con autorización y respaldo):
+-- ALTER TABLE Detalle_Venta DROP COLUMN costo_unitario;
+-- ALTER TABLE Permisos DROP COLUMN descripcion, DROP COLUMN estado;
+-- ALTER TABLE ROL DROP FOREIGN KEY fk_rol_usuario_creador;
+-- ALTER TABLE ROL DROP COLUMN descripcion, DROP COLUMN estado, DROP COLUMN id_usuario_creador;

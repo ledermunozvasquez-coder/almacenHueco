@@ -118,8 +118,11 @@ function crearControladorCreditosAbonos(servicio) {
         res,
         await servicio.enviarRecordatorio(
           req.params.id,
-          req.query.id_vendedor_asignado
-        )
+          req.query.id_vendedor_asignado,
+          req.usuario.id
+        ),
+        null,
+        201
       );
     }),
   };

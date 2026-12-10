@@ -45,9 +45,9 @@ async function obtenerPorId(id, connection = pool) {
 
 async function insertar({ cantidad, precio_unitario, precio_total, id_venta, id_producto, id_usuario }, connection = pool) {
   const [resultado] = await connection.execute(
-    `INSERT INTO Detalle_Venta (cantidad, precio_unitario, precio_total, Ventas_id, Producto_id)
-     VALUES (?, ?, ?, ?, ?)`,
-    [cantidad, precio_unitario, precio_total, id_venta, id_producto]
+    `INSERT INTO Detalle_Venta (cantidad, precio_unitario, precio_total, Ventas_id, Producto_id, costo_unitario)
+     VALUES (?, ?, ?, ?, ?, (SELECT precio_compra FROM Producto WHERE id = ?))`,
+    [cantidad, precio_unitario, precio_total, id_venta, id_producto, id_producto]
   );
   return Number(resultado.insertId);
 }

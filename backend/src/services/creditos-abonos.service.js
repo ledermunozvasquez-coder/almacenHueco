@@ -737,7 +737,7 @@ function crearServicioCreditosAbonos(repository) {
         idVendedor
       );
     },
-    async enviarRecordatorio(id, idVendedor = null) {
+    async enviarRecordatorio(id, idVendedor = null, idUsuario = null) {
       const resultado = await this.obtenerCredito(id, idVendedor);
       if (resultado.data.saldo_pendiente <= 0) {
         throw crearError(
@@ -746,11 +746,19 @@ function crearServicioCreditosAbonos(repository) {
           'CREDITO_SIN_SALDO'
         );
       }
-      throw crearError(
-        'El transporte de correo no está configurado; no se envió ningún recordatorio',
-        503,
-        'SERVICIO_CORREO_NO_CONFIGURADO'
-      );
+      // v1 no tiene servicio de correo (TBD-02): el recordatorio se deja registrado.
+      await repository.registrarRecordatorio({
+        idCredito: Number(id),
+        idUsuario: Number(idUsuario),
+        saldo: resultado.data.saldo_pendiente,
+      });
+      return {
+        id_credito: Number(id),
+        saldo_pendiente: resultado.data.saldo_pendiente,
+        recordatorio_registrado: true,
+        correo_enviado: false,
+        mensaje: 'Recordatorio registrado. El envío por correo no está disponible en esta versión.',
+      };
     },
   };
 }

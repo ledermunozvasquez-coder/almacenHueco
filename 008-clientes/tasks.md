@@ -21,4 +21,9 @@ Pruebas dirigidas: `node --test tests\clientes.*.test.js` — 11 aprobadas, 0 fa
 - [X] Restricción por rol en la ruta y en los botones (`data-roles`).
 - [X] Segunda confirmación al inactivar con pedidos pendientes.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

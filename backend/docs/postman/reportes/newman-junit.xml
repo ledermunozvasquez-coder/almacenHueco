@@ -1,520 +1,546 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="Almacén El Hueco - API REST (por spec)" tests="119" time="3.552">
-  <testsuite name="003 - Gestión de acceso / Éxito - Login administrador" id="450e7fd5-5d6e-4941-898e-1a87ac78e718" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.137">
-    <testcase name="Código HTTP esperado (200)" time="0.137" classname="003GestionDeAccesoExitoLoginAdministrador"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.137" classname="003GestionDeAccesoExitoLoginAdministrador"/>
+<testsuites name="Almacén El Hueco - API REST (por spec)" tests="125" time="4.559">
+  <testsuite name="003 - Gestión de acceso / Éxito - Login administrador" id="4a11f2c4-5991-43dc-9978-48a7e655a567" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.150">
+    <testcase name="Código HTTP esperado (200)" time="0.150" classname="003GestionDeAccesoExitoLoginAdministrador"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.150" classname="003GestionDeAccesoExitoLoginAdministrador"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Éxito - Login vendedor" id="1d27b537-bf9b-4b0a-9bda-ac0eadd0bddb" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.083">
-    <testcase name="Código HTTP esperado (200)" time="0.083" classname="003GestionDeAccesoExitoLoginVendedor"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.083" classname="003GestionDeAccesoExitoLoginVendedor"/>
+  <testsuite name="003 - Gestión de acceso / Éxito - Login vendedor" id="49388d78-0da4-4a6d-9b9d-b805b5bdf4b0" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.153">
+    <testcase name="Código HTTP esperado (200)" time="0.153" classname="003GestionDeAccesoExitoLoginVendedor"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.153" classname="003GestionDeAccesoExitoLoginVendedor"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Éxito - Registro de cliente en línea" id="89eaa35c-01bd-4486-aea5-480b67ea6364" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.106">
-    <testcase name="Código HTTP esperado (201)" time="0.106" classname="003GestionDeAccesoExitoRegistroDeClienteEnLinea"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.106" classname="003GestionDeAccesoExitoRegistroDeClienteEnLinea"/>
+  <testsuite name="003 - Gestión de acceso / Éxito - Registro de cliente en línea" id="c05a4232-dc38-4ad1-955b-5e4cd9ac10c1" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.145">
+    <testcase name="Código HTTP esperado (201)" time="0.145" classname="003GestionDeAccesoExitoRegistroDeClienteEnLinea"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.145" classname="003GestionDeAccesoExitoRegistroDeClienteEnLinea"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Éxito - Solicitar recuperación de contraseña" id="be393a78-c249-4a21-b2c2-3a4f0d022231" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.014">
-    <testcase name="Código HTTP esperado (200)" time="0.014" classname="003GestionDeAccesoExitoSolicitarRecuperacionDeContrasena"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.014" classname="003GestionDeAccesoExitoSolicitarRecuperacionDeContrasena"/>
+  <testsuite name="003 - Gestión de acceso / Éxito - Solicitar recuperación de contraseña" id="b15f1232-b28f-4ad9-877d-8e4a1d5134d0" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="Código HTTP esperado (200)" time="0.021" classname="003GestionDeAccesoExitoSolicitarRecuperacionDeContrasena"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.021" classname="003GestionDeAccesoExitoSolicitarRecuperacionDeContrasena"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Error 422 - Login sin contraseña" id="0ea04f8e-e778-4782-9f23-e0d5c3fbe695" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="003GestionDeAccesoError422LoginSinContrasena"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="003GestionDeAccesoError422LoginSinContrasena"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="003GestionDeAccesoError422LoginSinContrasena"/>
+  <testsuite name="003 - Gestión de acceso / Error 422 - Login sin contraseña" id="0a533ead-f823-4919-a3bf-aa6daed42443" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (422)" time="0.008" classname="003GestionDeAccesoError422LoginSinContrasena"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="003GestionDeAccesoError422LoginSinContrasena"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.008" classname="003GestionDeAccesoError422LoginSinContrasena"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Error 401 - Credenciales incorrectas" id="20f127dd-9ada-441d-9d62-dcd3f2674e78" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.073">
-    <testcase name="Código HTTP esperado (401)" time="0.073" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.073" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
-    <testcase name="Código de error CREDENCIALES_INVALIDAS" time="0.073" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
+  <testsuite name="003 - Gestión de acceso / Error 401 - Credenciales incorrectas" id="86ff7b8f-2cb0-44b0-b2c8-7d4da1008e7e" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.099">
+    <testcase name="Código HTTP esperado (401)" time="0.099" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.099" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
+    <testcase name="Código de error CREDENCIALES_INVALIDAS" time="0.099" classname="003GestionDeAccesoError401CredencialesIncorrectas"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Error 422 - Registro con contraseña débil" id="a525774f-9f86-4292-a2dc-102f2fc605ba" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
+  <testsuite name="003 - Gestión de acceso / Error 422 - Registro con contraseña débil" id="a42eed4d-80ab-4ac3-887b-1411c4f6fd2a" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="003GestionDeAccesoError422RegistroConContrasenaDebil"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Error 400 - Restablecer con token inválido" id="25977a83-d7ba-464c-9377-28fc019a406f" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.070">
-    <testcase name="Código HTTP esperado (400)" time="0.070" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.070" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
-    <testcase name="Código de error TOKEN_RECUPERACION_INVALIDO" time="0.070" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
+  <testsuite name="003 - Gestión de acceso / Error 400 - Restablecer con token inválido" id="1513e1fd-11d2-41c8-b2b8-bca46350bbf0" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.078">
+    <testcase name="Código HTTP esperado (400)" time="0.078" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.078" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
+    <testcase name="Código de error TOKEN_RECUPERACION_INVALIDO" time="0.078" classname="003GestionDeAccesoError400RestablecerConTokenInvalido"/>
   </testsuite>
-  <testsuite name="003 - Gestión de acceso / Error 400 - JSON malformado" id="220f0490-2aee-4b57-a7ce-1cd9c272540e" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (400)" time="0.004" classname="003GestionDeAccesoError400JsonMalformado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="003GestionDeAccesoError400JsonMalformado"/>
-    <testcase name="Código de error JSON_INVALIDO" time="0.004" classname="003GestionDeAccesoError400JsonMalformado"/>
+  <testsuite name="003 - Gestión de acceso / Error 400 - JSON malformado" id="3ebf320a-ba30-4247-a4de-3defe471a793" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (400)" time="0.010" classname="003GestionDeAccesoError400JsonMalformado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="003GestionDeAccesoError400JsonMalformado"/>
+    <testcase name="Código de error JSON_INVALIDO" time="0.010" classname="003GestionDeAccesoError400JsonMalformado"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Listar roles" id="667a3d3a-029c-4bf8-8595-ad2404502c2d" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.010">
-    <testcase name="Código HTTP esperado (200)" time="0.010" classname="001RolesYPermisosExitoListarRoles"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="001RolesYPermisosExitoListarRoles"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Listar roles" id="e4e6d0bc-85fe-4d70-809b-c7e892f87f49" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="Código HTTP esperado (200)" time="0.020" classname="001RolesYPermisosExitoListarRoles"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="001RolesYPermisosExitoListarRoles"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Listar permisos" id="903c34a8-421f-4cf2-add4-df5cada93ce9" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="001RolesYPermisosExitoListarPermisos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="001RolesYPermisosExitoListarPermisos"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Listar permisos" id="6d1a27d0-190d-4d05-b91a-2acd235c8862" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Código HTTP esperado (200)" time="0.012" classname="001RolesYPermisosExitoListarPermisos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.012" classname="001RolesYPermisosExitoListarPermisos"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Crear rol" id="e5145324-2970-4e37-872e-5afd9a646efe" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.019">
-    <testcase name="Código HTTP esperado (201)" time="0.019" classname="001RolesYPermisosExitoCrearRol"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.019" classname="001RolesYPermisosExitoCrearRol"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Crear rol" id="b3908116-514d-4788-af3c-57ded9050466" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.027">
+    <testcase name="Código HTTP esperado (201)" time="0.027" classname="001RolesYPermisosExitoCrearRol"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.027" classname="001RolesYPermisosExitoCrearRol"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Detalle del rol creado" id="a5735482-3cc8-45ec-b09c-666df241902a" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="001RolesYPermisosExitoDetalleDelRolCreado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="001RolesYPermisosExitoDetalleDelRolCreado"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Detalle del rol creado" id="ee20dbb4-76e4-4274-a0c3-4388cd209f2f" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (200)" time="0.007" classname="001RolesYPermisosExitoDetalleDelRolCreado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="001RolesYPermisosExitoDetalleDelRolCreado"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Editar rol" id="55ef4e94-9920-41af-a5af-feec1421f3bc" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.026">
-    <testcase name="Código HTTP esperado (200)" time="0.026" classname="001RolesYPermisosExitoEditarRol"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.026" classname="001RolesYPermisosExitoEditarRol"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Editar rol" id="9b0572ac-0691-421e-b5b5-6ce30a04e8a1" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.037">
+    <testcase name="Código HTTP esperado (200)" time="0.037" classname="001RolesYPermisosExitoEditarRol"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.037" classname="001RolesYPermisosExitoEditarRol"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Error 422 - Crear rol con nombre corto" id="0ce32e55-953b-4149-8ce8-0b82176b75cf" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Inactivar rol sin usuarios" id="b93a8d86-5ba1-47e5-9f60-3a4edae2c234" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="Código HTTP esperado (200)" time="0.040" classname="001RolesYPermisosExitoInactivarRolSinUsuarios"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.040" classname="001RolesYPermisosExitoInactivarRolSinUsuarios"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Error 401 - Sin token" id="dcc23926-1f86-4382-970e-ffa6441354a4" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (401)" time="0.004" classname="001RolesYPermisosError401SinToken"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="001RolesYPermisosError401SinToken"/>
-    <testcase name="Código de error TOKEN_REQUERIDO" time="0.004" classname="001RolesYPermisosError401SinToken"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Activar rol" id="da024e8d-0a90-4032-be2a-ed5faede19ab" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Código HTTP esperado (200)" time="0.018" classname="001RolesYPermisosExitoActivarRol"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="001RolesYPermisosExitoActivarRol"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Error 401 - Token inválido" id="4e8b0c79-2a63-48e2-9d00-edb61856f21a" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (401)" time="0.003" classname="001RolesYPermisosError401TokenInvalido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="001RolesYPermisosError401TokenInvalido"/>
-    <testcase name="Código de error TOKEN_INVALIDO" time="0.003" classname="001RolesYPermisosError401TokenInvalido"/>
+  <testsuite name="001 - Roles y permisos / Error 409 - Inactivar un rol base" id="e4374a7f-bc47-4c02-95e8-bd20994c07b2" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (409)" time="0.009" classname="001RolesYPermisosError409InactivarUnRolBase"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="001RolesYPermisosError409InactivarUnRolBase"/>
+    <testcase name="Código de error ROL_BASE" time="0.009" classname="001RolesYPermisosError409InactivarUnRolBase"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Error 403 - Vendedor sin permiso" id="98f4b74b-dedc-4619-8f6b-eed3d1feb457" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (403)" time="0.005" classname="001RolesYPermisosError403VendedorSinPermiso"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="001RolesYPermisosError403VendedorSinPermiso"/>
-    <testcase name="Código de error ACCESO_DENEGADO" time="0.005" classname="001RolesYPermisosError403VendedorSinPermiso"/>
+  <testsuite name="001 - Roles y permisos / Error 422 - Estado de rol inválido" id="f375824a-dfc1-4747-bb78-9aff0a01fc3d" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="001RolesYPermisosError422EstadoDeRolInvalido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="001RolesYPermisosError422EstadoDeRolInvalido"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="001RolesYPermisosError422EstadoDeRolInvalido"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Error 404 - Rol inexistente" id="50eaf392-de57-465c-acbd-760fce521cd7" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (404)" time="0.004" classname="001RolesYPermisosError404RolInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="001RolesYPermisosError404RolInexistente"/>
-    <testcase name="Código de error ROL_NO_ENCONTRADO" time="0.004" classname="001RolesYPermisosError404RolInexistente"/>
+  <testsuite name="001 - Roles y permisos / Error 422 - Crear rol con nombre corto" id="63193696-8999-447f-a20b-4f49b6d9aa79" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (422)" time="0.006" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.006" classname="001RolesYPermisosError422CrearRolConNombreCorto"/>
   </testsuite>
-  <testsuite name="001 - Roles y permisos / Éxito - Eliminar rol creado" id="58efc3fe-c0c3-4afa-825d-0b9e57f14551" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.034">
-    <testcase name="Código HTTP esperado (200)" time="0.034" classname="001RolesYPermisosExitoEliminarRolCreado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.034" classname="001RolesYPermisosExitoEliminarRolCreado"/>
+  <testsuite name="001 - Roles y permisos / Error 401 - Sin token" id="5391092b-9cf3-45ca-9874-e335ca9ba936" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (401)" time="0.005" classname="001RolesYPermisosError401SinToken"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="001RolesYPermisosError401SinToken"/>
+    <testcase name="Código de error TOKEN_REQUERIDO" time="0.005" classname="001RolesYPermisosError401SinToken"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Mi perfil" id="7e5c581d-6685-4c0f-9c47-6ea8272705c7" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.010">
-    <testcase name="Código HTTP esperado (200)" time="0.010" classname="002GestionDeUsuariosExitoMiPerfil"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="002GestionDeUsuariosExitoMiPerfil"/>
+  <testsuite name="001 - Roles y permisos / Error 401 - Token inválido" id="80ff977b-0182-43d5-9252-a15125c2fd7b" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (401)" time="0.006" classname="001RolesYPermisosError401TokenInvalido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="001RolesYPermisosError401TokenInvalido"/>
+    <testcase name="Código de error TOKEN_INVALIDO" time="0.006" classname="001RolesYPermisosError401TokenInvalido"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Listar usuarios" id="87796f69-e7d0-4dc2-bff2-3d200b8fa42d" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="002GestionDeUsuariosExitoListarUsuarios"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="002GestionDeUsuariosExitoListarUsuarios"/>
+  <testsuite name="001 - Roles y permisos / Error 403 - Vendedor sin permiso" id="b4b619d3-e463-4d18-af49-0070d1281ac1" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (403)" time="0.009" classname="001RolesYPermisosError403VendedorSinPermiso"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="001RolesYPermisosError403VendedorSinPermiso"/>
+    <testcase name="Código de error ACCESO_DENEGADO" time="0.009" classname="001RolesYPermisosError403VendedorSinPermiso"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Crear usuario vendedor" id="0d4a10ac-ca64-49f0-9bc3-d034740a06a0" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.081">
-    <testcase name="Código HTTP esperado (201)" time="0.081" classname="002GestionDeUsuariosExitoCrearUsuarioVendedor"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.081" classname="002GestionDeUsuariosExitoCrearUsuarioVendedor"/>
+  <testsuite name="001 - Roles y permisos / Error 404 - Rol inexistente" id="46411db7-de32-4192-a1d5-f3038c22e0e9" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (404)" time="0.010" classname="001RolesYPermisosError404RolInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="001RolesYPermisosError404RolInexistente"/>
+    <testcase name="Código de error ROL_NO_ENCONTRADO" time="0.010" classname="001RolesYPermisosError404RolInexistente"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Detalle del usuario" id="fd934391-b8fc-4c86-9f45-dae5781bbedf" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (200)" time="0.004" classname="002GestionDeUsuariosExitoDetalleDelUsuario"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="002GestionDeUsuariosExitoDetalleDelUsuario"/>
+  <testsuite name="001 - Roles y permisos / Éxito - Eliminar rol creado" id="5ba282a2-d5b8-463d-a1de-7fedc56bebc3" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.040">
+    <testcase name="Código HTTP esperado (200)" time="0.040" classname="001RolesYPermisosExitoEliminarRolCreado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.040" classname="001RolesYPermisosExitoEliminarRolCreado"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Inactivar usuario" id="075eec71-4ff3-486e-8710-d95f9f7e534c" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.013">
-    <testcase name="Código HTTP esperado (200)" time="0.013" classname="002GestionDeUsuariosExitoInactivarUsuario"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="002GestionDeUsuariosExitoInactivarUsuario"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Mi perfil" id="2ee86280-56da-4905-b88c-ca0aebdd1408" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (200)" time="0.007" classname="002GestionDeUsuariosExitoMiPerfil"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="002GestionDeUsuariosExitoMiPerfil"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Error 422 - Celular inválido" id="7b4dde96-be7b-48e4-9e09-527e0330a868" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="002GestionDeUsuariosError422CelularInvalido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="002GestionDeUsuariosError422CelularInvalido"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="002GestionDeUsuariosError422CelularInvalido"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Listar usuarios" id="79ad0b50-72d5-4300-8042-6e407910b2a9" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (200)" time="0.010" classname="002GestionDeUsuariosExitoListarUsuarios"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="002GestionDeUsuariosExitoListarUsuarios"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Error 404 - Usuario inexistente" id="50aa664d-8923-4c2f-b95a-65641420529b" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (404)" time="0.004" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
-    <testcase name="Código de error USUARIO_NO_ENCONTRADO" time="0.004" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Crear usuario vendedor" id="a232f669-50db-41d4-a59a-2766bacf714e" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.156">
+    <testcase name="Código HTTP esperado (201)" time="0.156" classname="002GestionDeUsuariosExitoCrearUsuarioVendedor"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.156" classname="002GestionDeUsuariosExitoCrearUsuarioVendedor"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Error 403 - Vendedor no administra usuarios" id="59928dbe-3d94-465b-9a9a-ad78224b5a69" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (403)" time="0.003" classname="002GestionDeUsuariosError403VendedorNoAdministraUsuarios"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="002GestionDeUsuariosError403VendedorNoAdministraUsuarios"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Detalle del usuario" id="18a8ff0d-0ae0-4485-8e2f-a538851f9020" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="Código HTTP esperado (200)" time="0.013" classname="002GestionDeUsuariosExitoDetalleDelUsuario"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="002GestionDeUsuariosExitoDetalleDelUsuario"/>
   </testsuite>
-  <testsuite name="002 - Gestión de usuarios / Éxito - Eliminar usuario sin operaciones" id="39370a6a-e544-4c1c-b69d-ac1eb0a45190" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.015">
-    <testcase name="Código HTTP esperado (200)" time="0.015" classname="002GestionDeUsuariosExitoEliminarUsuarioSinOperaciones"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.015" classname="002GestionDeUsuariosExitoEliminarUsuarioSinOperaciones"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Inactivar usuario" id="9c952951-2a8f-433e-ab8d-e7ac7c18770c" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Código HTTP esperado (200)" time="0.018" classname="002GestionDeUsuariosExitoInactivarUsuario"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="002GestionDeUsuariosExitoInactivarUsuario"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Listar categorías" id="d959c310-ee19-42c8-a59d-229e6c327262" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.009">
-    <testcase name="Código HTTP esperado (200)" time="0.009" classname="004CategoriasExitoListarCategorias"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="004CategoriasExitoListarCategorias"/>
+  <testsuite name="002 - Gestión de usuarios / Error 422 - Celular inválido" id="4715df57-056e-4132-b8ac-c6d41c072969" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="002GestionDeUsuariosError422CelularInvalido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="002GestionDeUsuariosError422CelularInvalido"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="002GestionDeUsuariosError422CelularInvalido"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Crear categoría" id="643ca0c1-6236-47bb-9fdb-18fba6e836ee" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.018">
-    <testcase name="Código HTTP esperado (201)" time="0.018" classname="004CategoriasExitoCrearCategoria"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="004CategoriasExitoCrearCategoria"/>
+  <testsuite name="002 - Gestión de usuarios / Error 404 - Usuario inexistente" id="313106ca-51d9-49da-9ba6-675d352c59a5" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (404)" time="0.006" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
+    <testcase name="Código de error USUARIO_NO_ENCONTRADO" time="0.006" classname="002GestionDeUsuariosError404UsuarioInexistente"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Crear subcategoría" id="decc7381-8f40-499d-92d6-6b3af234e086" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.016">
-    <testcase name="Código HTTP esperado (201)" time="0.016" classname="004CategoriasExitoCrearSubcategoria"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.016" classname="004CategoriasExitoCrearSubcategoria"/>
+  <testsuite name="002 - Gestión de usuarios / Error 403 - Vendedor no administra usuarios" id="fed6d18b-ff41-4340-ad47-cffd7659ca48" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (403)" time="0.005" classname="002GestionDeUsuariosError403VendedorNoAdministraUsuarios"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="002GestionDeUsuariosError403VendedorNoAdministraUsuarios"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Editar categoría" id="14ce9668-a18e-43f2-a80d-c9408c5a07b3" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.018">
-    <testcase name="Código HTTP esperado (200)" time="0.018" classname="004CategoriasExitoEditarCategoria"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="004CategoriasExitoEditarCategoria"/>
+  <testsuite name="002 - Gestión de usuarios / Éxito - Eliminar usuario sin operaciones" id="661e9a80-f56e-4986-9c35-ddcb06fd52aa" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="Código HTTP esperado (200)" time="0.022" classname="002GestionDeUsuariosExitoEliminarUsuarioSinOperaciones"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.022" classname="002GestionDeUsuariosExitoEliminarUsuarioSinOperaciones"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Historial de la categoría" id="73d5db5a-0eb2-494c-97de-56a0d583cd75" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.007">
-    <testcase name="Código HTTP esperado (200)" time="0.007" classname="004CategoriasExitoHistorialDeLaCategoria"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="004CategoriasExitoHistorialDeLaCategoria"/>
+  <testsuite name="004 - Categorías / Éxito - Listar categorías" id="60453311-a14f-42b6-b4b2-932374b66c38" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="Código HTTP esperado (200)" time="0.020" classname="004CategoriasExitoListarCategorias"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="004CategoriasExitoListarCategorias"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Éxito - Restaurar versión anterior" id="e18ecac0-9453-47ca-b153-a3bb6e4ed5cd" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.017">
-    <testcase name="Código HTTP esperado (200)" time="0.017" classname="004CategoriasExitoRestaurarVersionAnterior"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.017" classname="004CategoriasExitoRestaurarVersionAnterior"/>
+  <testsuite name="004 - Categorías / Éxito - Crear categoría" id="d7a10e9e-bff2-41a2-a4f3-0325f1ddc761" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.030">
+    <testcase name="Código HTTP esperado (201)" time="0.030" classname="004CategoriasExitoCrearCategoria"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.030" classname="004CategoriasExitoCrearCategoria"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Error 409 - Nombre duplicado" id="72f2f452-16c8-4c95-8963-c965d869631c" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (409)" time="0.005" classname="004CategoriasError409NombreDuplicado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="004CategoriasError409NombreDuplicado"/>
-    <testcase name="Código de error CATEGORIA_DUPLICADA" time="0.005" classname="004CategoriasError409NombreDuplicado"/>
+  <testsuite name="004 - Categorías / Éxito - Crear subcategoría" id="642cc873-e7a7-4593-a787-05c1cb1018f9" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.036">
+    <testcase name="Código HTTP esperado (201)" time="0.036" classname="004CategoriasExitoCrearSubcategoria"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.036" classname="004CategoriasExitoCrearSubcategoria"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Error 422 - Descripción vacía" id="f3320dd7-caa4-46a5-a3d8-17756c403b05" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="004CategoriasError422DescripcionVacia"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="004CategoriasError422DescripcionVacia"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="004CategoriasError422DescripcionVacia"/>
+  <testsuite name="004 - Categorías / Éxito - Editar categoría" id="e0db0f3f-64e1-4b0a-8c42-cae4654a19ee" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="Código HTTP esperado (200)" time="0.020" classname="004CategoriasExitoEditarCategoria"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="004CategoriasExitoEditarCategoria"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Error 422 - Subcategoría de segundo nivel" id="25cb2642-cdfa-41a3-bfd3-5eae6e8185a0" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
-    <testcase name="Código de error JERARQUIA_MAXIMA" time="0.005" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
+  <testsuite name="004 - Categorías / Éxito - Historial de la categoría" id="55550c97-8d37-452b-bd05-c10ce35e59cd" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="004CategoriasExitoHistorialDeLaCategoria"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="004CategoriasExitoHistorialDeLaCategoria"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Error 409 - Eliminar categoría con productos" id="8245b971-60dd-4c4a-83f5-8307e2941672" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (409)" time="0.005" classname="004CategoriasError409EliminarCategoriaConProductos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="004CategoriasError409EliminarCategoriaConProductos"/>
-    <testcase name="Código de error CATEGORIA_CON_PRODUCTOS" time="0.005" classname="004CategoriasError409EliminarCategoriaConProductos"/>
+  <testsuite name="004 - Categorías / Éxito - Restaurar versión anterior" id="bc9958e4-ce4e-44cd-b79e-57cfa29084aa" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Código HTTP esperado (200)" time="0.024" classname="004CategoriasExitoRestaurarVersionAnterior"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.024" classname="004CategoriasExitoRestaurarVersionAnterior"/>
   </testsuite>
-  <testsuite name="004 - Categorías / Error 404 - Categoría inexistente" id="32fcfc7b-0e45-473d-8401-d9a933553b71" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (404)" time="0.005" classname="004CategoriasError404CategoriaInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="004CategoriasError404CategoriaInexistente"/>
-    <testcase name="Código de error CATEGORIA_NO_ENCONTRADA" time="0.005" classname="004CategoriasError404CategoriaInexistente"/>
+  <testsuite name="004 - Categorías / Error 409 - Nombre duplicado" id="a742d719-77c1-4061-a0b8-3abcae57e3c2" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (409)" time="0.007" classname="004CategoriasError409NombreDuplicado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="004CategoriasError409NombreDuplicado"/>
+    <testcase name="Código de error CATEGORIA_DUPLICADA" time="0.007" classname="004CategoriasError409NombreDuplicado"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Catálogo público con filtros" id="eddc142a-dc0d-4ff4-9dca-8bca126455ef" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="005ProductosExitoCatalogoPublicoConFiltros"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="005ProductosExitoCatalogoPublicoConFiltros"/>
+  <testsuite name="004 - Categorías / Error 422 - Descripción vacía" id="aaba6f4d-b124-4b2a-b716-e4c8ac4f7271" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (422)" time="0.005" classname="004CategoriasError422DescripcionVacia"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="004CategoriasError422DescripcionVacia"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="004CategoriasError422DescripcionVacia"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Listar productos" id="0afc1984-9c30-485b-b766-632c6eae4c78" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="005ProductosExitoListarProductos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="005ProductosExitoListarProductos"/>
+  <testsuite name="004 - Categorías / Error 422 - Subcategoría de segundo nivel" id="30c59e60-7b8a-4202-a877-b4ec990f92df" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (422)" time="0.008" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
+    <testcase name="Código de error JERARQUIA_MAXIMA" time="0.008" classname="004CategoriasError422SubcategoriaDeSegundoNivel"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Crear producto" id="d0d8cccd-1ee3-448b-93d2-96e49bfbc24d" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.022">
-    <testcase name="Código HTTP esperado (201)" time="0.022" classname="005ProductosExitoCrearProducto"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.022" classname="005ProductosExitoCrearProducto"/>
+  <testsuite name="004 - Categorías / Error 409 - Eliminar categoría con productos" id="9652a92b-54ac-4fef-9528-9def7bd1b98a" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (409)" time="0.009" classname="004CategoriasError409EliminarCategoriaConProductos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="004CategoriasError409EliminarCategoriaConProductos"/>
+    <testcase name="Código de error CATEGORIA_CON_PRODUCTOS" time="0.009" classname="004CategoriasError409EliminarCategoriaConProductos"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Detalle del producto" id="ebbe99b6-d2b4-4af4-828a-a63a54c6084b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="005ProductosExitoDetalleDelProducto"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="005ProductosExitoDetalleDelProducto"/>
+  <testsuite name="004 - Categorías / Error 404 - Categoría inexistente" id="10ef574c-7627-4063-a37e-a21598fa53f7" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.037">
+    <testcase name="Código HTTP esperado (404)" time="0.037" classname="004CategoriasError404CategoriaInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.037" classname="004CategoriasError404CategoriaInexistente"/>
+    <testcase name="Código de error CATEGORIA_NO_ENCONTRADA" time="0.037" classname="004CategoriasError404CategoriaInexistente"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Editar costo (recalcula precio)" id="d1ea182d-6719-4810-8d32-cdb5788de06c" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.015">
-    <testcase name="Código HTTP esperado (200)" time="0.015" classname="005ProductosExitoEditarCostoRecalculaPrecio"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.015" classname="005ProductosExitoEditarCostoRecalculaPrecio"/>
+  <testsuite name="005 - Productos / Éxito - Catálogo público con filtros" id="64d62ded-29e8-483e-b926-58b7d8ba2cb5" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="005ProductosExitoCatalogoPublicoConFiltros"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="005ProductosExitoCatalogoPublicoConFiltros"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Agregar imagen" id="f2b66a73-d03b-44fb-93c4-6d71d3f18bdc" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.014">
-    <testcase name="Código HTTP esperado (201)" time="0.014" classname="005ProductosExitoAgregarImagen"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.014" classname="005ProductosExitoAgregarImagen"/>
+  <testsuite name="005 - Productos / Éxito - Listar productos" id="59fe8047-964c-4bc7-8074-515950a84661" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (200)" time="0.010" classname="005ProductosExitoListarProductos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="005ProductosExitoListarProductos"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Ajuste de existencias" id="e93ac51e-58c5-4f15-b57f-ca48e871e431" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.013">
-    <testcase name="Código HTTP esperado (201)" time="0.013" classname="005ProductosExitoAjusteDeExistencias"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="005ProductosExitoAjusteDeExistencias"/>
+  <testsuite name="005 - Productos / Éxito - Crear producto" id="6f2f11a0-6f83-4d33-8810-f5dc5fbf71d0" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="Código HTTP esperado (201)" time="0.050" classname="005ProductosExitoCrearProducto"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.050" classname="005ProductosExitoCrearProducto"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Existencias bajas" id="deb8f51a-bf6c-4487-acb2-042098d1fe90" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.007">
-    <testcase name="Código HTTP esperado (200)" time="0.007" classname="005ProductosExitoExistenciasBajas"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="005ProductosExitoExistenciasBajas"/>
+  <testsuite name="005 - Productos / Éxito - Detalle del producto" id="f76a17a7-ade2-4948-9830-edea9b0e4d8a" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (200)" time="0.007" classname="005ProductosExitoDetalleDelProducto"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="005ProductosExitoDetalleDelProducto"/>
   </testsuite>
-  <testsuite name="005 - Productos / Error 422 - Costo negativo" id="1ac1806a-e92a-449b-8ed4-b5369786e08f" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="005ProductosError422CostoNegativo"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="005ProductosError422CostoNegativo"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="005ProductosError422CostoNegativo"/>
+  <testsuite name="005 - Productos / Éxito - Editar costo (recalcula precio)" id="5bcc0163-97e4-414f-b648-b7ab8fa99396" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Código HTTP esperado (200)" time="0.024" classname="005ProductosExitoEditarCostoRecalculaPrecio"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.024" classname="005ProductosExitoEditarCostoRecalculaPrecio"/>
   </testsuite>
-  <testsuite name="005 - Productos / Error 409 - Eliminar producto con ventas" id="4cbaab7b-4477-46f8-9551-492025bfd4be" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (409)" time="0.006" classname="005ProductosError409EliminarProductoConVentas"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="005ProductosError409EliminarProductoConVentas"/>
-    <testcase name="Código de error PRODUCTO_CON_MOVIMIENTOS" time="0.006" classname="005ProductosError409EliminarProductoConVentas"/>
+  <testsuite name="005 - Productos / Éxito - Agregar imagen" id="66965f0b-eb60-4375-a250-6c2ef74d3769" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.039">
+    <testcase name="Código HTTP esperado (201)" time="0.039" classname="005ProductosExitoAgregarImagen"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.039" classname="005ProductosExitoAgregarImagen"/>
   </testsuite>
-  <testsuite name="005 - Productos / Error 404 - Producto inexistente" id="b715ee0b-f613-45ec-94f6-38227ca04179" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (404)" time="0.003" classname="005ProductosError404ProductoInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="005ProductosError404ProductoInexistente"/>
-    <testcase name="Código de error PRODUCTO_NO_ENCONTRADO" time="0.003" classname="005ProductosError404ProductoInexistente"/>
+  <testsuite name="005 - Productos / Éxito - Ajuste de existencias" id="22ffa0f6-a55a-4f84-9a8e-e24feff8ca50" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.022">
+    <testcase name="Código HTTP esperado (201)" time="0.022" classname="005ProductosExitoAjusteDeExistencias"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.022" classname="005ProductosExitoAjusteDeExistencias"/>
   </testsuite>
-  <testsuite name="005 - Productos / Éxito - Inactivar producto" id="d62fc598-b757-4bd2-b246-3ccc64b5f590" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.013">
-    <testcase name="Código HTTP esperado (200)" time="0.013" classname="005ProductosExitoInactivarProducto"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="005ProductosExitoInactivarProducto"/>
+  <testsuite name="005 - Productos / Éxito - Existencias bajas" id="05eb8a24-6cdd-4f46-8ee6-f68fa63716b1" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="Código HTTP esperado (200)" time="0.011" classname="005ProductosExitoExistenciasBajas"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.011" classname="005ProductosExitoExistenciasBajas"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Éxito - Listar proveedores activos" id="b99be653-b40a-442d-8bb8-d05f911d48c5" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="006ProveedoresExitoListarProveedoresActivos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="006ProveedoresExitoListarProveedoresActivos"/>
+  <testsuite name="005 - Productos / Error 422 - Costo negativo" id="26ce2f30-cffe-4625-b864-bf051cf96d15" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (422)" time="0.006" classname="005ProductosError422CostoNegativo"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="005ProductosError422CostoNegativo"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.006" classname="005ProductosError422CostoNegativo"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Éxito - Crear proveedor" id="e1a7f451-784b-4da5-81e4-1f350a8a9db5" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.031">
-    <testcase name="Código HTTP esperado (201)" time="0.031" classname="006ProveedoresExitoCrearProveedor"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.031" classname="006ProveedoresExitoCrearProveedor"/>
+  <testsuite name="005 - Productos / Error 409 - Eliminar producto con ventas" id="974f8261-3e38-4af9-8060-519684cbcab9" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.020">
+    <testcase name="Código HTTP esperado (409)" time="0.020" classname="005ProductosError409EliminarProductoConVentas"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="005ProductosError409EliminarProductoConVentas"/>
+    <testcase name="Código de error PRODUCTO_CON_MOVIMIENTOS" time="0.020" classname="005ProductosError409EliminarProductoConVentas"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Éxito - Detalle del proveedor" id="dc50645c-1dd5-4cd9-b742-70797988cca3" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="006ProveedoresExitoDetalleDelProveedor"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="006ProveedoresExitoDetalleDelProveedor"/>
+  <testsuite name="005 - Productos / Error 404 - Producto inexistente" id="bd3376c6-7497-49c5-843b-4bd942ef8b4d" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (404)" time="0.006" classname="005ProductosError404ProductoInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="005ProductosError404ProductoInexistente"/>
+    <testcase name="Código de error PRODUCTO_NO_ENCONTRADO" time="0.006" classname="005ProductosError404ProductoInexistente"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Éxito - Editar teléfono" id="bcacaef5-094c-4eb3-8bd1-7bd0f88e2b7b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.013">
-    <testcase name="Código HTTP esperado (200)" time="0.013" classname="006ProveedoresExitoEditarTelefono"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="006ProveedoresExitoEditarTelefono"/>
+  <testsuite name="005 - Productos / Éxito - Inactivar producto" id="932f7ab5-2bdf-4d39-916a-93c7cce16050" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Código HTTP esperado (200)" time="0.018" classname="005ProductosExitoInactivarProducto"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="005ProductosExitoInactivarProducto"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Error 422 - Correo inválido" id="ee20edcc-b0b7-4848-a88f-361d36b151ec" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
+  <testsuite name="006 - Proveedores / Éxito - Listar proveedores activos" id="cee228ed-b30d-4221-a424-af19576a866a" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (200)" time="0.010" classname="006ProveedoresExitoListarProveedoresActivos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="006ProveedoresExitoListarProveedoresActivos"/>
+  </testsuite>
+  <testsuite name="006 - Proveedores / Éxito - Crear proveedor" id="18be24db-05f8-4ab5-94b9-b88620d8df03" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.043">
+    <testcase name="Código HTTP esperado (201)" time="0.043" classname="006ProveedoresExitoCrearProveedor"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.043" classname="006ProveedoresExitoCrearProveedor"/>
+  </testsuite>
+  <testsuite name="006 - Proveedores / Éxito - Detalle del proveedor" id="7c86871d-07af-45d2-87c1-28490ab28d47" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (200)" time="0.006" classname="006ProveedoresExitoDetalleDelProveedor"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="006ProveedoresExitoDetalleDelProveedor"/>
+  </testsuite>
+  <testsuite name="006 - Proveedores / Éxito - Editar teléfono" id="36292bb8-e54f-42e3-afb6-0dc7b8cbaea0" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="Código HTTP esperado (200)" time="0.016" classname="006ProveedoresExitoEditarTelefono"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.016" classname="006ProveedoresExitoEditarTelefono"/>
+  </testsuite>
+  <testsuite name="006 - Proveedores / Error 422 - Correo inválido" id="c958d20e-d874-4c9c-ba51-8b563729af6d" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
     <testcase name="Código HTTP esperado (422)" time="0.005" classname="006ProveedoresError422CorreoInvalido"/>
     <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="006ProveedoresError422CorreoInvalido"/>
     <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="006ProveedoresError422CorreoInvalido"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Error 409 - NIT duplicado" id="3b93b4b9-e690-4001-a8f8-39679d8bdb7b" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (409)" time="0.005" classname="006ProveedoresError409NitDuplicado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="006ProveedoresError409NitDuplicado"/>
-    <testcase name="Código de error NIT_DUPLICADO" time="0.005" classname="006ProveedoresError409NitDuplicado"/>
+  <testsuite name="006 - Proveedores / Error 409 - NIT duplicado" id="47acac74-8389-4915-89fc-22bd2be32313" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.053">
+    <testcase name="Código HTTP esperado (409)" time="0.053" classname="006ProveedoresError409NitDuplicado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.053" classname="006ProveedoresError409NitDuplicado"/>
+    <testcase name="Código de error NIT_DUPLICADO" time="0.053" classname="006ProveedoresError409NitDuplicado"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Error 409 - Eliminar proveedor con compras" id="a7771cf8-9bdb-4606-87b0-eaf3f57dee65" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (409)" time="0.005" classname="006ProveedoresError409EliminarProveedorConCompras"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="006ProveedoresError409EliminarProveedorConCompras"/>
-    <testcase name="Código de error PROVEEDOR_CON_COMPRAS" time="0.005" classname="006ProveedoresError409EliminarProveedorConCompras"/>
+  <testsuite name="006 - Proveedores / Error 409 - Eliminar proveedor con compras" id="1953a03a-6710-481e-a1f0-03801fd7a026" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Código HTTP esperado (409)" time="0.011" classname="006ProveedoresError409EliminarProveedorConCompras"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.011" classname="006ProveedoresError409EliminarProveedorConCompras"/>
+    <testcase name="Código de error PROVEEDOR_CON_COMPRAS" time="0.011" classname="006ProveedoresError409EliminarProveedorConCompras"/>
   </testsuite>
-  <testsuite name="006 - Proveedores / Error 404 - Proveedor inexistente" id="b464af06-53d7-48c6-b93b-7c282dac5608" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (404)" time="0.004" classname="006ProveedoresError404ProveedorInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="006ProveedoresError404ProveedorInexistente"/>
-    <testcase name="Código de error PROVEEDOR_NO_ENCONTRADO" time="0.004" classname="006ProveedoresError404ProveedorInexistente"/>
+  <testsuite name="006 - Proveedores / Error 404 - Proveedor inexistente" id="164d14e2-45a9-4883-b4f8-a1f3a929b930" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (404)" time="0.007" classname="006ProveedoresError404ProveedorInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="006ProveedoresError404ProveedorInexistente"/>
+    <testcase name="Código de error PROVEEDOR_NO_ENCONTRADO" time="0.007" classname="006ProveedoresError404ProveedorInexistente"/>
   </testsuite>
-  <testsuite name="007 - Compras / Éxito - Listar compras" id="3ab5a7b8-39b5-4e56-b6ed-8c96e53e2586" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="007ComprasExitoListarCompras"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="007ComprasExitoListarCompras"/>
+  <testsuite name="007 - Compras / Éxito - Listar compras" id="fd97679b-1062-4960-b570-24f2b2dfbee4" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.011">
+    <testcase name="Código HTTP esperado (200)" time="0.011" classname="007ComprasExitoListarCompras"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.011" classname="007ComprasExitoListarCompras"/>
   </testsuite>
-  <testsuite name="007 - Compras / Éxito - Registrar compra" id="6ffd63cd-c885-4b8e-8413-6a16bacac7bd" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.034">
-    <testcase name="Código HTTP esperado (201)" time="0.034" classname="007ComprasExitoRegistrarCompra"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.034" classname="007ComprasExitoRegistrarCompra"/>
+  <testsuite name="007 - Compras / Éxito - Registrar compra" id="37278f74-957c-4a22-9cb3-f3894883a294" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.045">
+    <testcase name="Código HTTP esperado (201)" time="0.045" classname="007ComprasExitoRegistrarCompra"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.045" classname="007ComprasExitoRegistrarCompra"/>
   </testsuite>
-  <testsuite name="007 - Compras / Éxito - Detalle de la compra" id="419d1dbf-cf2f-42be-9350-4a8b42d56009" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="007ComprasExitoDetalleDeLaCompra"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="007ComprasExitoDetalleDeLaCompra"/>
+  <testsuite name="007 - Compras / Éxito - Detalle de la compra" id="28d9978a-1318-44d8-974f-428e2a3b9ed0" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="007ComprasExitoDetalleDeLaCompra"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="007ComprasExitoDetalleDeLaCompra"/>
   </testsuite>
-  <testsuite name="007 - Compras / Éxito - PDF de la compra" id="a17b58b0-351e-4ddc-903c-dd8944d5b4c5" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.034">
-    <testcase name="Código HTTP esperado (200)" time="0.034" classname="007ComprasExitoPdfDeLaCompra"/>
-    <testcase name="Devuelve un PDF" time="0.034" classname="007ComprasExitoPdfDeLaCompra"/>
+  <testsuite name="007 - Compras / Éxito - PDF de la compra" id="7dca8b89-784e-45d7-86fe-8b09a7475505" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.054">
+    <testcase name="Código HTTP esperado (200)" time="0.054" classname="007ComprasExitoPdfDeLaCompra"/>
+    <testcase name="Devuelve un PDF" time="0.054" classname="007ComprasExitoPdfDeLaCompra"/>
   </testsuite>
-  <testsuite name="007 - Compras / Éxito - Anular compra" id="79f70e83-9728-4a5b-8c30-1098d244b3f2" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.015">
-    <testcase name="Código HTTP esperado (200)" time="0.015" classname="007ComprasExitoAnularCompra"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.015" classname="007ComprasExitoAnularCompra"/>
+  <testsuite name="007 - Compras / Éxito - Anular compra" id="9c361316-fa40-485e-bdeb-af7b96991d19" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="Código HTTP esperado (200)" time="0.021" classname="007ComprasExitoAnularCompra"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.021" classname="007ComprasExitoAnularCompra"/>
   </testsuite>
-  <testsuite name="007 - Compras / Error 409 - Anular compra ya anulada" id="2593e80f-2812-46dd-8863-114bacc05967" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (409)" time="0.004" classname="007ComprasError409AnularCompraYaAnulada"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="007ComprasError409AnularCompraYaAnulada"/>
-    <testcase name="Código de error COMPRA_YA_ANULADA" time="0.004" classname="007ComprasError409AnularCompraYaAnulada"/>
+  <testsuite name="007 - Compras / Error 409 - Anular compra ya anulada" id="b1a02632-6cb9-4664-92e0-62886907b7b2" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.011">
+    <testcase name="Código HTTP esperado (409)" time="0.011" classname="007ComprasError409AnularCompraYaAnulada"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.011" classname="007ComprasError409AnularCompraYaAnulada"/>
+    <testcase name="Código de error COMPRA_YA_ANULADA" time="0.011" classname="007ComprasError409AnularCompraYaAnulada"/>
   </testsuite>
-  <testsuite name="007 - Compras / Error 422 - Compra sin productos" id="13bdd338-efc7-416d-b64d-d1c4253a87fd" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="007ComprasError422CompraSinProductos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="007ComprasError422CompraSinProductos"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="007ComprasError422CompraSinProductos"/>
+  <testsuite name="007 - Compras / Error 422 - Compra sin productos" id="e1101309-9528-4d9d-b40b-d1a8290d442f" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="007ComprasError422CompraSinProductos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="007ComprasError422CompraSinProductos"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="007ComprasError422CompraSinProductos"/>
   </testsuite>
-  <testsuite name="007 - Compras / Error 422 - Fecha futura" id="555fdde4-01b5-409a-89e2-ac3e89a5af12" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="007ComprasError422FechaFutura"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="007ComprasError422FechaFutura"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="007ComprasError422FechaFutura"/>
+  <testsuite name="007 - Compras / Error 422 - Fecha futura" id="5faaab19-5cd6-4e0d-a743-73aa9640f991" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="007ComprasError422FechaFutura"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="007ComprasError422FechaFutura"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="007ComprasError422FechaFutura"/>
   </testsuite>
-  <testsuite name="007 - Compras / Error 404 - Compra inexistente" id="a2f1ad12-4141-4c8e-9ddb-17600e60a84c" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (404)" time="0.003" classname="007ComprasError404CompraInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="007ComprasError404CompraInexistente"/>
-    <testcase name="Código de error COMPRA_NO_ENCONTRADA" time="0.003" classname="007ComprasError404CompraInexistente"/>
+  <testsuite name="007 - Compras / Error 404 - Compra inexistente" id="db5610aa-bf18-4db0-a595-bd76f970fec5" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (404)" time="0.007" classname="007ComprasError404CompraInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="007ComprasError404CompraInexistente"/>
+    <testcase name="Código de error COMPRA_NO_ENCONTRADA" time="0.007" classname="007ComprasError404CompraInexistente"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Éxito - Listar clientes" id="172311d0-49a1-44e0-9a62-d8901708b075" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.009">
-    <testcase name="Código HTTP esperado (200)" time="0.009" classname="008ClientesExitoListarClientes"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="008ClientesExitoListarClientes"/>
+  <testsuite name="008 - Clientes / Éxito - Listar clientes" id="28c35dea-87c1-43f4-b587-6d0a6e5f1ac9" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.027">
+    <testcase name="Código HTTP esperado (200)" time="0.027" classname="008ClientesExitoListarClientes"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.027" classname="008ClientesExitoListarClientes"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Éxito - Crear cliente" id="fffef34d-2948-4aac-bbd1-2d2e4f271f6f" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.019">
-    <testcase name="Código HTTP esperado (201)" time="0.019" classname="008ClientesExitoCrearCliente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.019" classname="008ClientesExitoCrearCliente"/>
+  <testsuite name="008 - Clientes / Éxito - Crear cliente" id="910f875e-f509-426b-9013-256b9be755b4" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Código HTTP esperado (201)" time="0.024" classname="008ClientesExitoCrearCliente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.024" classname="008ClientesExitoCrearCliente"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Éxito - Detalle del cliente" id="fe42c2a6-a9e6-42c7-8d34-7c6edea795d1" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="008ClientesExitoDetalleDelCliente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="008ClientesExitoDetalleDelCliente"/>
+  <testsuite name="008 - Clientes / Éxito - Detalle del cliente" id="5287ead2-3cfb-4f97-8efc-f663a6c9bee7" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="Código HTTP esperado (200)" time="0.013" classname="008ClientesExitoDetalleDelCliente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="008ClientesExitoDetalleDelCliente"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Éxito - Editar dirección" id="b10c55ed-4f26-4dd1-aa1a-d6a888f49d49" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.022">
-    <testcase name="Código HTTP esperado (200)" time="0.022" classname="008ClientesExitoEditarDireccion"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.022" classname="008ClientesExitoEditarDireccion"/>
+  <testsuite name="008 - Clientes / Éxito - Editar dirección" id="3837f6b7-bd43-4033-af87-66bd6f068de2" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.019">
+    <testcase name="Código HTTP esperado (200)" time="0.019" classname="008ClientesExitoEditarDireccion"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.019" classname="008ClientesExitoEditarDireccion"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Error 422 - Sin autorización de datos" id="69b44a5a-8691-4b0e-b0db-baf650dc82a0" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="008ClientesError422SinAutorizacionDeDatos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="008ClientesError422SinAutorizacionDeDatos"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="008ClientesError422SinAutorizacionDeDatos"/>
+  <testsuite name="008 - Clientes / Error 422 - Sin autorización de datos" id="30a52cc7-fbe9-4132-8ce0-bd453a53a49c" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (422)" time="0.005" classname="008ClientesError422SinAutorizacionDeDatos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="008ClientesError422SinAutorizacionDeDatos"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="008ClientesError422SinAutorizacionDeDatos"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Error 409 - Documento duplicado" id="2a0196a5-95c3-44d0-a05b-71b77973fd28" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
+  <testsuite name="008 - Clientes / Error 409 - Documento duplicado" id="81109f85-57a9-4411-a73b-a03c0fd17a77" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
     <testcase name="Código HTTP esperado (409)" time="0.005" classname="008ClientesError409DocumentoDuplicado"/>
     <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="008ClientesError409DocumentoDuplicado"/>
     <testcase name="Código de error DOCUMENTO_CLIENTE_DUPLICADO" time="0.005" classname="008ClientesError409DocumentoDuplicado"/>
   </testsuite>
-  <testsuite name="008 - Clientes / Error 404 - Cliente inexistente" id="039821af-143d-4262-a459-f1a546ba3133" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (404)" time="0.003" classname="008ClientesError404ClienteInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="008ClientesError404ClienteInexistente"/>
-    <testcase name="Código de error CLIENTE_NO_ENCONTRADO" time="0.003" classname="008ClientesError404ClienteInexistente"/>
+  <testsuite name="008 - Clientes / Error 404 - Cliente inexistente" id="82fdb0e2-e9b2-4693-95c8-c34ab7762849" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (404)" time="0.005" classname="008ClientesError404ClienteInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="008ClientesError404ClienteInexistente"/>
+    <testcase name="Código de error CLIENTE_NO_ENCONTRADO" time="0.005" classname="008ClientesError404ClienteInexistente"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Éxito - Listar pedidos" id="a353baf3-bc04-49f1-8815-0ad174dc3bf3" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.008">
-    <testcase name="Código HTTP esperado (200)" time="0.008" classname="009PedidosExitoListarPedidos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="009PedidosExitoListarPedidos"/>
+  <testsuite name="009 - Pedidos / Éxito - Listar pedidos" id="e41b163d-5e7e-4e3a-a462-d15bbded625e" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (200)" time="0.010" classname="009PedidosExitoListarPedidos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="009PedidosExitoListarPedidos"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Éxito - Crear pedido" id="868b01aa-5bdc-4dbc-96bf-422e5d1d5b65" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.020">
-    <testcase name="Código HTTP esperado (201)" time="0.020" classname="009PedidosExitoCrearPedido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="009PedidosExitoCrearPedido"/>
+  <testsuite name="009 - Pedidos / Éxito - Crear pedido" id="4ef8f2b2-cb13-4516-8552-8cf935fcd31b" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.029">
+    <testcase name="Código HTTP esperado (201)" time="0.029" classname="009PedidosExitoCrearPedido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.029" classname="009PedidosExitoCrearPedido"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Éxito - Detalle del pedido" id="c4912bd7-f0d7-4bc1-8f86-2281470109ba" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (200)" time="0.003" classname="009PedidosExitoDetalleDelPedido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="009PedidosExitoDetalleDelPedido"/>
+  <testsuite name="009 - Pedidos / Éxito - Detalle del pedido" id="2f613530-ab74-4d5a-8a3d-b078deee582b" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (200)" time="0.006" classname="009PedidosExitoDetalleDelPedido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="009PedidosExitoDetalleDelPedido"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Éxito - Confirmar pedido" id="d08b32d0-317b-4380-aa22-c9254bb6eb8c" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.014">
-    <testcase name="Código HTTP esperado (200)" time="0.014" classname="009PedidosExitoConfirmarPedido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.014" classname="009PedidosExitoConfirmarPedido"/>
+  <testsuite name="009 - Pedidos / Éxito - Confirmar pedido" id="a759ca2e-e88f-48da-b4d1-d434bdb5393f" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="Código HTTP esperado (200)" time="0.016" classname="009PedidosExitoConfirmarPedido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.016" classname="009PedidosExitoConfirmarPedido"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Éxito - Pedidos por vencer" id="8cfcd858-c74f-45eb-9c9f-78eae603d925" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.007">
-    <testcase name="Código HTTP esperado (200)" time="0.007" classname="009PedidosExitoPedidosPorVencer"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="009PedidosExitoPedidosPorVencer"/>
+  <testsuite name="009 - Pedidos / Éxito - Pedidos por vencer" id="9d46a65f-7750-4b00-b590-757119d22258" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="009PedidosExitoPedidosPorVencer"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="009PedidosExitoPedidosPorVencer"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Error 422 - Pedido sin productos" id="e2c3a1c3-b628-4a99-ac2f-9856897ae856" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="009PedidosError422PedidoSinProductos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="009PedidosError422PedidoSinProductos"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="009PedidosError422PedidoSinProductos"/>
+  <testsuite name="009 - Pedidos / Error 422 - Pedido sin productos" id="867c693b-1b4b-480a-b72e-601a226b6038" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Código HTTP esperado (422)" time="0.006" classname="009PedidosError422PedidoSinProductos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="009PedidosError422PedidoSinProductos"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.006" classname="009PedidosError422PedidoSinProductos"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Error 409 - Cantidad mayor al stock" id="86c2cf8f-efd1-4ad0-a4f9-2923cb10275b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.030">
-    <testcase name="Código HTTP esperado (409 o 422)" time="0.030" classname="009PedidosError409CantidadMayorAlStock"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.030" classname="009PedidosError409CantidadMayorAlStock"/>
+  <testsuite name="009 - Pedidos / Error 409 - Cantidad mayor al stock" id="60db6096-40fa-442d-b306-9e4d516b7de1" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.035">
+    <testcase name="Código HTTP esperado (409 o 422)" time="0.035" classname="009PedidosError409CantidadMayorAlStock"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.035" classname="009PedidosError409CantidadMayorAlStock"/>
   </testsuite>
-  <testsuite name="009 - Pedidos / Error 404 - Pedido inexistente" id="416f3d98-e24a-4580-8423-33d80e38adbe" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (404)" time="0.004" classname="009PedidosError404PedidoInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="009PedidosError404PedidoInexistente"/>
-    <testcase name="Código de error PEDIDO_NO_ENCONTRADO" time="0.004" classname="009PedidosError404PedidoInexistente"/>
+  <testsuite name="009 - Pedidos / Error 404 - Pedido inexistente" id="e5cd09bc-51cb-4a85-b582-0a181da367ce" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (404)" time="0.007" classname="009PedidosError404PedidoInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="009PedidosError404PedidoInexistente"/>
+    <testcase name="Código de error PEDIDO_NO_ENCONTRADO" time="0.007" classname="009PedidosError404PedidoInexistente"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Listar créditos" id="d5e76768-79d2-4de9-a809-b5cc3ebd5e50" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.007">
-    <testcase name="Código HTTP esperado (200)" time="0.007" classname="010CreditosYAbonosExitoListarCreditos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="010CreditosYAbonosExitoListarCreditos"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Listar créditos" id="1ee1205e-8b57-4d90-977b-844541cdfeb6" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Código HTTP esperado (200)" time="0.018" classname="010CreditosYAbonosExitoListarCreditos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="010CreditosYAbonosExitoListarCreditos"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Crear cliente mayorista para el crédito" id="cddffe41-c977-46e4-85c6-87bc5f9b6d3e" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.014">
-    <testcase name="Código HTTP esperado (201)" time="0.014" classname="010CreditosYAbonosExitoCrearClienteMayoristaParaElCredito"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.014" classname="010CreditosYAbonosExitoCrearClienteMayoristaParaElCredito"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Crear cliente mayorista para el crédito" id="d65c6bc5-af69-4f1c-80ed-8e25baee7746" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Código HTTP esperado (201)" time="0.024" classname="010CreditosYAbonosExitoCrearClienteMayoristaParaElCredito"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.024" classname="010CreditosYAbonosExitoCrearClienteMayoristaParaElCredito"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Otorgar crédito" id="a29057f6-e461-43ea-8fac-1a4f19121a6b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.033">
-    <testcase name="Código HTTP esperado (201)" time="0.033" classname="010CreditosYAbonosExitoOtorgarCredito"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.033" classname="010CreditosYAbonosExitoOtorgarCredito"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Otorgar crédito" id="a66b2d3a-32e7-41da-8a89-4e6cb3193e26" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.036">
+    <testcase name="Código HTTP esperado (201)" time="0.036" classname="010CreditosYAbonosExitoOtorgarCredito"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.036" classname="010CreditosYAbonosExitoOtorgarCredito"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Detalle del crédito otorgado" id="92733bc8-92bf-47c0-8f9f-c86af5002801" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="010CreditosYAbonosExitoDetalleDelCreditoOtorgado"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="010CreditosYAbonosExitoDetalleDelCreditoOtorgado"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Detalle del crédito otorgado" id="80a328ad-e951-4ec8-afeb-0054699f5eb2" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (200)" time="0.008" classname="010CreditosYAbonosExitoDetalleDelCreditoOtorgado"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="010CreditosYAbonosExitoDetalleDelCreditoOtorgado"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Error 409 - Cliente ya tiene un crédito" id="cb933a22-26b1-4e9e-a129-b3deb12077d9" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (409)" time="0.005" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
-    <testcase name="Código de error CREDITO_ACTIVO_EXISTENTE" time="0.005" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
+  <testsuite name="010 - Créditos y abonos / Error 409 - Cliente ya tiene un crédito" id="1a8a68b2-9358-444b-b60e-64c7c1e4835a" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (409)" time="0.009" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
+    <testcase name="Código de error CREDITO_ACTIVO_EXISTENTE" time="0.009" classname="010CreditosYAbonosError409ClienteYaTieneUnCredito"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Error 409 - Crédito a cliente no mayorista" id="f2a6a73d-106c-42d8-9e63-8360bcfc1fc0" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (409)" time="0.004" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
-    <testcase name="Código de error CLIENTE_NO_MAYORISTA" time="0.004" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
+  <testsuite name="010 - Créditos y abonos / Error 409 - Crédito a cliente no mayorista" id="9ccc12c8-3929-4b2f-85d9-7c0278214e22" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (409)" time="0.008" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
+    <testcase name="Código de error CLIENTE_NO_MAYORISTA" time="0.008" classname="010CreditosYAbonosError409CreditoAClienteNoMayorista"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Detalle de crédito" id="01c562a7-f157-45a9-8af2-8064aaaa4e0e" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="010CreditosYAbonosExitoDetalleDeCredito"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosExitoDetalleDeCredito"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Detalle de crédito" id="d88b2b87-561a-46fc-be32-2f3197fa6955" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.012">
+    <testcase name="Código HTTP esperado (200)" time="0.012" classname="010CreditosYAbonosExitoDetalleDeCredito"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.012" classname="010CreditosYAbonosExitoDetalleDeCredito"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Listar abonos" id="9c66bfb8-d054-41dc-92cc-6f6abf54b3cf" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.011">
-    <testcase name="Código HTTP esperado (200)" time="0.011" classname="010CreditosYAbonosExitoListarAbonos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.011" classname="010CreditosYAbonosExitoListarAbonos"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Listar abonos" id="b2b81c6c-da25-470c-947d-76e7a8743a5f" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.016">
+    <testcase name="Código HTTP esperado (200)" time="0.016" classname="010CreditosYAbonosExitoListarAbonos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.016" classname="010CreditosYAbonosExitoListarAbonos"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Éxito - Créditos por vencer" id="25cac5df-4dcc-4eba-becf-a12561b5100a" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="010CreditosYAbonosExitoCreditosPorVencer"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosExitoCreditosPorVencer"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Créditos por vencer" id="017a1fcd-f509-4804-aa5a-d1c5c4fdb687" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="010CreditosYAbonosExitoCreditosPorVencer"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="010CreditosYAbonosExitoCreditosPorVencer"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Error 422 - Cuotas fuera de rango" id="cce69742-ef2b-45e8-8dc2-9ef277fc7a93" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (422)" time="0.003" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.003" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
+  <testsuite name="010 - Créditos y abonos / Éxito - Registrar recordatorio de pago" id="a87897d5-a4d4-4c61-877f-690072c6d4ec" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.018">
+    <testcase name="Código HTTP esperado (201)" time="0.018" classname="010CreditosYAbonosExitoRegistrarRecordatorioDePago"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.018" classname="010CreditosYAbonosExitoRegistrarRecordatorioDePago"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Error 422 - Abono sin método válido" id="fdf7d335-e209-4ace-b494-cc431b776c46" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
+  <testsuite name="010 - Créditos y abonos / Error 404 - Recordatorio de crédito inexistente" id="0922ca4e-59e5-4ff8-b2b7-e977e63eaa09" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (404)" time="0.005" classname="010CreditosYAbonosError404RecordatorioDeCreditoInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosError404RecordatorioDeCreditoInexistente"/>
   </testsuite>
-  <testsuite name="010 - Créditos y abonos / Error 404 - Crédito inexistente" id="5a147c66-a864-4404-95a2-fa43c2c9ad97" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (404)" time="0.006" classname="010CreditosYAbonosError404CreditoInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="010CreditosYAbonosError404CreditoInexistente"/>
+  <testsuite name="010 - Créditos y abonos / Error 422 - Cuotas fuera de rango" id="9b298fbc-1f00-4734-a670-b3b8ba47e7b5" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (422)" time="0.005" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="010CreditosYAbonosError422CuotasFueraDeRango"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Éxito - Listar ventas" id="b41ba672-d668-4028-85c6-6c318f0d3c3b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.010">
+  <testsuite name="010 - Créditos y abonos / Error 422 - Abono sin método válido" id="40f82a1e-c3e3-421c-b440-bf3655bcf8a2" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="010CreditosYAbonosError422AbonoSinMetodoValido"/>
+  </testsuite>
+  <testsuite name="010 - Créditos y abonos / Error 404 - Crédito inexistente" id="14256990-8884-4da7-b948-5d72747a3c30" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (404)" time="0.007" classname="010CreditosYAbonosError404CreditoInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="010CreditosYAbonosError404CreditoInexistente"/>
+  </testsuite>
+  <testsuite name="011 - Ventas / Éxito - Listar ventas" id="f525a0e1-5a1f-438c-9392-1d095723d243" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
     <testcase name="Código HTTP esperado (200)" time="0.010" classname="011VentasExitoListarVentas"/>
     <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="011VentasExitoListarVentas"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Éxito - Registrar venta" id="e4e56ca4-16d3-4183-8d49-96e123efb6f5" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.019">
-    <testcase name="Código HTTP esperado (201)" time="0.019" classname="011VentasExitoRegistrarVenta"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.019" classname="011VentasExitoRegistrarVenta"/>
+  <testsuite name="011 - Ventas / Éxito - Registrar venta" id="84e5fe69-6f4b-492d-af4c-37a14d329774" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.028">
+    <testcase name="Código HTTP esperado (201)" time="0.028" classname="011VentasExitoRegistrarVenta"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.028" classname="011VentasExitoRegistrarVenta"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Éxito - Detalle de la venta" id="e390b68b-a8b9-434e-9804-0a76d5b759ff" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (200)" time="0.005" classname="011VentasExitoDetalleDeLaVenta"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="011VentasExitoDetalleDeLaVenta"/>
+  <testsuite name="011 - Ventas / Éxito - Detalle de la venta" id="d6758684-7455-4c7b-8d9c-26b6e4aaa35e" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="011VentasExitoDetalleDeLaVenta"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="011VentasExitoDetalleDeLaVenta"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Éxito - Comprobante PDF" id="701c33a3-30e0-4e91-a9e0-167ecaeff83b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.016">
-    <testcase name="Código HTTP esperado (200)" time="0.016" classname="011VentasExitoComprobantePdf"/>
-    <testcase name="Devuelve un PDF" time="0.016" classname="011VentasExitoComprobantePdf"/>
+  <testsuite name="011 - Ventas / Éxito - Comprobante PDF" id="bd52440f-6ee5-4362-860e-554af169ea89" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.024">
+    <testcase name="Código HTTP esperado (200)" time="0.024" classname="011VentasExitoComprobantePdf"/>
+    <testcase name="Devuelve un PDF" time="0.024" classname="011VentasExitoComprobantePdf"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Error 422 - Método de pago inválido" id="a1574526-a199-4c25-a63c-3ff0985ac03d" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (422)" time="0.006" classname="011VentasError422MetodoDePagoInvalido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="011VentasError422MetodoDePagoInvalido"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.006" classname="011VentasError422MetodoDePagoInvalido"/>
+  <testsuite name="011 - Ventas / Error 422 - Método de pago inválido" id="21f1b355-5dde-4573-8383-7bfb10c8ff42" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="011VentasError422MetodoDePagoInvalido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="011VentasError422MetodoDePagoInvalido"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="011VentasError422MetodoDePagoInvalido"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Error 422 - Anular sin confirmar" id="881767fc-61d2-461e-bb15-87cd87008163" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (422)" time="0.005" classname="011VentasError422AnularSinConfirmar"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="011VentasError422AnularSinConfirmar"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="011VentasError422AnularSinConfirmar"/>
+  <testsuite name="011 - Ventas / Error 422 - Anular sin confirmar" id="77e512b3-1d66-475c-80bb-1475a4e5a6d6" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (422)" time="0.007" classname="011VentasError422AnularSinConfirmar"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="011VentasError422AnularSinConfirmar"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.007" classname="011VentasError422AnularSinConfirmar"/>
   </testsuite>
-  <testsuite name="011 - Ventas / Error 404 - Venta inexistente" id="9ef0817a-c663-4f33-b53a-700c0318e1e4" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.005">
-    <testcase name="Código HTTP esperado (404)" time="0.005" classname="011VentasError404VentaInexistente"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="011VentasError404VentaInexistente"/>
+  <testsuite name="011 - Ventas / Error 404 - Venta inexistente" id="ee27116d-464b-4e4e-a422-2f7f65b46673" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (404)" time="0.007" classname="011VentasError404VentaInexistente"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="011VentasError404VentaInexistente"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Éxito - Comparativo de ventas" id="49dd99f2-2610-4b65-8db9-e809ccc73e8e" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.008">
-    <testcase name="Código HTTP esperado (200)" time="0.008" classname="012DesempenoIndicadoresExitoComparativoDeVentas"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="012DesempenoIndicadoresExitoComparativoDeVentas"/>
+  <testsuite name="012 - Desempeño (indicadores) / Éxito - Comparativo de ventas" id="255d28a8-275a-4a98-a704-97a96606d8ba" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="Código HTTP esperado (200)" time="0.013" classname="012DesempenoIndicadoresExitoComparativoDeVentas"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="012DesempenoIndicadoresExitoComparativoDeVentas"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Éxito - Comparativo por vendedor" id="ceff9723-35ca-4b9b-9fac-ad7904620b4b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.007">
-    <testcase name="Código HTTP esperado (200)" time="0.007" classname="012DesempenoIndicadoresExitoComparativoPorVendedor"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="012DesempenoIndicadoresExitoComparativoPorVendedor"/>
+  <testsuite name="012 - Desempeño (indicadores) / Éxito - Comparativo por vendedor" id="354a02af-149a-4ccf-af63-daba4cf71fb4" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (200)" time="0.008" classname="012DesempenoIndicadoresExitoComparativoPorVendedor"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="012DesempenoIndicadoresExitoComparativoPorVendedor"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Éxito - Pareto de productos" id="d5b0e743-ffdf-4542-b132-993163aa1612" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="012DesempenoIndicadoresExitoParetoDeProductos"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="012DesempenoIndicadoresExitoParetoDeProductos"/>
+  <testsuite name="012 - Desempeño (indicadores) / Éxito - Pareto de productos" id="448a138d-b440-474f-be53-ddb433ce6952" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.013">
+    <testcase name="Código HTTP esperado (200)" time="0.013" classname="012DesempenoIndicadoresExitoParetoDeProductos"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.013" classname="012DesempenoIndicadoresExitoParetoDeProductos"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Éxito - Ventas por categoría" id="fb2e3d1d-3da5-4502-b296-5452f92c577b" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="012DesempenoIndicadoresExitoVentasPorCategoria"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="012DesempenoIndicadoresExitoVentasPorCategoria"/>
+  <testsuite name="012 - Desempeño (indicadores) / Éxito - Ventas por categoría" id="1ef21215-35ef-452f-97ec-5e4b457c0b79" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.009">
+    <testcase name="Código HTTP esperado (200)" time="0.009" classname="012DesempenoIndicadoresExitoVentasPorCategoria"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="012DesempenoIndicadoresExitoVentasPorCategoria"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Éxito - Compras y ganancias" id="26701a7e-8b9d-4cc8-b674-172f43d2ba68" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.009">
-    <testcase name="Código HTTP esperado (200)" time="0.009" classname="012DesempenoIndicadoresExitoComprasYGanancias"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.009" classname="012DesempenoIndicadoresExitoComprasYGanancias"/>
+  <testsuite name="012 - Desempeño (indicadores) / Éxito - Compras y ganancias" id="955ae320-6f81-46a3-acc9-d09de7a18cab" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.020">
+    <testcase name="Código HTTP esperado (200)" time="0.020" classname="012DesempenoIndicadoresExitoComprasYGanancias"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.020" classname="012DesempenoIndicadoresExitoComprasYGanancias"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Error 422 - Un solo periodo" id="20b237a1-1d02-4a65-af42-7ad5c023b3bb" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="012DesempenoIndicadoresError422UnSoloPeriodo"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="012DesempenoIndicadoresError422UnSoloPeriodo"/>
+  <testsuite name="012 - Desempeño (indicadores) / Error 422 - Un solo periodo" id="831bfd95-aa4c-4a4a-be42-63cf485f5593" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (422)" time="0.008" classname="012DesempenoIndicadoresError422UnSoloPeriodo"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="012DesempenoIndicadoresError422UnSoloPeriodo"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Error 422 - Rango invertido" id="47799e9e-afae-4b8d-ac52-77ab2ab7cc13" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="012DesempenoIndicadoresError422RangoInvertido"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="012DesempenoIndicadoresError422RangoInvertido"/>
+  <testsuite name="012 - Desempeño (indicadores) / Error 422 - Rango invertido" id="cc458953-1ec5-4b4e-b01b-e1dff0ae1105" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (422)" time="0.008" classname="012DesempenoIndicadoresError422RangoInvertido"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="012DesempenoIndicadoresError422RangoInvertido"/>
   </testsuite>
-  <testsuite name="012 - Desempeño (indicadores) / Error 403 - Vendedor sin acceso" id="6215175d-b22a-43b5-96c8-ca201c723551" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (403)" time="0.004" classname="012DesempenoIndicadoresError403VendedorSinAcceso"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="012DesempenoIndicadoresError403VendedorSinAcceso"/>
+  <testsuite name="012 - Desempeño (indicadores) / Error 403 - Vendedor sin acceso" id="152ec4ea-3028-4d5b-a484-896b90844d78" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.008">
+    <testcase name="Código HTTP esperado (403)" time="0.008" classname="012DesempenoIndicadoresError403VendedorSinAcceso"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.008" classname="012DesempenoIndicadoresError403VendedorSinAcceso"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Éxito - Geocodificar dirección (Nominatim)" id="20870765-6546-44c6-aee5-fb83f8a90ebf" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.192">
-    <testcase name="Código HTTP esperado (200 o 502 o 503 o 504)" time="0.192" classname="013IntegracionDeEnvioApiExternaExitoGeocodificarDireccionNominatim"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.192" classname="013IntegracionDeEnvioApiExternaExitoGeocodificarDireccionNominatim"/>
+  <testsuite name="013 - Integración de envío (API externa) / Éxito - Geocodificar dirección (Nominatim)" id="e37a84b3-7575-4086-8694-2a9fb7e1abb8" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.297">
+    <testcase name="Código HTTP esperado (200 o 502 o 503 o 504)" time="0.297" classname="013IntegracionDeEnvioApiExternaExitoGeocodificarDireccionNominatim"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.297" classname="013IntegracionDeEnvioApiExternaExitoGeocodificarDireccionNominatim"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Éxito - Cotizar envío (en vivo o caché)" id="eb191536-7be3-41ff-b719-d38bbdbc76a7" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="1.796">
-    <testcase name="Código HTTP esperado (200 o 502 o 503 o 504)" time="1.796" classname="013IntegracionDeEnvioApiExternaExitoCotizarEnvioEnVivoOCache"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="1.796" classname="013IntegracionDeEnvioApiExternaExitoCotizarEnvioEnVivoOCache"/>
+  <testsuite name="013 - Integración de envío (API externa) / Éxito - Cotizar envío (en vivo o caché)" id="1205d77f-a24f-4117-a5ef-427dcb922e49" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="1.732">
+    <testcase name="Código HTTP esperado (200 o 502 o 503 o 504)" time="1.732" classname="013IntegracionDeEnvioApiExternaExitoCotizarEnvioEnVivoOCache"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="1.732" classname="013IntegracionDeEnvioApiExternaExitoCotizarEnvioEnVivoOCache"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Éxito - Historial de cotizaciones" id="af5335b6-fe04-47a5-8082-987c4d2ce5c7" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.006">
-    <testcase name="Código HTTP esperado (200)" time="0.006" classname="013IntegracionDeEnvioApiExternaExitoHistorialDeCotizaciones"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.006" classname="013IntegracionDeEnvioApiExternaExitoHistorialDeCotizaciones"/>
+  <testsuite name="013 - Integración de envío (API externa) / Éxito - Historial de cotizaciones" id="9e6a9ac3-1be8-4f42-9fd6-be8e66df6df9" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="Código HTTP esperado (200)" time="0.010" classname="013IntegracionDeEnvioApiExternaExitoHistorialDeCotizaciones"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.010" classname="013IntegracionDeEnvioApiExternaExitoHistorialDeCotizaciones"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Error 422 - Dirección vacía" id="d6ed5bff-e8ad-41a1-9fac-5fe53d599657" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.004">
-    <testcase name="Código HTTP esperado (422)" time="0.004" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.004" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
-    <testcase name="Código de error VALIDACION_FALLIDA" time="0.004" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
+  <testsuite name="013 - Integración de envío (API externa) / Error 422 - Dirección vacía" id="904dd093-c1b3-4e38-8f42-b39dbf2361db" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (422)" time="0.005" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
+    <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="013IntegracionDeEnvioApiExternaError422DireccionVacia"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Error 422 - Cotizar sin destino" id="4da0ec2b-94aa-448a-a118-b5d4c8527747" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.005">
+  <testsuite name="013 - Integración de envío (API externa) / Error 422 - Cotizar sin destino" id="a3614bb6-fa44-4851-8331-e6b4e33a8e98" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.005">
     <testcase name="Código HTTP esperado (422)" time="0.005" classname="013IntegracionDeEnvioApiExternaError422CotizarSinDestino"/>
     <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="013IntegracionDeEnvioApiExternaError422CotizarSinDestino"/>
     <testcase name="Código de error VALIDACION_FALLIDA" time="0.005" classname="013IntegracionDeEnvioApiExternaError422CotizarSinDestino"/>
   </testsuite>
-  <testsuite name="013 - Integración de envío (API externa) / Error 401 - Sin token" id="0d5d2aa8-f42c-4af6-8038-2a3f4d3e734e" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (401)" time="0.003" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
-    <testcase name="Código de error TOKEN_REQUERIDO" time="0.003" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
+  <testsuite name="013 - Integración de envío (API externa) / Error 401 - Sin token" id="37d92433-d20b-4cb5-9ab8-75dd0497b826" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.007">
+    <testcase name="Código HTTP esperado (401)" time="0.007" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.007" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
+    <testcase name="Código de error TOKEN_REQUERIDO" time="0.007" classname="013IntegracionDeEnvioApiExternaError401SinToken"/>
   </testsuite>
-  <testsuite name="999 - Cierre de sesión / Éxito - Logout administrador" id="4ead5ad5-cd02-440a-9015-54834228a84a" timestamp="2026-12-10T17:51:44.864Z" tests="2" failures="0" errors="0" time="0.003">
-    <testcase name="Código HTTP esperado (200)" time="0.003" classname="999CierreDeSesionExitoLogoutAdministrador"/>
-    <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="999CierreDeSesionExitoLogoutAdministrador"/>
+  <testsuite name="999 - Cierre de sesión / Éxito - Logout administrador" id="b9f45f72-e727-41f9-a761-a94d5fc29d2e" timestamp="2026-12-10T18:45:52.119Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="Código HTTP esperado (200)" time="0.005" classname="999CierreDeSesionExitoLogoutAdministrador"/>
+    <testcase name="Sobre {ok, data, meta, error}" time="0.005" classname="999CierreDeSesionExitoLogoutAdministrador"/>
   </testsuite>
-  <testsuite name="999 - Cierre de sesión / Error 401 - Token revocado tras logout" id="19a5a6d0-4fc6-4947-90a5-7c8bebff616c" timestamp="2026-12-10T17:51:44.864Z" tests="3" failures="0" errors="0" time="0.003">
+  <testsuite name="999 - Cierre de sesión / Error 401 - Token revocado tras logout" id="9dc7589b-0645-44d8-bc97-e7d8c94d88ea" timestamp="2026-12-10T18:45:52.119Z" tests="3" failures="0" errors="0" time="0.003">
     <testcase name="Código HTTP esperado (401)" time="0.003" classname="999CierreDeSesionError401TokenRevocadoTrasLogout"/>
     <testcase name="Sobre {ok, data, meta, error}" time="0.003" classname="999CierreDeSesionError401TokenRevocadoTrasLogout"/>
     <testcase name="Código de error TOKEN_REVOCADO" time="0.003" classname="999CierreDeSesionError401TokenRevocadoTrasLogout"/>

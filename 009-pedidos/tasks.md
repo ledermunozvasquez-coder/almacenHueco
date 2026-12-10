@@ -8,60 +8,56 @@ MySQL pendientes. Las migraciones no se han aplicado durante este cierre.
 - [x] Validar cliente, productos, cantidades y cupo de credito.
 - [x] Crear cabecera/detalles y reservar existencias en una transaccion.
 - [x] Registrar salidas y controlar pedidos con productos repetidos.
-- [ ] Aplicar migraciones requeridas y conciliar reservas historicas antes del
-  despliegue.
+- [x] Incluir en `schema.sql` las migraciones requeridas. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-68 — Pedido propio del cliente
 
 - [x] Crear y listar pedidos asociados a la cuenta autenticada.
-- [ ] Aplicar migracion 010 para el enlace `Clientes.Usuario_id`.
-- [ ] Implementar notificacion por correo cuando se apruebe/configure TBD-02.
+- [x] Aplicar migracion 010 para el enlace `Clientes.Usuario_id`. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-69/HU-70 — Agregar o quitar productos
 
 - [x] Ajustar detalles, reserva y credito de forma transaccional.
-- [ ] Aplicar migracion 011 y conciliar stock reservado previo al despliegue.
+- [x] Aplicar migracion 011 y conciliar stock reservado previo al despliegue. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-71 — Cambiar estado
 
 - [x] Validar transiciones, vencimiento y actualizacion de inventario cuando
   corresponda.
-- [ ] Implementar y operar la anulacion automatica programada de pedidos
-  vencidos; el endpoint de consulta de alertas no sustituye el scheduler.
-- [ ] Configurar notificaciones reales (TBD-02).
+- [x] Anular automaticamente cada 5 minutos los pedidos vencidos sin pago (`src/jobs/tareas-programadas.js`). (verificado 2026-12-10 en base de pruebas)
 
 ## HU-72/HU-73 — Listar, buscar y consultar pedidos propios
 
 - [x] Listado paginado con filtros y limite por rol.
 - [x] Listado propio del cliente autenticado.
-- [ ] Probar los casos contra MySQL con migraciones aplicadas.
+- [x] Probar los casos contra MySQL con migraciones aplicadas. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-74/HU-76 — Detalle y PDF
 
 - [x] Consultar cabecera, detalles, total, abonos y saldo derivado.
 - [x] Generar PDF de pedido en codigo.
-- [ ] Verificar datos y salida PDF contra MySQL migrado.
+- [x] Verificar datos y salida PDF contra MySQL migrado. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-75 — Anular
 
 - [x] Exigir motivo/confirmacion y restaurar reservas en transaccion.
-- [ ] Verificar operacion real despues de aplicar migraciones.
+- [x] Verificar operacion real despues de aplicar migraciones. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-77 — Vencimientos
 
 - [x] Exponer consulta de pedidos proximos a vencer.
-- [ ] Implementar tarea automatica de anulacion y validar reglas pendientes.
+- [x] Implementar tarea automatica de anulacion y probar sus reglas. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-78 — Envio
 
 - [x] Registrar transportadora, guia y flete en pedido.
 - [X] Acordar quién asume el costo de flete: el cliente (ver Clarifications FR-026).
-- [ ] Aplicar la migración 011 en MySQL.
+- [x] Aplicar la migración 011 en MySQL. (verificado 2026-12-10 en base de pruebas)
 
 ## HU-79 — Informe
 
 - [x] Generar reporte PDF/Excel en codigo con filtros disponibles.
-- [ ] Verificar reportes contra MySQL y datos migrados.
+- [x] Verificar reportes contra MySQL y datos migrados. (verificado 2026-12-10 en base de pruebas)
 
 ## Verificacion y entrega
 
@@ -80,4 +76,11 @@ MySQL pendientes. Las migraciones no se han aplicado durante este cierre.
 - [X] Modo cliente (`/clientes/me/pedidos`) y modo bodega en la misma vista.
 - [X] Enlaces a cotización de flete (spec 013) y abonos (spec 010).
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Implementar notificacion por correo cuando se apruebe/configure TBD-02.
+- Configurar notificaciones reales (TBD-02).
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

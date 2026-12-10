@@ -278,6 +278,53 @@ async function listarCreditosPorVencer(
   return filas;
 }
 
+// Último día de pago ya cumplido: el de este mes si pasó, o el del mes anterior.
+const ULTIMO_DIA_PAGO = `(
+  SELECT DATE_ADD(m.inicio, INTERVAL LEAST(cr.dia_pago, DAY(LAST_DAY(m.inicio))) - 1 DAY)
+  FROM (
+    SELECT DATE_SUB(
+      DATE_SUB(CURRENT_DATE(), INTERVAL DAY(CURRENT_DATE()) - 1 DAY),
+      INTERVAL IF(cr2.dia_pago < DAY(CURRENT_DATE()), 0, 1) MONTH
+    ) AS inicio, cr2.id
+    FROM (SELECT id, dia_pago FROM Credito) cr2
+  ) m
+  WHERE m.id = cr.id
+)`;
+
+async function marcarCreditosVencidos(connection = pool) {
+  const [resultado] = await connection.execute(
+    `UPDATE Credito cr
+     SET cr.estado_credito = 'vencido', cr.fecha_actualizacion = CURRENT_DATE()
+     WHERE cr.saldo_pendiente > 0
+       AND cr.dia_pago IS NOT NULL
+       AND LOWER(cr.estado_credito) IN ('habilitado', 'vigente')
+       AND EXISTS (
+         SELECT 1 FROM Pedidos p
+         WHERE p.credito_id = cr.id
+           AND LOWER(p.estado) <> 'anulado'
+           AND p.fecha_pedido < ${ULTIMO_DIA_PAGO}
+       )
+       AND NOT EXISTS (
+         SELECT 1 FROM Abonos a
+         LEFT JOIN Pedidos pa ON pa.id = a.pedido_id
+         WHERE (a.Credito_id = cr.id OR pa.credito_id = cr.id)
+           AND COALESCE(a.estado, 'pagado') = 'pagado'
+           AND a.fecha >= DATE_SUB(${ULTIMO_DIA_PAGO}, INTERVAL 1 MONTH)
+       )`
+  );
+  return resultado.affectedRows;
+}
+
+async function registrarRecordatorio({ idCredito, idUsuario, saldo }, connection = pool) {
+  await connection.execute(
+    `INSERT INTO HistorialCambios (
+       tabla, id_registro, accion, valores_anteriores, valores_nuevos,
+       Usuario_id, fecha
+     ) VALUES ('Credito', ?, 'RECORDATORIO', NULL, ?, ?, CURRENT_TIMESTAMP)`,
+    [idCredito, JSON.stringify({ saldo_pendiente: saldo }), idUsuario]
+  );
+}
+
 async function obtenerAbonoConBloqueo(id, conexion) {
   const [filas] = await conexion.execute(
     `SELECT a.id, a.Credito_id, a.pedido_id, a.monto,
@@ -485,6 +532,8 @@ async function actualizarEstadoCredito(id, estado, connection = pool, motivo = n
 }
 
 module.exports = {
+  marcarCreditosVencidos,
+  registrarRecordatorio,
   ejecutarTransaccion,
   listarCreditos,
   obtenerCreditoPorId,

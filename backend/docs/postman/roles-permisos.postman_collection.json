@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Almacén El Hueco - 001 - Roles y permisos",
-    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-013 y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere una base creada con schema.sql y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -441,6 +441,196 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"descripcion\": \"Consulta y auditoría\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Inactivar rol sin usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"inactivo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Activar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"activo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Inactivar un rol base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error ROL_BASE', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ROL_BASE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/1/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "1",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"inactivo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Estado de rol inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"borrado\"\n}"
             }
           }
         },

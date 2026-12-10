@@ -12,7 +12,7 @@
 
 ### Session 2026-12-10
 
-- Q: (FR-026) ¿Cuánto tiempo permanece en bodega un pedido confirmado y no recogido, y qué ocurre al vencer? → A: Al confirmarse, el pedido reserva las existencias por **24 horas** (`fecha_vencimiento`). Los próximos a vencer se listan en `GET /pedidos/por-vencer` (sección de la vista); en v1 la anulación al vencer es **manual** con motivo y libera la reserva. La anulación automática programada queda para una versión posterior.
+- Q: (FR-026) ¿Cuánto tiempo permanece en bodega un pedido confirmado y no recogido, y qué ocurre al vencer? → A: Al confirmarse, el pedido reserva las existencias por **24 horas** (`fecha_vencimiento`). Los próximos a vencer se listan en `GET /pedidos/por-vencer` (sección de la vista); una tarea programada (cada 5 minutos) anula con motivo «Vencido sin pago» los pedidos confirmados sin crédito y con saldo, y libera la reserva (HU-77). El cliente ve el motivo en sus pedidos; no hay aviso por correo en v1.
 - Q: (FR-026) ¿Quién paga el flete? → A: **El cliente.** El valor se registra en el pedido (`valor_flete`, con transportadora y guía) y puede tomarse de la cotización de la spec 013.
 - Q: ¿El cliente puede crear y consultar sus pedidos? → A: Sí: `POST/GET /clientes/me/pedidos`, limitado a sus propios pedidos. La bodega usa `/pedidos`.
 
@@ -226,7 +226,7 @@
 - **FR-023**: El sistema DEBE alertar los pedidos que vencen en las próximas 2 horas. *(RF-PED-23 · HU-77)*
 - **FR-024**: El sistema DEBE marcar como envío los pedidos de clientes fuera de Medellín y registrar transportadora, número de guía y valor del flete solo cuando estén pagados o a crédito. *(RF-PED-24 · HU-78)*
 - **FR-025**: El sistema DEBE generar el informe de pedidos por periodo con totales por estado, anulados por vencimiento y tiempo promedio de entrega, exportable a PDF y Excel. *(RF-PED-25 · HU-79)*
-- **FR-026**: El pedido confirmado reserva existencias 24 horas (`fecha_vencimiento`); al vencer se anula manualmente con motivo y se libera la reserva (anulación automática fuera de v1). El flete lo paga el cliente y se registra en `valor_flete` (ver Clarifications 2026-12-10).
+- **FR-026**: El pedido confirmado reserva existencias 24 horas (`fecha_vencimiento`); al vencer sin pago se anula automáticamente (FR-021) y se libera la reserva; también puede anularse a mano con motivo. El flete lo paga el cliente y se registra en `valor_flete` (ver Clarifications 2026-12-10).
 
 ### Requerimientos no funcionales aplicables
 

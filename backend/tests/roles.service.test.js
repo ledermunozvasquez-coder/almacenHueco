@@ -116,8 +116,9 @@ test('crear rol asocia permisos activos y audita la operación', async () => {
   }, usuario);
 
   assert.equal(rol.nombre, 'Auxiliar');
-  assert.equal(rol.estado, null);
-  assert.equal(rol.id_usuario_creador, null);
+  assert.equal(rol.estado, 'activo');
+  assert.equal(rol.descripcion, 'Acceso auxiliar');
+  assert.equal(rol.id_usuario_creador, 8);
   assert.deepEqual(repositorio.estado.asociaciones.get(2), [1, 2]);
   assert.equal(repositorio.estado.historial[0].accion, 'CREAR');
   assert.deepEqual(repositorio.estado.historial[0].valoresNuevos.permisos, [1, 2]);
@@ -230,4 +231,32 @@ test('los listados incluyen campos de dominio disponibles', async () => {
   assert.equal(resultado.data[0].descripcion, 'Acceso de bodega');
   assert.equal(resultado.data[0].estado, 'activo');
   assert.deepEqual(resultado.meta, { page: 1, limit: 10, total: 1 });
+});
+
+test('cambiar estado inactiva un rol sin usuarios activos y lo audita', async () => {
+  const repositorio = crearRepositorioBase();
+  repositorio.obtenerRolBloqueado = async () => repositorio.estado.roles[0];
+  repositorio.contarUsuariosPorRol = async () => 0;
+  repositorio.cambiarEstadoRol = async (id, estado) => {
+    repositorio.estado.roles[0].estado = estado;
+  };
+  const rol = await crearServicioRoles(repositorio).cambiarEstadoRol(1, 'inactivo', usuario);
+  assert.equal(rol.estado, 'inactivo');
+  assert.equal(repositorio.estado.historial[0].accion, 'CAMBIAR_ESTADO');
+});
+
+test('cambiar estado impide inactivar roles base o con usuarios activos', async () => {
+  const base = crearRepositorioBase();
+  base.obtenerRolBloqueado = async () => ({ id_rol: 1, nombre: 'Administrador', estado: 'activo' });
+  await assert.rejects(
+    crearServicioRoles(base).cambiarEstadoRol(1, 'inactivo', usuario),
+    { statusCode: 409, code: 'ROL_BASE' }
+  );
+  const conUsuarios = crearRepositorioBase();
+  conUsuarios.obtenerRolBloqueado = async () => conUsuarios.estado.roles[0];
+  conUsuarios.contarUsuariosPorRol = async () => 2;
+  await assert.rejects(
+    crearServicioRoles(conUsuarios).cambiarEstadoRol(1, 'inactivo', usuario),
+    { statusCode: 409, code: 'ROL_CON_USUARIOS_ACTIVOS' }
+  );
 });

@@ -6,9 +6,11 @@ const {
   probarConexion,
   cerrarPool,
 } = require('./config/db');
+const { iniciarTareasProgramadas } = require('./jobs/tareas-programadas');
 
 let server;
 let cerrando = false;
+let detenerTareas;
 
 async function iniciarServidor() {
   try {
@@ -19,6 +21,7 @@ async function iniciarServidor() {
     server = app.listen(entorno.port, () => {
       console.info(`API escuchando en el puerto ${entorno.port}`);
       console.info(`URL base: http://localhost:${entorno.port}/api/v1`);
+      detenerTareas = iniciarTareasProgramadas();
     });
   } catch (error) {
     console.error('Error al iniciar la aplicación:', error.message);
@@ -39,6 +42,8 @@ async function detener(signal) {
   console.info(`Señal ${signal} recibida; cerrando servidor`);
 
   try {
+    if (detenerTareas) detenerTareas();
+
     if (server) {
       await new Promise((resolve, reject) => {
         server.close((error) => {

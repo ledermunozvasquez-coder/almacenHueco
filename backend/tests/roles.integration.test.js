@@ -12,7 +12,6 @@ const { assertSafeTestDatabase } = require('./helpers/integration-database');
 before(() => {
   if (process.env.RUN_DB_INTEGRATION === '1') assertSafeTestDatabase();
 });
-test.todo('HU-06: PATCH /roles/:id/estado no está implementado (ROL no tiene columna estado)');
 test('Spec 001 opera contra MySQL con la migración de roles aplicada', {
   skip: process.env.RUN_DB_INTEGRATION !== '1',
 }, async (t) => {

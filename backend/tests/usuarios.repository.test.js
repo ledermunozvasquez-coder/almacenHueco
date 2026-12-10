@@ -86,7 +86,7 @@ test('actualizar solo permite columnas del mapa físico', async () => {
   );
 });
 
-test('existeRol busca el rol por id sin columnas inexistentes', async () => {
+test('existeRol solo ofrece roles activos', async () => {
   let llamada;
   const connection = {
     async execute(sql, parametros) {
@@ -97,6 +97,5 @@ test('existeRol busca el rol por id sin columnas inexistentes', async () => {
 
   assert.equal(await repository.existeRol(2, connection), true);
   assert.deepEqual(llamada.parametros, [2]);
-  // La tabla ROL de schema.sql no tiene columna estado.
-  assert.doesNotMatch(llamada.sql, /estado/);
+  assert.match(llamada.sql, /estado = 'activo'/);
 });

@@ -433,6 +433,29 @@ async function listarPorVencer(horas = 2, connection = pool, idVendedor = null) 
   }));
 }
 
+async function listarVencidosSinPago(connection = pool) {
+  const [filas] = await connection.execute(
+    `SELECT p.id AS id_pedido
+     FROM Pedidos p
+     WHERE LOWER(p.estado) IN ('confirmado', 'preparando')
+       AND p.fecha_vencimiento IS NOT NULL
+       AND p.fecha_vencimiento <= CURRENT_TIMESTAMP
+       AND p.credito_id IS NULL
+       AND LOWER(COALESCE(p.metodo_pago, '')) <> 'credito'
+       AND COALESCE((SELECT SUM(dp.precio_total)
+                     FROM Detalle_pedido dp
+                     WHERE dp.Pedidos_id = p.id), 0)
+         > COALESCE((SELECT SUM(a.monto)
+                     FROM Abonos a
+                     WHERE a.pedido_id = p.id
+                       AND COALESCE(a.estado, 'pagado') = 'pagado'), 0)
+       AND NOT EXISTS (SELECT 1 FROM Ventas v
+                       WHERE v.pedido_id = p.id AND v.estado = 'ACTIVA')
+     ORDER BY p.id`
+  );
+  return filas;
+}
+
 async function listarParaReporte({ desde, hasta, estado }, connection = pool) {
   const condiciones = [];
   const parametros = [];
@@ -475,5 +498,6 @@ module.exports = {
   eliminarDetalle,
   listarDetallesParaActualizar,
   listarPorVencer,
+  listarVencidosSinPago,
   listarParaReporte,
 };

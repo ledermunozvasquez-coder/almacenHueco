@@ -65,8 +65,8 @@ test('calcula pareto de ventas, comunica rotación no disponible y exporta PDF',
   });
   assert.equal(resultado.data.length, 1);
   assert.equal(resultado.data[0].porcentaje_acumulado, 80);
-  assert.equal(resultado.data[0].rotacion, null);
-  assert.equal(resultado.meta.rotacion_disponible, false);
+  assert.equal(typeof resultado.data[0].rotacion, 'number');
+  assert.match(resultado.meta.rotacion_formula, /existencia promedio/);
 
   const pdf = await servicio.paretoProductos({
     desde: '2026-10-01',
@@ -88,7 +88,7 @@ test('categorías y compras/existencias quedan limitadas a columnas físicas', a
       }];
     },
     async consultarTotalesMes() {
-      return { total_compras: 500, total_ventas: 700 };
+      return { total_compras: 500, total_ventas: 700, total_costo: 450 };
     },
     async listarExistenciasPorCategoria() {
       return [{ id_categoria: 2, categoria: 'Jeans', unidades_en_existencia: '9' }];
@@ -102,9 +102,9 @@ test('categorías y compras/existencias quedan limitadas a columnas físicas', a
 
   const resumen = await servicio.comprasGanancias({ mes: '2026-10' });
   assert.equal(resumen.data.compras_mes, 500);
-  assert.equal(resumen.data.comparativo_mensual[3].ganancia_bruta, null);
+  assert.equal(resumen.data.comparativo_mensual[3].ganancia_bruta, 250);
   assert.equal(resumen.data.categorias_por_existencias[0].unidades_en_existencia, 9);
-  assert.equal(resumen.meta.ganancia_bruta_disponible, false);
+  assert.match(resumen.meta.ganancia_bruta_formula, /costo/);
 });
 
 test('genera PDF de Pareto como documento binario', async () => {
