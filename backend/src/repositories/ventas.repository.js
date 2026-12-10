@@ -169,13 +169,14 @@ async function insertar(datos, conexion) {
 async function insertarDetalle(datos, conexion) {
   await conexion.execute(
     `INSERT INTO Detalle_Venta (
-       cantidad, precio_unitario, precio_total, Ventas_id, Producto_id
-     ) VALUES (?, ?, ?, ?, ?)`,
+       cantidad, precio_unitario, precio_total, Ventas_id, Producto_id, costo_unitario
+     ) VALUES (?, ?, ?, ?, ?, (SELECT precio_compra FROM Producto WHERE id = ?))`,
     [
       datos.cantidad,
       datos.precio_unitario,
       datos.precio_total,
       datos.Ventas_id,
+      datos.Producto_id,
       datos.Producto_id,
     ]
   );

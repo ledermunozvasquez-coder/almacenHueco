@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Almacén El Hueco - 011 - Ventas",
-    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-013 y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere una base creada con schema.sql y seed.sql, en ese orden.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

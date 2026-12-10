@@ -1,8 +1,8 @@
 -- ============================================================
 -- SEED SQL — DATOS DE PRUEBA PARA ESPECS 009, 010, 011, 012
 -- Almacén El Hueco (Medellín)
--- Requisito: ejecutar antes schema.sql y las migraciones de
--- database/migrations/ (001 a 012), en orden.
+-- Requisito: ejecutar antes schema.sql (ya incluye las
+-- migraciones de database/migrations/).
 -- ============================================================
 USE almacen;
 

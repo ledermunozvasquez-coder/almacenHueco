@@ -22,4 +22,9 @@ Prueba dirigida ejecutada: `node --test tests\compras.*.test.js` — 14 pruebas 
 - [X] Formulario con líneas dinámicas clonadas de `<template>`.
 - [X] Descarga de PDF.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

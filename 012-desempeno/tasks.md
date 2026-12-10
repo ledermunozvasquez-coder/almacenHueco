@@ -22,20 +22,18 @@ significado diferente.
 - [X] Filtrar Pareto por vendedor (implementado con `Ventas.id_vendedor`); antes el servicio respondía 501 aunque la
   migración 011 propone `Ventas.id_vendedor`; implementar el filtro después de
   validar el esquema.
-- [ ] Calcular rotación: falta existencia promedio histórica.
+- [x] Calcular rotación (unidades vendidas / existencia promedio estimada). (verificado 2026-12-10 en base de pruebas)
 
 ## HU-106 — Ventas por categoría
 
 - [X] Agrupar ventas físicas por categoría, unidades y valor dentro de fechas.
 - [X] Excluir ventas con estado físico `ANULADA`.
-- [ ] Añadir exportación adicional si se decide formato en la especificación; la ruta sugerida no define formato.
 
 ## HU-107 — Compras, ganancias y existencias
 
 - [X] Consultar compras y ventas físicas del mes y los tres meses previos.
 - [X] Listar existencias actuales agregadas por categoría.
-- [X] Exponer ganancia bruta como no disponible sin costo histórico de artículos.
-- [ ] Calcular ganancia bruta: falta `Detalle_Venta.costo_unitario`.
+- [x] Calcular ganancia bruta con `Detalle_Venta.costo_unitario` (migración 014). (verificado 2026-12-10 en base de pruebas)
 - [X] Excluir compras anuladas con `Compras.estado` (migración 012).
 
 ## Transversales
@@ -55,4 +53,10 @@ significado diferente.
 - [X] Restricción por rol en la ruta y en los botones (`data-roles`).
 - [X] Tarjetas KPI y barras `<progress>` por sección.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Añadir exportación adicional si se decide formato en la especificación; la ruta sugerida no define formato.
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

@@ -99,7 +99,7 @@ async function existeRol(idRol, connection = pool) {
   const [filas] = await connection.execute(
     `SELECT id
      FROM ROL
-     WHERE id = ?
+     WHERE id = ? AND estado = 'activo'
      LIMIT 1`,
     [idRol]
   );

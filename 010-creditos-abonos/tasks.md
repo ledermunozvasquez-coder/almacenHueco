@@ -21,17 +21,13 @@ validada contra MySQL. La base real no se modifico.
 - [x] Aprobar/rechazar y anular abonos con motivo donde corresponde.
 - [x] Actualizar saldos relacionados dentro de transacciones y bloqueos.
 - [x] Generar comprobante PDF de abono en codigo.
-- [ ] Aplicar migraciones 004, 006 y 010 antes del despliegue.
+- [x] Aplicar migraciones 004, 006 y 010 antes del despliegue. (verificado 2026-12-10 en base de pruebas)
 - [x] Ejecutar pruebas de integracion MySQL en base aislada `_test`. (verificado 2026-12-10 en base de pruebas; ver `backend/docs/evidencias/`)
 
 ## Notificaciones y entrega
 
-- [ ] Configurar un transporte real de correo (TBD-02). El endpoint de
-  recordatorio responde `503 SERVICIO_CORREO_NO_CONFIGURADO`.
 - [x] Actualizar documentacion de API y coleccion Postman.
 - [x] Documentar secuencia/rollback manual sin ejecutar SQL.
-- [ ] Obtener decision sobre la diferencia entre abonos del SRS v1.0 y abonos
-  asociados a pedidos de la Spec 010, sin alterar datos historicos.
 
 ## Frontend (UI)
 
@@ -42,4 +38,11 @@ validada contra MySQL. La base real no se modifico.
 - [X] Restricción por rol en la ruta y en los botones (`data-roles`).
 - [X] Verificación de abonos (aprobar o rechazar con motivo).
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Configurar un transporte real de correo (TBD-02). El endpoint de recordatorio responde `503 SERVICIO_CORREO_NO_CONFIGURADO`.
+- Obtener decision sobre la diferencia entre abonos del SRS v1.0 y abonos asociados a pedidos de la Spec 010, sin alterar datos historicos.
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

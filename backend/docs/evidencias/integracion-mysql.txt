@@ -1,29 +1,26 @@
-Pruebas de integración MySQL - 2026-12-10
-Base desechable creada con schema.sql, migraciones 001-013 y seed.sql.
 
 > almacen-el-hueco-backend@1.0.0 test:integration
 > node --test --test-force-exit --test-timeout=30000 tests/*.integration.test.js
 
-✔ consulta la cuenta semilla de acceso en MySQL (40.0226ms)
-✔ consulta categorías contra MySQL (49.4522ms)
-✔ consulta clientes contra MySQL (65.5747ms)
-✔ consulta compras contra MySQL (46.667ms)
-✔ consulta créditos y abonos contra MySQL (50.4868ms)
-✔ consulta indicadores físicos contra MySQL (66.2627ms)
-✔ el esquema contiene las columnas y relaciones de las migraciones 003-011 (185.8718ms)
-✔ consulta pedidos contra MySQL (44.3845ms)
-✔ consulta productos contra MySQL (57.5317ms)
-✔ consulta proveedores contra MySQL (39.0842ms)
-✔ HU-06: PATCH /roles/:id/estado no está implementado (ROL no tiene columna estado) (0.6399ms) # TODO
-✔ Spec 001 opera contra MySQL con la migración de roles aplicada (345.6312ms)
-✔ las tablas auxiliares crean, editan parcialmente y eliminan en MySQL (474.2516ms)
-✔ consulta la lista de usuarios contra MySQL (43.0391ms)
-✔ consulta ventas contra MySQL (44.9496ms)
-ℹ tests 15
+✔ consulta la cuenta semilla de acceso en MySQL (47.4052ms)
+✔ consulta categorías contra MySQL (56.262ms)
+✔ consulta clientes contra MySQL (52.5865ms)
+✔ consulta compras contra MySQL (51.0018ms)
+✔ consulta créditos y abonos contra MySQL (51.6665ms)
+✔ consulta indicadores físicos contra MySQL (61.2966ms)
+✔ el esquema contiene las columnas y relaciones de las migraciones 003-011 (289.4179ms)
+✔ consulta pedidos contra MySQL (78.9421ms)
+✔ consulta productos contra MySQL (132.3344ms)
+✔ consulta proveedores contra MySQL (39.7335ms)
+✔ Spec 001 opera contra MySQL con la migración de roles aplicada (319.4296ms)
+✔ las tablas auxiliares crean, editan parcialmente y eliminan en MySQL (665.239ms)
+✔ consulta la lista de usuarios contra MySQL (41.0017ms)
+✔ consulta ventas contra MySQL (110.6095ms)
+ℹ tests 14
 ℹ suites 0
 ℹ pass 14
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-ℹ todo 1
-ℹ duration_ms 4366.0557
+ℹ todo 0
+ℹ duration_ms 5352.5148

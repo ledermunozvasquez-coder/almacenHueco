@@ -16,12 +16,13 @@ async function ejecutarTransaccion(operacion, baseDatos = pool) {
 }
 
 async function listarRoles({ page, limit, q }, connection = pool) {
-  const where = q ? 'WHERE nombre LIKE ?' : '';
-  const parametros = q ? [`%${q}%`] : [];
+  const where = q ? 'WHERE (nombre LIKE ? OR descripcion LIKE ?)' : '';
+  const parametros = q ? [`%${q}%`, `%${q}%`] : [];
   const offset = (page - 1) * limit;
 
   const [filas] = await connection.execute(
-    `SELECT r.id AS id_rol, r.nombre, r.fecha_creacion, r.fecha_actualizacion
+    `SELECT r.id AS id_rol, r.nombre, r.descripcion, r.estado,
+            r.fecha_creacion, r.fecha_actualizacion
      FROM ROL r
      ${where}
      ORDER BY r.nombre, r.id
@@ -41,8 +42,11 @@ async function listarRoles({ page, limit, q }, connection = pool) {
 
 async function obtenerRolPorId(idRol, connection = pool) {
   const [roles] = await connection.execute(
-    `SELECT r.id AS id_rol, r.nombre, r.fecha_creacion, r.fecha_actualizacion
+    `SELECT r.id AS id_rol, r.nombre, r.descripcion, r.estado,
+            r.fecha_creacion, r.fecha_actualizacion, r.id_usuario_creador,
+            NULLIF(CONCAT_WS(' ', u.primer_nombre, u.primer_apellido), '') AS usuario_creador
      FROM ROL r
+     LEFT JOIN Usuario u ON u.id = r.id_usuario_creador
      WHERE r.id = ?`,
     [idRol]
   );
@@ -51,7 +55,8 @@ async function obtenerRolPorId(idRol, connection = pool) {
   }
 
   const [permisos] = await connection.execute(
-    `SELECT p.id AS id_permiso, p.nombre, p.fecha_creacion, p.fecha_actualizacion
+    `SELECT p.id AS id_permiso, p.nombre, p.descripcion, p.estado,
+            p.fecha_creacion, p.fecha_actualizacion
      FROM ROLES_has_Permisos rp
      INNER JOIN Permisos p ON p.id = rp.Permisos_id
      WHERE rp.ROL_id = ?
@@ -78,7 +83,8 @@ async function listarPermisosDeRol({ idRol, page, limit, q }, connection = pool)
   const where = `WHERE ${condiciones.join(' AND ')}`;
   const offset = (page - 1) * limit;
   const [filas] = await connection.execute(
-    `SELECT p.id AS id_permiso, p.nombre, p.fecha_creacion, p.fecha_actualizacion
+    `SELECT p.id AS id_permiso, p.nombre, p.descripcion, p.estado,
+            p.fecha_creacion, p.fecha_actualizacion
      FROM ROLES_has_Permisos rp
      INNER JOIN Permisos p ON p.id = rp.Permisos_id
      ${where}
@@ -115,7 +121,7 @@ async function listarPermisosDisponibles({ page, limit, q }, connection = pool) 
   const offset = (page - 1) * limit;
 
   const [filas] = await connection.execute(
-    `SELECT id AS id_permiso, nombre, fecha_creacion, fecha_actualizacion
+    `SELECT id AS id_permiso, nombre, descripcion, estado, fecha_creacion, fecha_actualizacion
      FROM Permisos
      ${where}
      ORDER BY nombre, id
@@ -146,6 +152,8 @@ async function esAdministradorConPermiso(idUsuario, nombrePermiso, connection = 
      INNER JOIN Permisos p ON p.id = rp.Permisos_id
      WHERE u.id = ?
        AND u.estado = 1
+       AND r.estado = 'activo'
+       AND p.estado = 'activo'
        AND r.nombre = ?
        AND p.nombre = ?
      LIMIT 1`,
@@ -163,6 +171,8 @@ async function tienePermiso(idUsuario, nombrePermiso, connection = pool) {
      INNER JOIN ROL r ON r.id = u.ROL_id
      WHERE u.id = ?
        AND u.estado = 1
+       AND r.estado = 'activo'
+       AND p.estado = 'activo'
        AND p.nombre = ?
      LIMIT 1`,
     [idUsuario, nombrePermiso]
@@ -181,6 +191,7 @@ async function tieneRol(idUsuario, nombresRoles, connection = pool) {
      INNER JOIN ROL r ON r.id = u.ROL_id
      WHERE u.id = ?
        AND u.estado = 1
+       AND r.estado = 'activo'
        AND r.nombre IN (${marcadores})
      LIMIT 1`,
     [idUsuario, ...nombresRoles]
@@ -190,7 +201,8 @@ async function tieneRol(idUsuario, nombresRoles, connection = pool) {
 
 async function obtenerRolBloqueado(idRol, connection) {
   const [filas] = await connection.execute(
-    `SELECT r.id AS id_rol, r.nombre, r.fecha_creacion, r.fecha_actualizacion
+    `SELECT r.id AS id_rol, r.nombre, r.descripcion, r.estado,
+            r.fecha_creacion, r.fecha_actualizacion
      FROM ROL r
      WHERE r.id = ?
      FOR UPDATE`,
@@ -228,10 +240,11 @@ async function obtenerPermisosPorIds(ids, soloActivos = false, connection = pool
     return [];
   }
   const marcadores = ids.map(() => '?').join(', ');
+  const activos = soloActivos ? "AND estado = 'activo'" : '';
   const [filas] = await connection.execute(
-    `SELECT id AS id_permiso, nombre, fecha_creacion, fecha_actualizacion
+    `SELECT id AS id_permiso, nombre, descripcion, estado, fecha_creacion, fecha_actualizacion
      FROM Permisos
-     WHERE id IN (${marcadores})
+     WHERE id IN (${marcadores}) ${activos}
      ORDER BY id
      FOR UPDATE`,
     ids
@@ -251,12 +264,12 @@ async function obtenerIdsPermisosDeRol(idRol, connection = pool) {
   return filas.map((fila) => Number(fila.id_permiso));
 }
 
-async function insertarRol({ nombre }, connection) {
+async function insertarRol({ nombre, descripcion, idUsuarioCreador }, connection) {
   const [resultado] = await connection.execute(
     `INSERT INTO ROL (
-       nombre, fecha_creacion, fecha_actualizacion
-     ) VALUES (?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
-    [nombre]
+       nombre, descripcion, id_usuario_creador, fecha_creacion, fecha_actualizacion
+     ) VALUES (?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`,
+    [nombre, descripcion ?? null, idUsuarioCreador ?? null]
   );
   return Number(resultado.insertId);
 }
@@ -274,12 +287,21 @@ async function insertarPermisosRol(idRol, ids, connection) {
   );
 }
 
-async function actualizarRol(idRol, { nombre }, connection) {
+async function actualizarRol(idRol, { nombre, descripcion }, connection) {
   await connection.execute(
     `UPDATE ROL
-     SET nombre = ?, fecha_actualizacion = CURRENT_TIMESTAMP
+     SET nombre = ?, descripcion = ?, fecha_actualizacion = CURRENT_TIMESTAMP
      WHERE id = ?`,
-    [nombre, idRol]
+    [nombre, descripcion ?? null, idRol]
+  );
+}
+
+async function cambiarEstadoRol(idRol, estado, connection) {
+  await connection.execute(
+    `UPDATE ROL
+     SET estado = ?, fecha_actualizacion = CURRENT_TIMESTAMP
+     WHERE id = ?`,
+    [estado, idRol]
   );
 }
 
@@ -340,6 +362,7 @@ module.exports = {
   insertarRol,
   insertarPermisosRol,
   actualizarRol,
+  cambiarEstadoRol,
   eliminarPermisoRol,
   eliminarRol,
   registrarHistorial,

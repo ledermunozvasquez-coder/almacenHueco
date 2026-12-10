@@ -15,7 +15,7 @@
 - Q: ¿Se administra el catálogo de permisos (crear o eliminar permisos) desde la aplicación? → A: No en v1. Los permisos se siembran por migración; la aplicación solo asocia (`POST /roles/:id/permisos`) y retira (`DELETE /roles/:id/permisos/:idPermiso`) permisos de un rol.
 - Q: ¿Puede existir un rol sin permisos? → A: No. Crear un rol exige al menos un permiso y la UI impide dejarlo sin ninguno.
 - Q: ¿Qué ocurre al eliminar un rol con usuarios asignados? → A: La API responde 409 y la UI muestra el motivo; primero se reasignan los usuarios.
-- Q: ¿El rol tiene estado editable desde la UI? → A: No en v1: la edición admite solo nombre y descripción (validador de actualización).
+- Q: ¿Cómo se cambia el estado de un rol? → A: La edición (`PUT`) admite solo nombre y descripción; el estado se cambia con `PATCH /roles/:id/estado`. No se inactivan los roles base ni los roles con usuarios activos (409).
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 

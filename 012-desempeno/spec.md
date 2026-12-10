@@ -14,7 +14,7 @@
 
 - Q: ¿Los indicadores se pueden filtrar por vendedor? → A: Sí: `vendedor` en el comparativo y en Pareto (`Ventas.id_vendedor`, migración 011). Ya no responden 501.
 - Q: ¿Se excluyen las compras anuladas? → A: Sí: con `Compras.estado` (migración 012) los totales de compras omiten las anuladas (`meta.compras_excluidas`).
-- Q: ¿Ganancia bruta y rotación? → A: No disponibles en v1: faltan `Detalle_Venta.costo_unitario` y la existencia promedio histórica; se informan en `meta.campos_no_disponibles`.
+- Q: ¿Cómo se calculan la ganancia bruta y la rotación? → A: Ganancia bruta = ventas − costo de lo vendido, con `Detalle_Venta.costo_unitario` guardado al vender (migración 014; las ventas anteriores usan el precio de compra vigente al migrar). Rotación = unidades vendidas / existencia promedio estimada (existencia actual + unidades vendidas / 2).
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 

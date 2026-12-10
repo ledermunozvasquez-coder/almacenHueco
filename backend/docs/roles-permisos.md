@@ -15,7 +15,7 @@ cambios de permisos inmediatamente.
 | `GET /roles?page&limit` | HU-03 | Implementado con descripción, estado y usuario creador |
 | `GET /roles?q&page&limit` | HU-04 | Busca por nombre o descripción |
 | `GET /roles/:id` | HU-05 | Devuelve rol, permisos, fechas y usuario creador |
-| `PATCH /roles/:id/estado` | HU-06 | **No implementado**: la ruta no existe y `ROL` no tiene columna `estado`; requiere una migración |
+| `PATCH /roles/:id/estado` | HU-06 | Activa o inactiva un rol (`{ "estado": "inactivo" }`). `409` si es un rol base o tiene usuarios activos |
 | `DELETE /roles/:id` | HU-07 | Implementado; impide eliminar roles con usuarios asociados |
 | `GET /permisos?page&limit&q` | HU-08 | Devuelve permisos activos para nuevas asociaciones |
 | `POST /roles/:id/permisos` | HU-08 | Implementado de forma idempotente y transaccional |

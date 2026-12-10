@@ -11,7 +11,6 @@
 - [x] Ejecutar la suite completa: 38 aprobadas, 0 fallidas, 2 integraciones omitidas.
 - [x] Ejecutar prueba de integración contra MySQL cuando las credenciales estén disponibles. (verificado 2026-12-10 en base de pruebas; ver `backend/docs/evidencias/`)
 - [X] Relacionar usuarios con compras (migración 012, `Compras.Usuario_id`) y habilitar la eliminación con verificación de dependencias.
-- [ ] Aprobar el soporte físico para `ubicacion` antes de exponer ese dato.
 
 ## Frontend (UI)
 
@@ -23,4 +22,10 @@
 - [X] Vista «Mi perfil» (`pages/perfil`).
 - [X] Descarga del reporte PDF.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Aprobar el soporte físico para `ubicacion` antes de exponer ese dato.
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

@@ -2,22 +2,20 @@
 
 ## Dictamen
 
-**Listo para revision, con pendientes declarados** (2026-12-10). Verificado sobre una base MySQL desechable creada con `schema.sql`, migraciones 001-013 y `seed.sql`:
+**Listo para revision, con pendientes declarados** (2026-12-10). Verificado sobre una base MySQL desechable creada solo con `schema.sql` y `seed.sql`:
 
 | Verificacion | Resultado | Evidencia |
 |---|---|---|
-| `npm test` (unitarias y rutas) | 228 aprobadas, 0 fallidas, 14 omitidas (las de MySQL), 1 pendiente declarada | — |
-| `npm run test:integration` (MySQL) | 14 aprobadas, 0 fallidas, 1 pendiente declarada (HU-06) | [`evidencias/integracion-mysql.txt`](evidencias/integracion-mysql.txt) |
-| `npm run test:api` (Newman) | 119 peticiones, 281 validaciones, 0 fallidas | [`postman/reportes/newman-junit.xml`](postman/reportes/newman-junit.xml) |
+| `npm test` (unitarias y rutas) | 231 aprobadas, 0 fallidas, 14 omitidas (las de MySQL) | — |
+| `npm run test:integration` (MySQL) | 14 aprobadas, 0 fallidas | [`evidencias/integracion-mysql.txt`](evidencias/integracion-mysql.txt) |
+| `npm run test:api` (Newman) | 125 peticiones, 295 validaciones, 0 fallidas | [`postman/reportes/newman-junit.xml`](postman/reportes/newman-junit.xml) |
 | Nominatim real, cotizacion asociada a pedido e historial | HTTP 200 | [`evidencias/envio-spec013.txt`](evidencias/envio-spec013.txt) |
 
 Pendientes:
 
 - **OpenRouteService no se ha probado en vivo**: falta `OPENROUTESERVICE_API_KEY`. Sin clave, la cotizacion usa Haversine y lo indica en la respuesta. La solicitud se ajusto al contrato del API (`start`/`end`) y se prueba con un doble.
-- **HU-06 (Spec 001) no esta implementada**: no existe `PATCH /roles/:id/estado` porque `ROL` no tiene columna `estado`.
-- Envio de correo (TBD-02): el recordatorio de credito responde `503`.
+- Envio de correo (TBD-02): el recordatorio de credito se registra en el historial, pero no se envia.
 - Intereses de mora (TBD-07) sin definir.
-- Anulacion automatica programada de pedidos vencidos.
 - Capturas de la interfaz con datos reales.
 - Las migraciones se probaron en base de pruebas; aplicarlas a la base de trabajo requiere respaldo previo.
 - La rubrica oficial SENA no esta en el repositorio, y las Specs 009-013 citan un SRS v2.0 que no esta disponible (solo hay v1.0, que no incluye envios).
@@ -57,10 +55,10 @@ Los estados de esta matriz separan logica presente en codigo y dependencia de mi
 | `GET /clientes/me/pedidos` | Implementado; requiere el enlace cliente-cuenta de `010`. |
 | `POST /pedidos/:id/productos` | Implementado con validacion/transaccion; requiere reservas de `011`. |
 | `DELETE /pedidos/:id/productos/:idProducto` | Implementado con liberacion transaccional; requiere reservas de `011`. |
-| `PATCH /pedidos/:id/estado` | Implementado. La anulacion automatica programada de pedidos vencidos no esta implementada; existe consulta de alertas. |
+| `PATCH /pedidos/:id/estado` | Implementado. Una tarea programada anula cada 5 minutos los pedidos vencidos sin pago. |
 | `PATCH /pedidos/:id/anulacion` | Implementado transaccionalmente con motivo; requiere las columnas de `011`. |
 | `GET /pedidos/:id/pdf` | Implementado en codigo; no validado con MySQL migrado. |
-| `GET /pedidos/por-vencer` | Implementado como consulta; no reemplaza el proceso programado de anulacion automatica. |
+| `GET /pedidos/por-vencer` | Implementado. |
 | `PATCH /pedidos/:id/envio` | Implementado para registrar transportadora, guia y flete; requiere `011`. La politica de cobro de flete sigue pendiente. |
 | `GET /reportes/pedidos` | Implementado en codigo; el alcance de metricas completas depende de datos y migraciones. |
 
@@ -75,7 +73,7 @@ Los estados de esta matriz separan logica presente en codigo y dependencia de mi
 | `PATCH /creditos/:id/estado` | Implementado; valida que no se finalice con saldo pendiente. |
 | `PATCH /creditos/:id/anulacion` | Implementado con motivo; depende de `010`. |
 | `GET /creditos/por-vencer` | Implementado como consulta; depende de calendario contractual de `010`. |
-| `POST /creditos/:id/recordatorio` | Parcial/bloqueado: responde `503 SERVICIO_CORREO_NO_CONFIGURADO`; no se simula envio. |
+| `POST /creditos/:id/recordatorio` | Implementado: registra el recordatorio (`201`, `correo_enviado: false`). |
 | `POST /pedidos/:id/abonos` | Implementado transaccionalmente; valida saldo, metodo y soporte; depende de `006` y `010`. |
 | `POST /clientes/me/pedidos/:id/abonos` | Implementado como reporte de abono pendiente; depende del enlace de cliente en `010`. |
 | `GET /abonos` | Implementado con filtros y alcance por rol; requiere `010` para estado. |
@@ -105,9 +103,9 @@ Los estados de esta matriz separan logica presente en codigo y dependencia de mi
 | Metodo y ruta | Estado actual |
 |---|---|
 | `GET /indicadores/ventas-comparativo` | Implementado, incluido el filtro `vendedor` (`Ventas.id_vendedor`); MySQL pendiente. |
-| `GET /indicadores/pareto-productos` | Implementado con filtro `vendedor` y PDF; la rotacion historica no es calculable con el esquema. |
+| `GET /indicadores/pareto-productos` | Implementado con filtro `vendedor`, rotacion y PDF. |
 | `GET /indicadores/ventas-categoria` | Implementado para datos fisicos; MySQL pendiente. |
-| `GET /indicadores/compras-ganancias` | Parcial: totales/stock actual disponibles; excluye compras anuladas (`Compras.estado`, migracion 012); la ganancia bruta historica no es calculable. |
+| `GET /indicadores/compras-ganancias` | Implementado: compras, ventas, ganancia bruta y existencias. |
 
 ### Spec 013 — Envio (extension fuera de SRS v1.0)
 
@@ -127,7 +125,7 @@ migración oficial de cotizaciones es `008_create_cotizaciones_envio.sql`.
 - Specs 001-008: consultar las secciones correspondientes de [`auditoria-bloqueos-esquema.md`](auditoria-bloqueos-esquema.md); ahi se describen rutas disponibles, brechas del esquema, datos personales, autenticacion, inventario, compras y clientes. Sus antiguos porcentajes de disponibilidad estan retirados por no representar acceptance tests actuales.
 - SRS v1.0 y Specs 009-012: la comparacion esta separada arriba para pedidos, cartera, ventas e indicadores. No se infiere que una referencia de las Specs a SRS v2.0 sea requisito del SRS v1.0.
 - Rúbrica SENA: **no evaluable**, archivo oficial no encontrado. Solicitarla antes de cerrar puntaje o evidencias.
-- Pendientes transversales: correo (TBD-02), reglas de crédito/mora (TBD-07), fiscalidad formal, flete, anulación programada de pedidos, evidencias de ejecución real y conciliación de stock reservado.
+- Pendientes transversales: correo (TBD-02), intereses de mora (TBD-07), fiscalidad formal y evidencia en vivo de OpenRouteService.
 
 ## Secuencia manual de migraciones
 
@@ -142,6 +140,7 @@ Para una base donde `001` y `002` ya fueron aplicadas, la secuencia DDL propuest
 7. `011_add_pedido_venta_workflow.sql`
 8. `012_completar_esquema_operaciones.sql`
 9. `013_add_estado_tablas_auxiliares.sql`
+10. `014_add_estado_rol_y_costo_venta.sql`
 
 `009_add_id_pedido_cotizaciones_envio.sql` es solo una consulta de validacion; no se ejecuta como migracion DDL. La migracion 008 crea `id_pedido` y su FK una sola vez. No ejecutar `001`/`002`, no mezclar carpetas de migración ni ejecutar SQL ni `schema.sql` destructivo sobre una base existente. Detalles y rollback propuesto en [`../database/PLAN_EJECUCION_MIGRACIONES.md`](../database/PLAN_EJECUCION_MIGRACIONES.md), [`../database/ROLLBACK_MIGRACIONES.md`](../database/ROLLBACK_MIGRACIONES.md) y [`../database/VALIDACIONES_PREVIAS_MIGRACIONES.sql`](../database/VALIDACIONES_PREVIAS_MIGRACIONES.sql).
 
@@ -151,7 +150,7 @@ Para una base donde `001` y `002` ya fueron aplicadas, la secuencia DDL propuest
 
 ## Preparacion del repositorio
 
-- Colecciones Postman generadas por `scripts/generar-postman.js` (119 peticiones; no cubren una por una las 159 rutas registradas).
+- Colecciones Postman generadas por `scripts/generar-postman.js` (125 peticiones; no cubren una por una las 160 rutas registradas).
 - `.env.example` documenta las variables externas; las claves no se versionan.
 - README de backend con instalacion nueva, migraciones y pruebas.
 

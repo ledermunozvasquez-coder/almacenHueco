@@ -267,12 +267,14 @@ test('aprobar y anular un abono sincroniza saldos de crédito y venta', async ()
   assert.equal(abono.estado, 'anulado');
 });
 
-test('un recordatorio sin transporte de correo configurado falla explícitamente', async () => {
+test('el recordatorio queda registrado e informa que no se envió correo', async () => {
+  let registrado;
   const servicio = crearServicioCreditosAbonos({
     async obtenerCreditoPorId() { return filaCredito(); },
+    async registrarRecordatorio(datos) { registrado = datos; },
   });
-  await assert.rejects(servicio.enviarRecordatorio(1), {
-    statusCode: 503,
-    code: 'SERVICIO_CORREO_NO_CONFIGURADO',
-  });
+  const resultado = await servicio.enviarRecordatorio(1, null, 7);
+  assert.equal(resultado.recordatorio_registrado, true);
+  assert.equal(resultado.correo_enviado, false);
+  assert.equal(registrado.idUsuario, 7);
 });
