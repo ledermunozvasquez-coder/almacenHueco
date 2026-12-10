@@ -15,8 +15,8 @@ function urlPara(modulo) {
   if (modulo === 'nominatim') {
     return (entorno.externalApiBaseUrl || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
   }
-  if (modulo === 'openrouteservice') {
-    return (entorno.openrouteserviceApiUrl || 'https://api.openrouteservice.org').replace(/\/$/, '');
+  if (modulo === 'osrm') {
+    return (entorno.osrmApiUrl || 'https://router.project-osrm.org').replace(/\/$/, '');
   }
   throw new Error(`Modulo de API externa desconocido: ${modulo}`);
 }
@@ -24,7 +24,8 @@ function urlPara(modulo) {
 function peticionHttp(modulo, path, opciones = {}) {
   return new Promise((resolve, reject) => {
     const base = urlPara(modulo);
-    const url = new URL(path, base);
+    // Se concatena para conservar el prefijo que pueda tener la URL base.
+    const url = new URL(`${base}${path}`);
     const esHttps = url.protocol === 'https:';
     const cliente = esHttps ? https : http;
 
@@ -203,7 +204,7 @@ async function geocodificarDireccion(
 }
 
 /* ========================================================================
-   OpenRouteService: distancia y tiempo de ruta
+   OSRM: distancia y tiempo de ruta (sin clave de API)
    ======================================================================== */
 
 async function calcularRuta(
@@ -228,90 +229,72 @@ async function calcularRuta(
     return Math.round(distanciaKm * 100) / 100;
   }
 
-  const apiKey = Object.prototype.hasOwnProperty.call(dependencias, 'apiKey')
-    ? dependencias.apiKey
-    : entorno.openrouteserviceApiKey;
-  if (!apiKey || !apiKey.trim()) {
+  function errorSinDistancia() {
+    return new ErrorAplicacion('El origen y el destino deben ser coordenadas distintas', {
+      statusCode: 422,
+      code: 'RUTA_SIN_DISTANCIA',
+    });
+  }
+
+  const proveedor = dependencias.proveedor || entorno.rutasProveedor;
+  // Modo sin conexion (RUTAS_PROVEEDOR=haversine): estimacion en linea recta.
+  if (proveedor === 'haversine') {
     const distanciaKm = calcularDistanciaHaversine();
-    if (distanciaKm <= 0) {
-      throw new ErrorAplicacion('El origen y el destino deben ser coordenadas distintas', {
-        statusCode: 422,
-        code: 'RUTA_SIN_DISTANCIA',
-      });
-    }
+    if (distanciaKm <= 0) throw errorSinDistancia();
     return {
       distancia_km: distanciaKm,
       tiempo_min: Math.max(1, Math.round(distanciaKm / 40 * 60)),
       proveedor: 'haversine',
       ruta_geometria: null,
       desde_cache: false,
-      aviso: 'Ruta estimada por distancia Haversine: OpenRouteService no está configurado',
+      aviso: 'Ruta estimada por distancia Haversine: el servicio de rutas está desactivado',
     };
   }
-  const clave = claveCache('openrouteservice', '/directions', {
+
+  const clave = claveCache('osrm', '/route', {
     lat_origen: latOrigen, lng_origen: lngOrigen, lat_destino: latDestino, lng_destino: lngDestino,
   });
   const cacheado = obtenerDeCache(clave);
   if (cacheado) return { ...cacheado, desde_cache: true };
 
-  // El GET de ORS recibe start y end en orden longitud,latitud.
-  const parametros = new URLSearchParams({
-    start: `${lngOrigen},${latOrigen}`,
-    end: `${lngDestino},${latDestino}`,
-  });
-  const path = `/v2/directions/driving-car?${parametros}`;
+  // OSRM recibe las coordenadas en orden longitud,latitud, separadas por ';'.
+  const path = `/route/v1/driving/${lngOrigen},${latOrigen};${lngDestino},${latDestino}`
+    + '?overview=simplified&geometries=geojson';
   const solicitar = dependencias.peticionHttp || peticionHttp;
-  const { status, cuerpo: respuestaRuta } = await solicitar(
-    'openrouteservice',
-    path,
-    { headers: { Authorization: apiKey.trim(), Accept: 'application/geo+json' } }
-  );
-  if (status !== 200) {
-    throw new ErrorAplicacion(`OpenRouteService respondió con estado ${status}`, {
-      statusCode: status === 429 ? 503 : 502,
-      code: status === 429
-        ? 'OPENROUTESERVICE_LIMITE_SOLICITUDES'
-        : 'API_EXTERNA_NO_DISPONIBLE',
-      details: { modulo: 'openrouteservice', status },
+  const { status, cuerpo } = await solicitar('osrm', path);
+
+  if (status === 429) {
+    throw new ErrorAplicacion('OSRM limitó temporalmente las solicitudes', {
+      statusCode: 503,
+      code: 'OSRM_LIMITE_SOLICITUDES',
+      details: { modulo: 'osrm' },
     });
   }
-
-  const features = respuestaRuta && respuestaRuta.features;
-  if (!features || features.length === 0) {
+  // OSRM responde 400 con NoRoute o NoSegment cuando no puede unir los puntos.
+  if (cuerpo && ['NoRoute', 'NoSegment'].includes(cuerpo.code)) {
     throw new ErrorAplicacion('No se encontro ruta entre origen y destino', {
       statusCode: 404,
       code: 'RUTA_NO_DISPONIBLE',
       details: { origen: { lat: latOrigen, lng: lngOrigen }, destino: { lat: latDestino, lng: lngDestino } },
     });
   }
-
-  const segmento = features[0].properties.segments && features[0].properties.segments[0];
-  if (!segmento) {
-    throw new ErrorAplicacion('La API de rutas retorno una respuesta invalida', {
+  const ruta = cuerpo && Array.isArray(cuerpo.routes) ? cuerpo.routes[0] : null;
+  if (status !== 200 || !ruta) {
+    throw new ErrorAplicacion('El servicio de rutas retorno una respuesta invalida', {
       statusCode: 502,
       code: 'API_EXTERNA_NO_DISPONIBLE',
-      details: { modulo: 'openrouteservice' },
+      details: { modulo: 'osrm', status },
     });
   }
 
-  // OpenRouteService devuelve distancia en metros y duracion en segundos
-  const distanciaMetros = Number(segmento.distance) || 0;
-  const duracionSegundos = Number(segmento.duration) || 0;
-
+  // OSRM devuelve distancia en metros y duracion en segundos
   const resultado = {
-    distancia_km: Math.round((distanciaMetros / 1000) * 100) / 100,
-    tiempo_min: Math.round(duracionSegundos / 60),
-    proveedor: 'openrouteservice',
-    ruta_geometria: features[0].geometry || null,
+    distancia_km: Math.round((Number(ruta.distance) || 0) / 10) / 100,
+    tiempo_min: Math.round((Number(ruta.duration) || 0) / 60),
+    proveedor: 'osrm',
+    ruta_geometria: ruta.geometry || null,
   };
-
-  if (resultado.distancia_km <= 0) {
-    throw new ErrorAplicacion('La distancia calculada es invalida', {
-      statusCode: 502,
-      code: 'API_EXTERNA_NO_DISPONIBLE',
-      details: { modulo: 'openrouteservice' },
-    });
-  }
+  if (resultado.distancia_km <= 0) throw errorSinDistancia();
 
   guardarEnCache(clave, resultado);
   return { ...resultado, desde_cache: false };
@@ -353,13 +336,7 @@ function traducirErrorCotizaciones(error) {
 function crearServicioEnvio(dependencias = {}) {
   const repo = dependencias.repositorio || envioRepository;
   const solicitarNominatim = dependencias.peticionNominatim || peticionNominatim;
-  const solicitarOpenRoute = dependencias.peticionHttp || peticionHttp;
-  const apiKey = Object.prototype.hasOwnProperty.call(
-    dependencias,
-    'openrouteserviceApiKey'
-  )
-    ? dependencias.openrouteserviceApiKey
-    : entorno.openrouteserviceApiKey;
+  const solicitarRuta = dependencias.peticionHttp || peticionHttp;
   const geocodificar = dependencias.geocodificar
     || ((direccion) => geocodificarDireccion(direccion, solicitarNominatim));
   const calcular = dependencias.calcularRuta
@@ -368,7 +345,7 @@ function crearServicioEnvio(dependencias = {}) {
       lngOrigen,
       latDestino,
       lngDestino,
-      { apiKey, peticionHttp: solicitarOpenRoute }
+      { proveedor: dependencias.rutasProveedor, peticionHttp: solicitarRuta }
     ));
 
   return {
