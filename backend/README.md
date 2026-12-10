@@ -14,7 +14,7 @@ Requiere Node.js 20 o posterior y MySQL compatible con el esquema del proyecto.
 2. Copie `.env.example` a `.env` y configure MySQL y `JWT_SECRET`.
 3. Inicie la API con `npm run dev`; su prefijo es `/api/v1`.
 4. Importe las colecciones de `docs/postman/` (una por modulo y una unificada) junto con `docs/postman/local.postman_environment.json`. Las solicitudes usan `baseUrl` y `token` como variables; la coleccion no incluye credenciales.
-5. Para el frontend, configure `CORS_ORIGIN=http://localhost:5500` y sirva la carpeta [`../FRONTEND`](../FRONTEND/README.md) en ese puerto.
+5. Si un cliente web consume la API desde otro origen, agreguelo en `CORS_ORIGIN`.
 
 No ejecute `schema.sql` sobre una base existente: contiene operaciones destructivas. Las migraciones se aplican manualmente y requieren respaldo, validaciones previas y aprobacion del responsable de la base.
 
@@ -22,9 +22,15 @@ No ejecute `schema.sql` sobre una base existente: contiene operaciones destructi
 
 `schema.sql` borra y vuelve a crear la base `almacen`: uselo solo cuando no haya datos que conservar. El orden es:
 
-1. `database/schema.sql`
-2. Todas las migraciones de `database/migrations/`, de `001` a `013`, en orden.
-3. `database/seed.sql` (datos de prueba; requiere las columnas de las migraciones).
+1. `database/schema.sql` (ya incluye todas las migraciones)
+2. `database/seed.sql` (datos de prueba)
+
+```bash
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/seed.sql
+```
+
+No ejecute los archivos de `database/migrations/` en una instalacion nueva: solo sirven para actualizar una base existente.
 
 ## Migraciones manuales
 
@@ -39,6 +45,7 @@ Las migraciones `001` y `002` de `database/migrations/` ya se aplicaron; no las 
 7. `011_add_pedido_venta_workflow.sql`
 8. `012_completar_esquema_operaciones.sql` — completa el esquema de productos, proveedores, clientes, compras, categorias, usuarios y acceso; habilita las operaciones que antes respondian `501`.
 9. `013_add_estado_tablas_auxiliares.sql` — agrega `estado` a `Tipo_Cliente`, `Impuestos` y `Devoluciones`; sin ella esas rutas responden `500`.
+10. `014_add_estado_rol_y_costo_venta.sql` — estado y descripcion de roles y permisos, y costo de cada linea vendida.
 
 `009_add_id_pedido_cotizaciones_envio.sql` es una validacion de solo lectura; no agrega DDL ni se aplica como migracion. La migracion 008 ya crea `CotizacionEnvio.id_pedido` y su FK. La carpeta `database/migraciones/` fue retirada. Solo use `database/migrations/`.
 
@@ -66,10 +73,6 @@ No habilite estas variables contra produccion ni contra la base `almacen`. El ul
 - Prueba manual, endpoint por endpoint y con el JSON de cada cuerpo: [`docs/postman/GUIA-PRUEBAS-MANUALES-POSTMAN.md`](docs/postman/GUIA-PRUEBAS-MANUALES-POSTMAN.md).
 - `npm run postman:generar`: regenera las colecciones de `docs/postman/` (una carpeta por modulo, con casos de exito y de error que validan el sobre `{ ok, data, meta, error }`).
 - `npm run test:api`: ejecuta la coleccion unificada con Newman contra la API en marcha (`baseUrl` del entorno local) y deja el reporte JUnit en `docs/postman/reportes/`. Los casos de exito requieren MySQL con las migraciones aplicadas y usuarios semilla.
-
-## Frontend
-
-La interfaz web (HTML, CSS y JavaScript sin frameworks, Atomic Design) esta en [`../FRONTEND`](../FRONTEND/README.md) y consume esta API con `fetch`.
 
 ## Envio y variables externas
 

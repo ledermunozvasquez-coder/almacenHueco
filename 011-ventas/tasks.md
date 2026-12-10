@@ -30,7 +30,6 @@ MySQL. La base real no se modifico.
 - [x] Documentar limites y rutas en `backend/docs/ventas.md`.
 - [x] Actualizar coleccion Postman con rutas y payloads actuales.
 - [x] Ejecutar pruebas de integracion MySQL en base aislada `_test`. (verificado 2026-12-10 en base de pruebas; ver `backend/docs/evidencias/`)
-- [ ] Adjuntar decision de negocio/fiscal y evidencia de integracion.
 
 ## Frontend (UI)
 
@@ -42,4 +41,10 @@ MySQL. La base real no se modifico.
 - [X] Formulario con líneas y precio por producto.
 - [X] Descarga del comprobante interno.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Adjuntar decision de negocio/fiscal y evidencia de integracion.
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

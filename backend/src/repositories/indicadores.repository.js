@@ -35,10 +35,12 @@ async function listarVentasProducto({ desde, hasta, vendedor }, connection = poo
     `SELECT p.id AS id_producto,
             p.nombre AS producto,
             SUM(dv.cantidad) AS unidades_vendidas,
-            SUM(dv.precio_total) AS valor_vendido
+            SUM(dv.precio_total) AS valor_vendido,
+            COALESCE(MAX(i.cantidad), 0) AS existencia_actual
      FROM Ventas v
      INNER JOIN Detalle_Venta dv ON dv.Ventas_id = v.id
      INNER JOIN Producto p ON p.id = dv.Producto_id
+     LEFT JOIN Inventario i ON i.Producto_id = p.id
      WHERE v.estado <> 'ANULADA'
        AND v.fecha_creacion >= ?
        AND v.fecha_creacion < ?${filtro.sql}
@@ -86,9 +88,21 @@ async function consultarTotalesMes({ desde, hasta }, connection = pool) {
        AND v.fecha_creacion < ?`,
     [desde, hasta]
   );
+  const [costos] = await connection.execute(
+    `SELECT COALESCE(SUM(dv.cantidad * COALESCE(dv.costo_unitario, p.precio_compra)), 0)
+              AS total_costo
+     FROM Ventas v
+     INNER JOIN Detalle_Venta dv ON dv.Ventas_id = v.id
+     INNER JOIN Producto p ON p.id = dv.Producto_id
+     WHERE v.estado <> 'ANULADA'
+       AND v.fecha_creacion >= ?
+       AND v.fecha_creacion < ?`,
+    [desde, hasta]
+  );
   return {
     total_compras: Number(compras[0].total_compras),
     total_ventas: Number(ventas[0].total_ventas),
+    total_costo: Number(costos[0].total_costo),
   };
 }
 

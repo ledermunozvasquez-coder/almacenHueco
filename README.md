@@ -4,7 +4,7 @@ Este repositorio contiene specs modulares de spec-kit. El unico SRS encontrado e
 
 Para configurar y ejecutar la API, consulte [`backend/README.md`](backend/README.md). El estado y los bloqueos de entrega estan en [`backend/docs/estado-entrega.md`](backend/docs/estado-entrega.md). Cada carpeta de spec corresponde a una rama de spec-kit (`NNN-modulo`).
 
-Estado (2026-12-10): las 13 specs pasaron por `/speckit.clarify` (sección `## Clarifications`, sin marcas `[NEEDS CLARIFICATION]`), incluyen sus pantallas de UI y tienen `plan.md` y `tasks.md` actualizados con el backend y el frontend ([`FRONTEND/`](FRONTEND/README.md)). Las tareas que siguen en `[ ]` requieren MySQL o servicios externos reales.
+Estado (2026-12-10): las 13 specs pasaron por `/speckit.clarify` (sección `## Clarifications`, sin marcas `[NEEDS CLARIFICATION]`) y tienen `plan.md` y `tasks.md` actualizados con el backend ([`backend/`](backend/README.md)). Las tareas que siguen en `[ ]` requieren la clave de OpenRouteService.
 
 ## Cómo usarlas con GitHub spec-kit
 

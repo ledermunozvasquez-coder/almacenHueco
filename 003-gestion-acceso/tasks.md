@@ -11,10 +11,7 @@
 - [x] Ejecutar suite completa del estado actual: 168 aprobadas, 0 fallidas, 12 integraciones omitidas.
 - [x] Ejecutar integración real cuando MySQL esté disponible. (verificado 2026-12-10 en base de pruebas; ver `backend/docs/evidencias/`)
 - [X] Crear `TokenRecuperacion` (migración 012) con token SHA-256, 30 minutos y un solo uso.
-- [ ] Obtener aprobación para almacenamiento persistente de intentos de inicio de sesión.
-- [ ] Aprobar la regla de eliminación de cuentas y el comportamiento de enlaces previos de la migración 002.
 - [X] Resolver la aclaración de activación (activo de inmediato) y el flujo de recuperación sin correo (ver Clarifications).
-- [ ] Configurar el transporte real de correo (TBD-02) en una versión posterior.
 
 ## Frontend (UI)
 
@@ -26,4 +23,12 @@
 - [X] Login, registro, recuperación y restablecimiento.
 - [X] Gestión de sesión en `sessionStorage`, logout con revocación, redirección por 401.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-- [ ] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+
+## Fuera del alcance de v1
+
+No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+
+- Obtener aprobación para almacenamiento persistente de intentos de inicio de sesión.
+- Aprobar la regla de eliminación de cuentas y el comportamiento de enlaces previos de la migración 002.
+- Configurar el transporte real de correo (TBD-02) en una versión posterior.
+- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

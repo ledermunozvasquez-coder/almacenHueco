@@ -12,7 +12,7 @@
 
 ### Session 2026-12-10
 
-- Q: (TBD-07) ¿Hay cupo máximo, documentos exigidos e intereses de mora? → A: El cupo máximo lo fija el Administrador por cliente al crear el crédito; un pedido que lo supere responde 409 `CUPO_CREDITO_INSUFICIENTE`. El crédito solo se otorga a clientes mayoristas (409 `CLIENTE_NO_MAYORISTA`). En v1 **no se cobran intereses de mora**: el vencimiento cambia el estado a «vencido» y se envía un recordatorio. Los documentos para otorgar crédito se verifican fuera del sistema y se anotan en `condiciones`.
+- Q: (TBD-07) ¿Hay cupo máximo, documentos exigidos e intereses de mora? → A: El cupo máximo lo fija el Administrador por cliente al crear el crédito; un pedido que lo supere responde 409 `CUPO_CREDITO_INSUFICIENTE`. El crédito solo se otorga a clientes mayoristas (409 `CLIENTE_NO_MAYORISTA`). En v1 **no se cobran intereses de mora**: el vencimiento cambia el estado a «vencido» (tarea programada) y `POST /creditos/:id/recordatorio` deja el recordatorio registrado en el historial; el envío por correo queda para una versión posterior. Los documentos para otorgar crédito se verifican fuera del sistema y se anotan en `condiciones`.
 - Q: ¿Quién verifica los abonos? → A: El Administrador aprueba o rechaza (con motivo) los abonos pendientes. Las transferencias exigen la URL del soporte.
 - Q: ¿El cliente puede registrar abonos? → A: Sí, a sus propios pedidos (`POST /clientes/me/pedidos/:id/abonos`); quedan pendientes de verificación.
 

@@ -7,7 +7,13 @@
 
 ---
 
-## 0. Registro 2026-12-10 — migración 012
+## 0. Registro 2026-12-10 — migraciones 013 y 014
+
+- `013_add_estado_tablas_auxiliares.sql`: `estado` en `Tipo_Cliente`, `Impuestos` y `Devoluciones`.
+- `014_add_estado_rol_y_costo_venta.sql`: `ROL.descripcion`, `ROL.estado`, `ROL.id_usuario_creador` (Spec 001, HU-01/05/06); `Permisos.descripcion` y `Permisos.estado` (HU-09); `Detalle_Venta.costo_unitario` (Spec 012, HU-107).
+- `schema.sql` incluye ahora todas las migraciones: una instalación nueva solo necesita `schema.sql` y `seed.sql`.
+
+## 0.1 Registro 2026-12-10 — migración 012
 
 Se añadió `migrations/012_completar_esquema_operaciones.sql` (pendiente de aplicar manualmente, después de la 011). Concreta las propuestas de este documento para las Specs 002-008:
 

@@ -40,6 +40,13 @@ function crearControladorRoles(servicio) {
       );
     }),
 
+    cambiarEstadoRol: ejecutar(async (req, res) => {
+      responderExito(
+        res,
+        await servicio.cambiarEstadoRol(Number(req.params.id), req.body.estado, req.usuario)
+      );
+    }),
+
     eliminarRol: ejecutar(async (req, res) => {
       await servicio.eliminarRol(Number(req.params.id), req.usuario);
       responderExito(res, { ...Object.fromEntries(Object.entries(req.params).map(([clave, valor]) => [clave, Number(valor)])), eliminado: true });

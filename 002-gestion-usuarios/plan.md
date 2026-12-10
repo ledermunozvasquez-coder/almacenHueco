@@ -17,6 +17,7 @@ Completar HU-21 mediante `GET /api/v1/reportes/usuarios?rol&estado&formato`, con
 |---|---|
 | `pdfkit@0.14.0` | Generar el PDF requerido por HU-21; la versión CommonJS funciona con Node.js 20 y el proyecto CommonJS. |
 | `exceljs` | Generar el archivo Excel requerido por HU-21. |
+| `newman` (solo desarrollo) | Ejecutar la colección Postman por línea de comandos y generar el reporte de pruebas. |
 
 El reporte usa exclusivamente columnas que existen en el `schema.sql`. No requiere migraciones.
 

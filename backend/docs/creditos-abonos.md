@@ -16,7 +16,7 @@ DDL ni cambia la base de datos real.
 | `PATCH /creditos/:id/estado` | Cambia estado; impide finalizar si hay saldo pendiente. |
 | `PATCH /creditos/:id/anulacion` | Administrador anula con motivo y confirmación. |
 | `GET /creditos/por-vencer?dias=5` | Lista créditos con saldo próximos a vencer o vencidos. |
-| `POST /creditos/:id/recordatorio` | Responde `503 SERVICIO_CORREO_NO_CONFIGURADO`; no simula un envío. |
+| `POST /creditos/:id/recordatorio` | Registra el recordatorio en el historial y responde `201` con `correo_enviado: false` (v1 sin servicio de correo). |
 | `POST /pedidos/:id/abonos` | Bodega registra un abono pagado y aplica el saldo de crédito. |
 | `POST /clientes/me/pedidos/:id/abonos` | Cliente reporta transferencia pendiente con soporte. |
 | `PATCH /abonos/:id/verificacion` | Administrador aprueba o rechaza; rechazo exige motivo. |
@@ -62,7 +62,6 @@ configurado; el endpoint de recordatorio no afirma haber enviado nada.
 - `404` crédito, abono, cliente o pedido no encontrado.
 - `409` saldo excedido, crédito ya activo, abono ya procesado o estado inválido.
 - `422` entrada inválida.
-- `503 SERVICIO_CORREO_NO_CONFIGURADO` cuando se solicita un recordatorio.
 
 Desde `backend/`: `node --test tests\\creditos-abonos.*.test.js tests\\credito.model.test.js tests\\abono.model.test.js`.
 Las pruebas con MySQL solo se ejecutan si `RUN_DB_INTEGRATION=1` y el usuario

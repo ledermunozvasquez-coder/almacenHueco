@@ -79,6 +79,10 @@ const SPECS = [
       }],
       ['Éxito - Detalle del rol creado', 'GET', '/roles/{{idRolNuevo}}', { esperado: 200 }],
       ['Éxito - Editar rol', 'PUT', '/roles/{{idRolNuevo}}', { body: { descripcion: 'Consulta y auditoría' }, esperado: 200 }],
+      ['Éxito - Inactivar rol sin usuarios', 'PATCH', '/roles/{{idRolNuevo}}/estado', { body: { estado: 'inactivo' }, esperado: 200 }],
+      ['Éxito - Activar rol', 'PATCH', '/roles/{{idRolNuevo}}/estado', { body: { estado: 'activo' }, esperado: 200 }],
+      ['Error 409 - Inactivar un rol base', 'PATCH', '/roles/1/estado', { body: { estado: 'inactivo' }, esperado: 409, codigo: 'ROL_BASE' }],
+      ['Error 422 - Estado de rol inválido', 'PATCH', '/roles/{{idRolNuevo}}/estado', { body: { estado: 'borrado' }, esperado: 422, codigo: 'VALIDACION_FALLIDA' }],
       ['Error 422 - Crear rol con nombre corto', 'POST', '/roles', {
         body: { nombre: 'A', descripcion: 'x', permisos: [] }, esperado: 422, codigo: 'VALIDACION_FALLIDA',
       }],
@@ -316,6 +320,8 @@ const SPECS = [
       ['Éxito - Detalle de crédito', 'GET', '/creditos/1', { esperado: 200 }],
       ['Éxito - Listar abonos', 'GET', '/abonos?page=1&limit=10', { esperado: 200 }],
       ['Éxito - Créditos por vencer', 'GET', '/creditos/por-vencer?dias=30', { esperado: 200 }],
+      ['Éxito - Registrar recordatorio de pago', 'POST', '/creditos/1/recordatorio', { esperado: 201 }],
+      ['Error 404 - Recordatorio de crédito inexistente', 'POST', '/creditos/999999/recordatorio', { esperado: 404 }],
       ['Error 422 - Cuotas fuera de rango', 'POST', '/creditos', {
         body: { id_cliente: 3, cupo_maximo: 500000, dia_pago: 15, fecha_inicio: HOY, cuotas: 50, condiciones: 'x' },
         esperado: 422, codigo: 'VALIDACION_FALLIDA',
@@ -502,7 +508,7 @@ const carpetas = SPECS.map((spec) => ({
 const descripcion = [
   'Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.',
   'Cada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.',
-  'Ejecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, migraciones 001-013 y seed.sql, en ese orden.',
+  'Ejecutar en orden (Newman): npm run test:api. Requiere una base creada con schema.sql y seed.sql, en ese orden.',
   'Generada por scripts/generar-postman.js; no editar a mano.',
 ].join('\n');
 

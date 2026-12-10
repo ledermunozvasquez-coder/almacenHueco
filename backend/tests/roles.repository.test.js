@@ -27,8 +27,9 @@ test('listarRoles busca por nombre o descripción y pagina con parámetros SQL',
   }, connection);
 
   assert.equal(resultado.data[0].nombre, 'Vendedor');
-  assert.deepEqual(llamadas[0].parametros, ['%vend%', 10, 0]);
-  assert.deepEqual(llamadas[1].parametros, ['%vend%']);
+  assert.deepEqual(llamadas[0].parametros, ['%vend%', '%vend%', 10, 0]);
+  assert.deepEqual(llamadas[1].parametros, ['%vend%', '%vend%']);
+  assert.match(llamadas[0].sql, /descripcion LIKE \?/);
   assert.match(llamadas[0].sql, /nombre LIKE \?/);
 });
 
@@ -122,8 +123,8 @@ test('tienePermiso comprueba permiso asignado a usuario activo con parámetros',
   assert.deepEqual(llamada.parametros, [8, 'Gestionar Compras']);
   assert.match(llamada.sql, /u\.estado = 1/);
   assert.doesNotMatch(llamada.sql, /r\.nombre =/);
-  assert.doesNotMatch(llamada.sql, /r\.estado/);
-  assert.doesNotMatch(llamada.sql, /p\.estado/);
+  assert.match(llamada.sql, /r\.estado = 'activo'/);
+  assert.match(llamada.sql, /p\.estado = 'activo'/);
 });
 
 test('tieneRol limita acceso a roles permitidos mediante parámetros', async () => {
@@ -139,7 +140,7 @@ test('tieneRol limita acceso a roles permitidos mediante parámetros', async () 
   assert.deepEqual(llamada.parametros, [8, 'Administrador', 'Vendedor']);
   assert.match(llamada.sql, /r\.nombre IN \(\?, \?\)/);
   assert.match(llamada.sql, /u\.estado = 1/);
-  assert.doesNotMatch(llamada.sql, /r\.estado/);
+  assert.match(llamada.sql, /r\.estado = 'activo'/);
   assert.equal(await repository.tieneRol(8, [], connection), false);
 });
 
