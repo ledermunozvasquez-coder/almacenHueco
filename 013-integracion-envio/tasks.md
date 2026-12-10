@@ -1,7 +1,6 @@
 # Tareas — Spec 013: Cotizacion de envios y geocodificacion
 
-**Estado:** implementacion de codigo parcial; integracion real y persistencia
-MySQL pendientes.
+**Estado:** implementado y verificado en vivo.
 
 ## HU-89 — Geocodificar una direccion
 
@@ -13,11 +12,10 @@ MySQL pendientes.
 ## HU-90 — Cotizar un envio
 
 - [x] Ruta `GET /envio/cotizar`.
-- [x] Geocodificar origen/destino y consultar OpenRouteService.
+- [x] Geocodificar origen/destino y consultar OSRM.
 - [x] Calcular costo usando parametros configurados y cache.
-- [ ] Configurar `OPENROUTESERVICE_API_KEY` en el entorno local y verificar
-  respuesta real; la clave no esta en repo ni en Postman.
-- [x] Sin configuracion ORS, estimar con Haversine e identificarlo en la respuesta (`proveedor_ruta`, `aviso`).
+- [x] Reemplazar OpenRouteService por OSRM (sin clave) y verificar una respuesta real.
+- [x] Con `RUTAS_PROVEEDOR=haversine`, estimar con Haversine e identificarlo en la respuesta (`proveedor_ruta`, `aviso`).
 
 ## HU-91 — Asociar cotizacion a pedido
 
@@ -38,8 +36,8 @@ MySQL pendientes.
 
 - [x] Documentar variables, timeout, cache y manejo de errores.
 - [x] Pruebas unitarias con mocks; no se presentan como llamadas reales.
-- [ ] Configurar y probar Nominatim/ORS reales con clave ORS.
-- [ ] No declarar la integracion completa hasta adjuntar evidencia real.
+- [x] Probar Nominatim y OSRM reales. (verificado 2026-12-10)
+- [x] Adjuntar evidencia real en `backend/docs/evidencias/envio-spec013.txt`.
 
 ## Frontend (UI)
 

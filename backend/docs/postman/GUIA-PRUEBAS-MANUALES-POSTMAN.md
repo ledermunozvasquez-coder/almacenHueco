@@ -906,7 +906,7 @@ Rol: **Administrador** con «Gestionar Ventas». Todas son GET sin cuerpo.
 
 ## 15. Envíos — API externa, Spec 013 (4 endpoints)
 
-Roles: Administrador y Vendedor. Usa Nominatim (sin clave) y OpenRouteService si existe `OPENROUTESERVICE_API_KEY`. Sin esa clave, la distancia se estima en línea recta y la respuesta trae `proveedor_ruta: "haversine"` y un `aviso`.
+Roles: Administrador y Vendedor. Usa Nominatim y OSRM; ninguno requiere clave. La respuesta trae `ruta.proveedor: "osrm"`.
 
 | # | Método | Ruta | Esperado |
 |---|---|---|---|

@@ -68,8 +68,8 @@ const entorno = Object.freeze({
   externalApiBaseUrl: leerTexto('EXTERNAL_API_BASE_URL', 'https://nominatim.openstreetmap.org'),
   externalApiTimeoutMs: leerEntero('EXTERNAL_API_TIMEOUT_MS', 10000, 1000, 120000),
   externalApiCacheTtlMs: leerEntero('EXTERNAL_API_CACHE_TTL_MS', 3600000, 60000, 86400000),
-  openrouteserviceApiUrl: leerTexto('OPENROUTESERVICE_API_URL', 'https://api.openrouteservice.org'),
-  openrouteserviceApiKey: process.env.OPENROUTESERVICE_API_KEY || '',
+  rutasProveedor: leerTexto('RUTAS_PROVEEDOR', 'osrm'),
+  osrmApiUrl: leerTexto('OSRM_API_URL', 'https://router.project-osrm.org'),
   fleteBaseFija: leerEntero('FLETE_BASE_FIJA', 5000, 0, 100000),
   fleteCostoPorKm: leerEntero('FLETE_COSTO_POR_KM', 1200, 0, 100000),
 });

@@ -2,28 +2,27 @@
 
 **Rama:** `013-integracion-envio`
 **Fuente:** Spec adicional; el SRS v1.0 disponible deja envios fuera de alcance.
-**Estado:** rutas y cliente HTTP implementados; uso real de ORS y persistencia
-MySQL no verificados.
+**Estado:** implementado y verificado en vivo con Nominatim, OSRM y MySQL.
 
 ## Alcance implementado
 
 - Geocodificar con Nominatim, cache y timeout configurable.
-- Cotizar distancia, tiempo y costo mediante OpenRouteService.
+- Cotizar distancia, tiempo y costo mediante OSRM.
 - Persistir y listar el historial de cotizaciones y asociar una nueva cotizacion
   al pedido.
 - Manejar errores de validacion, timeout y disponibilidad externa sin exponer
   credenciales.
 
-Nominatim puede usarse sin API key. OpenRouteService requiere
-`OPENROUTESERVICE_API_KEY`; sin clave el codigo estima la distancia con
-Haversine e identifica la respuesta (`proveedor_ruta: "haversine"`, `aviso`).
+Ni Nominatim ni OSRM requieren API key. OSRM reemplaza a OpenRouteService (ver
+Clarifications). Con `RUTAS_PROVEEDOR=haversine` se estima la distancia en linea
+recta sin consultar el servicio de rutas.
 
 ## Rutas reales
 
 | Metodo | Ruta | Comportamiento |
 |---|---|---|
 | `GET` | `/api/v1/envio/geocodificar?direccion=` | Geocodificar con Nominatim. |
-| `GET` | `/api/v1/envio/cotizar?origen=&destino=` | Consultar Nominatim y calcular ruta con ORS; requiere clave. |
+| `GET` | `/api/v1/envio/cotizar?origen=&destino=` | Consultar Nominatim y calcular la ruta con OSRM. |
 | `POST` | `/api/v1/pedidos/:id/cotizacion` | Calcular y guardar cotizacion asociada al pedido. Ruta adicional respecto a la tabla sugerida por la Spec. |
 | `GET` | `/api/v1/envio/cotizaciones?page&limit` | Leer historial; requiere migracion 008 aplicada. |
 
@@ -38,14 +37,11 @@ cotizacion.
 | `EXTERNAL_API_BASE_URL` | URL base de Nominatim. |
 | `EXTERNAL_API_TIMEOUT_MS` | Timeout de llamadas externas. |
 | `EXTERNAL_API_CACHE_TTL_MS` | TTL de cache de geocodificacion/cotizacion. |
-| `OPENROUTESERVICE_API_URL` | URL base de ORS. |
-| `OPENROUTESERVICE_API_KEY` | Clave requerida para consultar rutas reales; definir solo en `.env` local/secret store. |
+| `OSRM_API_URL` | URL base de OSRM. |
+| `RUTAS_PROVEEDOR` | `osrm` (por defecto) o `haversine`. |
 | `FLETE_BASE_FIJA` | Componente fijo del calculo del flete. |
 | `FLETE_COSTO_POR_KM` | Componente por kilometro. |
 
-No pegar la clave en Postman, documentacion versionada ni respuestas API. Si no
-hay clave, documentar la configuracion necesaria y dejar pendiente la prueba
-real; no simular el resultado.
 
 ## Esquema
 
@@ -56,10 +52,9 @@ La carpeta `database/migraciones/` es legada y no se usa en la secuencia oficial
 
 ## Verificacion
 
-Hay pruebas unitarias con mocks de red y pruebas de rutas; no equivalen a una
-llamada real. No se ha confirmado la clave ORS ni ejecutado el historial contra
-MySQL. La prueba real queda pendiente hasta configurar la clave y una base
-aislada migrada.
+Pruebas unitarias con mocks de red, pruebas de rutas y una prueba en vivo del
+2026-12-10 (cotizacion, cache, asociacion a pedido e historial en MySQL):
+`backend/docs/evidencias/envio-spec013.txt`.
 
 ## Frontend (Atomic Design, vanilla)
 

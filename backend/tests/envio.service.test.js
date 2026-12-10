@@ -6,8 +6,7 @@ const ErrorAplicacion = require('../src/utils/error-aplicacion');
 process.env.EXTERNAL_API_BASE_URL = 'http://127.0.0.1:0';
 process.env.EXTERNAL_API_TIMEOUT_MS = '5000';
 process.env.EXTERNAL_API_CACHE_TTL_MS = '60000';
-process.env.OPENROUTESERVICE_API_URL = 'http://127.0.0.1:0';
-process.env.OPENROUTESERVICE_API_KEY = '';
+process.env.OSRM_API_URL = 'http://127.0.0.1:0';
 process.env.FLETE_BASE_FIJA = '5000';
 process.env.FLETE_COSTO_POR_KM = '1200';
 
@@ -32,13 +31,13 @@ test('calcularCostoFlete: base fija + distancia por km', () => {
   assert.equal(calcularCostoFlete(5.5), 5000 + 5.5 * 1200);
 });
 
-test('calcularRuta usa Haversine cuando no existe una clave', async () => {
+test('calcularRuta usa Haversine cuando el servicio de rutas está desactivado', async () => {
   const ruta = await calcularRuta(
     6.2518,
     -75.5636,
     6.2019,
     -75.5718,
-    { apiKey: '' }
+    { proveedor: 'haversine' }
   );
   assert.equal(ruta.proveedor, 'haversine');
   assert.ok(ruta.distancia_km > 0);
@@ -221,7 +220,6 @@ test('registra la cotización calculada con el id del pedido', async () => {
 
 test('cotizar usa distancias y duraciones devueltas por los proveedores', async () => {
   const servicio = crearServicioEnvio({
-    openrouteserviceApiKey: 'test-route-key',
     peticionNominatim: async (path) => {
       const direccion = new URL(path, 'https://nominatim.test').searchParams.get('q');
       return {
@@ -233,21 +231,15 @@ test('cotizar usa distancias y duraciones devueltas por los proveedores', async 
         }],
       };
     },
-    peticionHttp: async (modulo, path, opciones) => {
-      assert.equal(modulo, 'openrouteservice');
-      const url = new URL(path, 'https://ors.test');
-      assert.equal(url.pathname, '/v2/directions/driving-car');
-      assert.equal(url.searchParams.get('start'), '-75.56,6.25');
-      assert.equal(url.searchParams.get('end'), '-75.56,6.2');
-      assert.equal(opciones.headers.Accept, 'application/geo+json');
-      assert.equal(opciones.headers.Authorization, 'test-route-key');
+    peticionHttp: async (modulo, path) => {
+      assert.equal(modulo, 'osrm');
+      const url = new URL(path, 'https://osrm.test');
+      assert.equal(url.pathname, '/route/v1/driving/-75.56,6.25;-75.56,6.2');
       return {
         status: 200,
         cuerpo: {
-          features: [{
-            properties: { segments: [{ distance: 7500, duration: 1800 }] },
-            geometry: { type: 'LineString', coordinates: [] },
-          }],
+          code: 'Ok',
+          routes: [{ distance: 7500, duration: 1800, geometry: { type: 'LineString', coordinates: [] } }],
         },
       };
     },
@@ -260,5 +252,20 @@ test('cotizar usa distancias y duraciones devueltas por los proveedores', async 
   assert.equal(resultado.distancia_km, 7.5);
   assert.equal(resultado.tiempo_min, 30);
   assert.equal(resultado.costo_flete, 14000);
-  assert.equal(resultado.proveedor_ruta, 'openrouteservice');
+  assert.equal(resultado.proveedor_ruta, 'osrm');
+});
+
+test('calcularRuta traduce los errores de OSRM', async () => {
+  const casos = [
+    [{ status: 429, cuerpo: null }, 503, 'OSRM_LIMITE_SOLICITUDES'],
+    [{ status: 400, cuerpo: { code: 'NoRoute' } }, 404, 'RUTA_NO_DISPONIBLE'],
+    [{ status: 200, cuerpo: 'no es json' }, 502, 'API_EXTERNA_NO_DISPONIBLE'],
+  ];
+  for (const [respuesta, statusCode, code] of casos) {
+    cache.clear();
+    await assert.rejects(
+      calcularRuta(6.25, -75.56, 6.2, -75.57, { peticionHttp: async () => respuesta }),
+      { statusCode, code }
+    );
+  }
 });

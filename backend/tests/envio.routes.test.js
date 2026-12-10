@@ -52,7 +52,7 @@ function crearServicioFalso() {
           origen: { latitud: 6.2518, longitud: -75.5636 },
           destino: { latitud: 6.2019, longitud: -75.5718 },
         },
-        ruta: { distancia_km: 5.5, tiempo_min: 10, proveedor: 'openrouteservice', desde_cache: false },
+        ruta: { distancia_km: 5.5, tiempo_min: 10, proveedor: 'osrm', desde_cache: false },
         costo_flete: 11600,
         moneda: 'COP',
         aviso: null,
@@ -260,7 +260,7 @@ test('rutas reales guardan cotización calculada y limitan pedido al vendedor as
         distancia_km: 7.5,
         tiempo_min: 30,
         costo_flete: 14000,
-        proveedor_ruta: 'openrouteservice',
+        proveedor_ruta: 'osrm',
       };
     },
     async registrarCotizacion(datos) {
