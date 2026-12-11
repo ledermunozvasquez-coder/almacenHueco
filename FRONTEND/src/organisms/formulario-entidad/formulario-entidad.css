@@ -1,0 +1,42 @@
+/* Fashion Core — organisms/formulario-entidad */
+.o-entity-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--ds-space-4);
+}
+
+.o-entity-form__grid .o-entity-form__completo {
+  grid-column: 1 / -1;
+}
+
+.o-entity-form__lineas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-4);
+}
+
+.o-entity-form__linea {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: var(--ds-space-2);
+  align-items: end;
+}
+
+.o-entity-form__linea .molecule-form-field {
+  margin-bottom: 0;
+}
+
+.o-entity-form__casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: #d1d5db;
+}
+
+@media (max-width: 767px) {
+  .o-entity-form__grid,
+  .o-entity-form__linea {
+    grid-template-columns: 1fr;
+  }
+}

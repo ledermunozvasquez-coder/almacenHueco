@@ -1,0 +1,17 @@
+/* Vista perfil (spec 002) */
+.p-perfil__rejilla {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) 2fr;
+  gap: var(--ds-space-6);
+  align-items: start;
+}
+
+.p-perfil .o-entity-card .o-entity-card__title {
+  margin-bottom: var(--ds-space-4);
+}
+
+@media (max-width: 1023px) {
+  .p-perfil__rejilla {
+    grid-template-columns: 1fr;
+  }
+}

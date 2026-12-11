@@ -1,0 +1,4 @@
+/* Vista créditos y abonos (spec 010) */
+.p-creditos .o-filters {
+  margin-bottom: var(--ds-space-4);
+}

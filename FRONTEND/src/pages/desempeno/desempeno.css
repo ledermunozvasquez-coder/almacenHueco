@@ -1,0 +1,11 @@
+/* Vista panel de desempeño (spec 012) */
+.p-desempeno .o-filters {
+  margin-bottom: var(--ds-space-4);
+}
+
+.p-desempeno__barra {
+  width: 100%;
+  min-width: 120px;
+  height: 0.75rem;
+  accent-color: #f59e0b;
+}

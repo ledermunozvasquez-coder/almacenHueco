@@ -1,0 +1,97 @@
+/* Fashion Core — templates/autenticacion (estilos extraídos del sistema de diseño) */
+
+.t-auth-layout {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--ds-color-bg-body) 0%, var(--ds-color-bg-surface) 100%);
+  padding: var(--ds-space-4);
+}
+
+.t-auth__card {
+  background-color: var(--ds-color-bg-card);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  width: 100%;
+  max-width: 420px;
+  padding: var(--ds-space-8);
+  box-shadow: var(--ds-shadow-lg);
+}
+
+.t-auth__header {
+  text-align: center;
+  margin-bottom: var(--ds-space-8);
+}
+
+.t-auth__logo {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--ds-color-brand), var(--ds-color-accent));
+  border-radius: var(--ds-radius);
+  margin: 0 auto var(--ds-space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ds-font-size-xl);
+  color: #ffffff;
+}
+
+.t-auth__title {
+  font-size: var(--ds-font-size-2xl);
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-text-primary);
+  margin-bottom: var(--ds-space-2);
+}
+
+.t-auth__subtitle {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-secondary);
+}
+
+.t-auth__divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: var(--ds-space-6) 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.t-auth__divider::before,
+.t-auth__divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid var(--ds-color-border);
+}
+
+.t-auth__divider::before { margin-right: var(--ds-space-3); }
+
+.t-auth__divider::after { margin-left: var(--ds-space-3); }
+
+.t-auth__footer {
+  text-align: center;
+  margin-top: var(--ds-space-6);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-secondary);
+}
+
+.t-auth__footer a {
+  color: var(--ds-color-brand);
+  font-weight: var(--ds-font-weight-medium);
+  transition: color var(--ds-transition-fast);
+}
+
+.t-auth__footer a:hover {
+  color: var(--ds-color-brand-hover);
+}
+
+/* Legibilidad sobre la tarjeta oscura */
+.t-auth__card .t-auth__title { color: #ffffff; }
+.t-auth__card .t-auth__subtitle,
+.t-auth__card .atom-label,
+.t-auth__card .o-entity-form__casilla { color: #d1d5db; }
+.t-auth__card--ancha { max-width: 720px; }
+.t-auth__footer { color: #d1d5db; }
+.t-auth__logo-imagen { max-width: 220px; margin: 0 auto var(--ds-space-4); display: block; }
