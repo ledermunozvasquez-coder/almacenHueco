@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créditos y abonos · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="creditos.css">
+  <script type="module" src="creditos.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/panel/panel.html"></div>
+
+  <!-- Spec 010 · contenido de la vista (se clona dentro del slot de la plantilla) -->
+  <template id="contenido-pagina">
+    <div class="p-creditos">
+      <header class="o-page-header o-list-actions">
+        <div class="o-list-actions__left">
+          <div>
+            <h1 class="o-page-header__title">Créditos y abonos</h1>
+            <p class="o-page-header__subtitle">Spec 010 · Cupos de crédito, abonos a pedidos y su verificación</p>
+          </div>
+        </div>
+        <div class="o-list-actions__right">
+          <button class="atom-button atom-button--secondary" type="button" data-accion="abonar">Registrar abono</button>
+          <button class="atom-button atom-button--primary" type="button" data-accion="nuevo" data-roles="Administrador">Nuevo crédito</button>
+        </div>
+      </header>
+      <section class="t-panel__seccion" data-roles="Administrador,Vendedor">
+      <h3 class="t-panel__seccion-titulo">Cartera por vencer (30 días)</h3>
+      <section class="o-data-table" data-tabla-cartera>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>No hay cartera por vencer en los próximos 30 días.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Crédito</th><th class="o-data-table__th" scope="col">Cliente</th><th class="o-data-table__th" scope="col">Saldo pendiente</th><th class="o-data-table__th" scope="col">Próximo pago</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+      </section>
+      </section>
+      <section class="t-panel__seccion">
+        <h2 class="t-panel__seccion-titulo">Créditos</h2>
+      <form class="o-filters" role="search" data-filtros>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-cred-q">Buscar (cliente, código)</label>
+          <input class="atom-input" id="filtro-cred-q" name="q" type="search" maxlength="100">
+        </div>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-cred-estado">Estado</label>
+          <select class="atom-select" id="filtro-cred-estado" name="estado"><option value="">Todos</option><option value="habilitado">Habilitado</option><option value="vencido">Vencido</option><option value="finalizado">Finalizado</option><option value="anulado">Anulado</option></select>
+        </div>
+        <button class="atom-button atom-button--secondary" type="submit">Filtrar</button>
+        <button class="atom-button atom-button--ghost" type="reset">Limpiar</button>
+      </form>
+      <section class="o-data-table" data-tabla>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>No hay registros que coincidan con la búsqueda.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Código</th><th class="o-data-table__th" scope="col">Cliente</th><th class="o-data-table__th" scope="col">Cupo máximo</th><th class="o-data-table__th" scope="col">Cupo disponible</th><th class="o-data-table__th" scope="col">Saldo pendiente</th><th class="o-data-table__th" scope="col">Día de pago</th><th class="o-data-table__th" scope="col">Estado</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+        <nav class="molecule-pagination" aria-label="Paginación" data-paginacion hidden>
+          <button class="molecule-pagination__button" type="button" data-pagina="anterior">Anterior</button>
+          <span class="molecule-pagination__ellipsis" data-pagina-texto aria-live="polite"></span>
+          <button class="molecule-pagination__button" type="button" data-pagina="siguiente">Siguiente</button>
+        </nav>
+      </section>
+      </section>
+      <section class="t-panel__seccion">
+        <h2 class="t-panel__seccion-titulo">Abonos</h2>
+      <form class="o-filters" role="search" data-filtros-abonos>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-cred-q">Buscar (código, pedido)</label>
+          <input class="atom-input" id="filtro-cred-q" name="q" type="search" maxlength="100">
+        </div>
+        <div class="o-filters__group">
+          <label class="o-filters__label" for="filtro-cred-estado">Estado</label>
+          <select class="atom-select" id="filtro-cred-estado" name="estado"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option><option value="anulado">Anulado</option></select>
+        </div>
+        <button class="atom-button atom-button--secondary" type="submit">Filtrar</button>
+        <button class="atom-button atom-button--ghost" type="reset">Limpiar</button>
+      </form>
+      <section class="o-data-table" data-tabla-abonos>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>No hay registros que coincidan con la búsqueda.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Código</th><th class="o-data-table__th" scope="col">Pedido</th><th class="o-data-table__th" scope="col">Cliente</th><th class="o-data-table__th" scope="col">Fecha</th><th class="o-data-table__th" scope="col">Método</th><th class="o-data-table__th" scope="col">Monto</th><th class="o-data-table__th" scope="col">Estado</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+        <nav class="molecule-pagination" aria-label="Paginación" data-paginacion hidden>
+          <button class="molecule-pagination__button" type="button" data-pagina="anterior">Anterior</button>
+          <span class="molecule-pagination__ellipsis" data-pagina-texto aria-live="polite"></span>
+          <button class="molecule-pagination__button" type="button" data-pagina="siguiente">Siguiente</button>
+        </nav>
+      </section>
+      </section>
+    </div>
+  </template>
+
+  <template id="plantilla-opcion"><option></option></template>
+  <template id="plantilla-fila">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="codigo"></span></td>
+      <td class="o-data-table__td"><span data-campo="cliente"></span></td>
+      <td class="o-data-table__td"><span data-campo="cupo_maximo" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="cupo_disponible" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="saldo_pendiente" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="dia_pago"></span></td>
+      <td class="o-data-table__td"><span data-campo="estado" data-formato="estado"></span></td>
+      <td class="o-data-table__td"><div class="molecule-action-group"><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="ver" data-roles="Administrador,Vendedor">Ver detalle</button><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="estado" data-roles="Administrador">Cambiar estado</button><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="anular" data-roles="Administrador">Anular</button></div></td>
+    </tr>
+  </template>
+  <template id="plantilla-abono">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="codigo"></span></td>
+      <td class="o-data-table__td"><span data-campo="codigo_pedido"></span></td>
+      <td class="o-data-table__td"><span data-campo="cliente"></span></td>
+      <td class="o-data-table__td"><span data-campo="fecha" data-formato="fecha"></span></td>
+      <td class="o-data-table__td"><span data-campo="metodo_pago"></span></td>
+      <td class="o-data-table__td"><span data-campo="monto" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="estado" data-formato="estado"></span></td>
+      <td class="o-data-table__td"><div class="molecule-action-group"><button class="atom-button atom-button--success atom-button--sm" type="button" data-accion="aprobar" data-roles="Administrador">Aprobar</button><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="rechazar" data-roles="Administrador">Rechazar</button><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="ver">Ver detalle</button><button class="atom-button atom-button--ghost atom-button--sm" type="button" data-accion="pdf">PDF</button><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="anular" data-roles="Administrador">Anular</button></div></td>
+    </tr>
+  </template>
+
+  <dialog class="o-modal__panel o-modal__panel--ancho" id="dialogo-credito" aria-labelledby="dialogo-credito-titulo">
+    <form data-formulario novalidate>
+      <header class="o-modal__header">
+        <h2 class="o-modal__title" id="dialogo-credito-titulo" data-formulario-titulo>Nuevo crédito</h2>
+        <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+      </header>
+      <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+        <div class="o-entity-form__grid">
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-id-cliente">Cliente</label>
+          <select class="atom-select" id="cred-id-cliente" name="id_cliente" required data-tipo="entero"><option value="">Seleccione…</option></select>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-cupo-maximo">Cupo máximo</label>
+          <input class="atom-input" id="cred-cupo-maximo" name="cupo_maximo" type="number" required min="0" step="1000" data-tipo="numero">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-fecha-inicio">Fecha de inicio</label>
+          <input class="atom-input" id="cred-fecha-inicio" name="fecha_inicio" type="date" required>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-dia-pago">Día de pago (1 a 28)</label>
+          <input class="atom-input" id="cred-dia-pago" name="dia_pago" type="number" required min="1" max="28" data-tipo="entero">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-cuotas">Número de cuotas (1 a 24)</label>
+          <input class="atom-input" id="cred-cuotas" name="cuotas" type="number" required min="1" max="24" data-tipo="entero">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="cred-condiciones">Condiciones</label>
+          <textarea class="atom-textarea" id="cred-condiciones" name="condiciones" rows="3" required maxlength="500"></textarea>
+          <small class="molecule-form-field__help">Sin intereses de mora en esta versión (ver Clarifications de la spec 010).</small>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        </div>
+      </div>
+      <footer class="o-modal__footer">
+        <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+        <button class="atom-button atom-button--primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="o-modal__panel" id="dialogo-estado" aria-labelledby="dialogo-estado-titulo">
+    <form data-formulario novalidate>
+      <header class="o-modal__header">
+        <h2 class="o-modal__title" id="dialogo-estado-titulo" data-formulario-titulo>Cambiar estado del crédito</h2>
+        <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+      </header>
+      <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+        <div class="o-entity-form__grid">
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="cred-estado">Nuevo estado</label>
+          <select class="atom-select" id="cred-estado" name="estado" required><option value="habilitado">Habilitado</option><option value="vencido">Vencido</option><option value="finalizado">Finalizado</option></select>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        </div>
+      </div>
+      <footer class="o-modal__footer">
+        <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+        <button class="atom-button atom-button--primary" type="submit">Cambiar estado</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="o-modal__panel" id="dialogo-abono" aria-labelledby="dialogo-abono-titulo">
+    <form data-formulario novalidate>
+      <header class="o-modal__header">
+        <h2 class="o-modal__title" id="dialogo-abono-titulo" data-formulario-titulo>Registrar abono</h2>
+        <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+      </header>
+      <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+        <div class="o-entity-form__grid">
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-id-pedido">Número (id) del pedido</label>
+          <input class="atom-input" id="cred-id-pedido" name="id_pedido" type="number" required min="1" step="1">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-metodo-pago">Método de pago</label>
+          <select class="atom-select" id="cred-metodo-pago" name="metodo_pago" required><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-monto">Monto</label>
+          <input class="atom-input" id="cred-monto" name="monto" type="number" required min="1" step="0.01" data-tipo="numero">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="cred-soporte-url">URL del soporte de pago</label>
+          <input class="atom-input" id="cred-soporte-url" name="soporte_url" type="url" maxlength="255">
+          <small class="molecule-form-field__help">Obligatorio para transferencias.</small>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="cred-nota-credito">Nota</label>
+          <input class="atom-input" id="cred-nota-credito" name="nota_credito" type="text" maxlength="100">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        </div>
+      </div>
+      <footer class="o-modal__footer">
+        <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+        <button class="atom-button atom-button--primary" type="submit">Registrar abono</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="o-modal__panel o-modal__panel--ancho" id="dialogo-detalle-credito" aria-labelledby="dialogo-detalle-credito-titulo">
+    <header class="o-modal__header">
+      <h2 class="o-modal__title" id="dialogo-detalle-credito-titulo" data-formulario-titulo>Estado de cuenta</h2>
+      <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+    </header>
+    <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+      <dl class="o-entity-card__body" data-ficha>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Código</dt><dd class="o-entity-card__value"><span data-campo="codigo"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Cliente</dt><dd class="o-entity-card__value"><span data-campo="cliente"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Documento</dt><dd class="o-entity-card__value"><span data-campo="documento_cliente"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Cupo máximo</dt><dd class="o-entity-card__value"><span data-campo="cupo_maximo" data-formato="moneda"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Cupo disponible</dt><dd class="o-entity-card__value"><span data-campo="cupo_disponible" data-formato="moneda"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Saldo pendiente</dt><dd class="o-entity-card__value"><span data-campo="saldo_pendiente" data-formato="moneda"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Cuotas</dt><dd class="o-entity-card__value"><span data-campo="cuotas" data-formato="numero"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Día de pago</dt><dd class="o-entity-card__value"><span data-campo="dia_pago"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Inicio</dt><dd class="o-entity-card__value"><span data-campo="fecha_inicio" data-formato="fecha"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Condiciones</dt><dd class="o-entity-card__value"><span data-campo="condiciones"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Estado</dt><dd class="o-entity-card__value"><span data-campo="estado" data-formato="estado"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Motivo de anulación</dt><dd class="o-entity-card__value"><span data-campo="motivo_anulacion"></span></dd></div>
+      </dl>
+      <h3 class="t-panel__seccion-titulo">Abonos</h3>
+      <section class="o-data-table" data-tabla-credito-abonos>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>El crédito no tiene abonos.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Fecha</th><th class="o-data-table__th" scope="col">Método</th><th class="o-data-table__th" scope="col">Monto</th><th class="o-data-table__th" scope="col">Observaciones</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+      </section>
+      <h3 class="t-panel__seccion-titulo">Pedidos</h3>
+      <section class="o-data-table" data-tabla-credito-pedidos>
+        <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+        <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>El crédito no tiene pedidos.</div>
+        <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+        <div data-estado="datos" class="o-data-table__wrapper" hidden>
+          <table class="o-data-table__table">
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Pedido</th><th class="o-data-table__th" scope="col">Fecha</th><th class="o-data-table__th" scope="col">Total</th><th class="o-data-table__th" scope="col">Abonado</th><th class="o-data-table__th" scope="col">Estado</th></tr></thead>
+            <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <footer class="o-modal__footer"><button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cerrar</button></footer>
+  </dialog>
+
+  <dialog class="o-modal__panel o-modal__panel--ancho" id="dialogo-detalle-abono" aria-labelledby="dialogo-detalle-abono-titulo">
+    <header class="o-modal__header">
+      <h2 class="o-modal__title" id="dialogo-detalle-abono-titulo" data-formulario-titulo>Detalle del abono</h2>
+      <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+    </header>
+    <div class="o-modal__body">
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+      <dl class="o-entity-card__body" data-ficha>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Código</dt><dd class="o-entity-card__value"><span data-campo="codigo"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Pedido</dt><dd class="o-entity-card__value"><span data-campo="codigo_pedido"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Cliente</dt><dd class="o-entity-card__value"><span data-campo="cliente"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Fecha</dt><dd class="o-entity-card__value"><span data-campo="fecha" data-formato="fecha-hora"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Método de pago</dt><dd class="o-entity-card__value"><span data-campo="metodo_pago"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Monto</dt><dd class="o-entity-card__value"><span data-campo="monto" data-formato="moneda"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Estado</dt><dd class="o-entity-card__value"><span data-campo="estado" data-formato="estado"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Saldo del pedido</dt><dd class="o-entity-card__value"><span data-campo="saldo_pedido" data-formato="moneda"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Nota de crédito</dt><dd class="o-entity-card__value"><span data-campo="nota_credito"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Observaciones</dt><dd class="o-entity-card__value"><span data-campo="observaciones"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Motivo de anulación</dt><dd class="o-entity-card__value"><span data-campo="motivo_anulacion"></span></dd></div>
+      </dl>
+      <p data-bloque-soporte hidden><a data-campo="soporte_url" data-atributo="href" target="_blank" rel="noopener">Abrir soporte del pago</a></p>
+    </div>
+    <footer class="o-modal__footer"><button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cerrar</button></footer>
+  </dialog>
+  <template id="plantilla-cartera">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="codigo"></span></td>
+      <td class="o-data-table__td"><span data-campo="cliente"></span></td>
+      <td class="o-data-table__td"><span data-campo="saldo_pendiente" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="proxima_fecha_pago" data-formato="fecha"></span></td>
+    </tr>
+  </template>
+  <template id="plantilla-credito-abono">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="fecha" data-formato="fecha"></span></td>
+      <td class="o-data-table__td"><span data-campo="metodo_pago"></span></td>
+      <td class="o-data-table__td"><span data-campo="monto" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="observaciones"></span></td>
+    </tr>
+  </template>
+  <template id="plantilla-credito-pedido">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="codigo"></span></td>
+      <td class="o-data-table__td"><span data-campo="fecha_pedido" data-formato="fecha"></span></td>
+      <td class="o-data-table__td"><span data-campo="total" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="total_abonado" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="estado" data-formato="estado"></span></td>
+    </tr>
+  </template>
+</body>
+</html>
