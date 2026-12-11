@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="acceso.css">
+  <script type="module" src="registro.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/autenticacion/autenticacion.html"></div>
+  <!-- Spec 003 · Registro en línea de clientes (cuenta activa de inmediato, ver Clarifications de la spec) -->
+  <template id="contenido-pagina">
+    <div class="p-acceso p-acceso--ancha">
+      <header class="t-auth__header">
+        <h1 class="t-auth__title">Crear cuenta de cliente</h1>
+        <p class="t-auth__subtitle">Su cuenta queda activa al terminar el registro.</p>
+      </header>
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+      <form data-formulario-registro novalidate>
+        <div class="o-entity-form__grid">
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-nombre">Nombre</label>
+            <input class="atom-input" id="reg-nombre" name="nombre" minlength="2" maxlength="45" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-apellido">Apellido</label>
+            <input class="atom-input" id="reg-apellido" name="apellido" minlength="2" maxlength="45" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-tipo-documento">Tipo de documento</label>
+            <select class="atom-select" id="reg-tipo-documento" name="tipo_documento" required>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="NIT">NIT</option>
+              <option value="PAS">Pasaporte</option>
+            </select>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-documento">Documento</label>
+            <input class="atom-input" id="reg-documento" name="documento" minlength="5" maxlength="15" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-correo">Correo</label>
+            <input class="atom-input" id="reg-correo" name="correo" type="email" maxlength="100" autocomplete="email" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-celular">Celular</label>
+            <input class="atom-input" id="reg-celular" name="celular" inputmode="numeric" pattern="\d{10}" title="10 dígitos" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-direccion">Dirección</label>
+            <input class="atom-input" id="reg-direccion" name="direccion" minlength="2" maxlength="100" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-ciudad">Ciudad</label>
+            <input class="atom-input" id="reg-ciudad" name="ciudad" minlength="2" maxlength="100" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-contrasena">Contraseña</label>
+            <input class="atom-input" id="reg-contrasena" name="contrasena" type="password" autocomplete="new-password" minlength="8" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,72}" title="Mínimo 8 caracteres con mayúscula, minúscula y un signo" required>
+            <small class="molecule-form-field__help">Mínimo 8 caracteres, mayúscula, minúscula y un signo.</small>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field">
+            <label class="atom-label" for="reg-confirmar">Confirmar contraseña</label>
+            <input class="atom-input" id="reg-confirmar" name="confirmar_contrasena" type="password" autocomplete="new-password" required>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+          <div class="molecule-form-field o-entity-form__completo">
+            <label class="o-entity-form__casilla" for="reg-autorizacion">
+              <input id="reg-autorizacion" name="autorizacion_datos" type="checkbox" data-tipo="booleano" required>
+              Autorizo el tratamiento de mis datos personales (Ley 1581 de 2012).
+            </label>
+            <small class="molecule-form-field__error" data-error hidden></small>
+          </div>
+        </div>
+        <button class="atom-button atom-button--primary atom-button--full" type="submit">Crear cuenta</button>
+      </form>
+      <p class="t-auth__footer"><a href="login.html">Ya tengo cuenta: iniciar sesión</a></p>
+    </div>
+  </template>
+</body>
+</html>
