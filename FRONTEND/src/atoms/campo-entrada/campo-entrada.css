@@ -1,0 +1,78 @@
+/* Fashion Core — atoms/campo-entrada (estilos extraídos del sistema de diseño) */
+
+.atom-input {
+  width: 100%;
+  background-color: var(--ds-color-bg-input);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius);
+  color: var(--ds-color-text-primary);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  font-size: var(--ds-font-size-base);
+  transition: border-color var(--ds-transition-fast), box-shadow var(--ds-transition-fast);
+}
+
+.atom-input::placeholder {
+  color: var(--ds-color-text-muted);
+}
+
+.atom-input:focus {
+  outline: none;
+  border-color: var(--ds-color-brand);
+  box-shadow: 0 0 0 3px rgb(236 72 153 / 0.15);
+}
+
+.atom-input:disabled {
+  background-color: var(--ds-color-bg-surface);
+  color: var(--ds-color-text-muted);
+  cursor: not-allowed;
+}
+
+.atom-input--error {
+  border-color: var(--ds-color-danger);
+}
+
+.atom-input--error:focus {
+  box-shadow: 0 0 0 3px rgb(239 68 68 / 0.15);
+}
+
+.atom-select {
+  appearance: none;
+  width: 100%;
+  background-color: var(--ds-color-bg-input);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius);
+  color: var(--ds-color-text-primary);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  font-size: var(--ds-font-size-base);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23a3a3a3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--ds-space-4) center;
+  background-size: 16px;
+  padding-right: 2.5rem;
+  transition: border-color var(--ds-transition-fast);
+}
+
+.atom-select:focus {
+  outline: none;
+  border-color: var(--ds-color-brand);
+  box-shadow: 0 0 0 3px rgb(236 72 153 / 0.15);
+}
+
+.atom-textarea {
+  width: 100%;
+  background-color: var(--ds-color-bg-input);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius);
+  color: var(--ds-color-text-primary);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  font-size: var(--ds-font-size-base);
+  resize: vertical;
+  min-height: 100px;
+  transition: border-color var(--ds-transition-fast);
+}
+
+.atom-textarea:focus {
+  outline: none;
+  border-color: var(--ds-color-brand);
+  box-shadow: 0 0 0 3px rgb(236 72 153 / 0.15);
+}

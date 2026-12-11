@@ -1,0 +1,32 @@
+/* Fashion Core — molecules/campo-formulario (estilos extraídos del sistema de diseño) */
+
+.molecule-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin-bottom: var(--ds-space-4);
+}
+
+.molecule-form-field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin-bottom: 0;
+}
+
+.molecule-form-field__help {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
+}
+
+.molecule-form-field__error {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-danger);
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.molecule-form-field--error .atom-input,
+.molecule-form-field--error .atom-select,
+.molecule-form-field--error .atom-textarea {
+  border-color: var(--ds-color-danger);
+}

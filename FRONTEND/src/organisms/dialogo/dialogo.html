@@ -1,0 +1,30 @@
+<!-- Organismo: diálogo modal nativo (<dialog>). El contenido es HTML fijo de cada vista. -->
+<dialog class="o-modal__panel" id="dialogo-ejemplo" aria-labelledby="dialogo-ejemplo-titulo">
+  <header class="o-modal__header">
+    <h2 class="o-modal__title" id="dialogo-ejemplo-titulo">Título</h2>
+    <button class="o-modal__close" type="button" aria-label="Cerrar" data-cerrar-dialogo>×</button>
+  </header>
+  <div class="o-modal__body">Contenido</div>
+  <footer class="o-modal__footer">
+    <button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cancelar</button>
+    <button class="atom-button atom-button--primary" type="submit">Guardar</button>
+  </footer>
+</dialog>
+
+<!-- Diálogo de confirmación compartido (vive en templates/panel/panel.html). -->
+<dialog class="o-modal__panel" id="dialogo-confirmacion" aria-labelledby="confirmacion-titulo">
+  <form method="dialog" data-formulario-confirmacion>
+    <header class="o-modal__header"><h2 class="o-modal__title" id="confirmacion-titulo" data-confirmacion-titulo>Confirmar</h2></header>
+    <div class="o-modal__body">
+      <p data-confirmacion-mensaje></p>
+      <div class="molecule-form-field" data-confirmacion-motivo hidden>
+        <label class="atom-label" for="confirmacion-motivo">Motivo</label>
+        <textarea class="atom-textarea" id="confirmacion-motivo" name="motivo" rows="3" minlength="2" maxlength="200"></textarea>
+      </div>
+    </div>
+    <footer class="o-modal__footer">
+      <button class="atom-button atom-button--ghost" type="submit" value="cancelar">Cancelar</button>
+      <button class="atom-button atom-button--danger" type="submit" value="confirmar" data-confirmacion-boton>Confirmar</button>
+    </footer>
+  </form>
+</dialog>
