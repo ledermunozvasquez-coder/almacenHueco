@@ -1,0 +1,12 @@
+/* Vista roles — ajustes propios de la página (el resto viene de los componentes). */
+.p-roles .o-filters {
+  margin-bottom: var(--ds-space-4);
+}
+
+.p-roles__permisos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--ds-space-2);
+  max-height: 320px;
+  overflow-y: auto;
+}

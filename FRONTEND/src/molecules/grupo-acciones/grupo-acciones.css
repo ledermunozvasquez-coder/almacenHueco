@@ -1,0 +1,7 @@
+/* Fashion Core — molecules/grupo-acciones (estilos extraídos del sistema de diseño) */
+
+.molecule-action-group {
+  display: flex;
+  gap: var(--ds-space-2);
+  flex-wrap: wrap;
+}

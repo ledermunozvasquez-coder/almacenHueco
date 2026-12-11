@@ -1,0 +1,84 @@
+/* Fashion Core — organisms/tabla-datos (estilos extraídos del sistema de diseño) */
+
+.o-data-table {
+  width: 100%;
+  background-color: var(--ds-color-bg-card);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-lg);
+  overflow: hidden;
+}
+
+.o-data-table__wrapper {
+  overflow-x: auto;
+  color-scheme: dark;
+}
+
+.o-data-table__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.o-data-table__thead {
+  background-color: var(--ds-color-bg-surface);
+}
+
+.o-data-table__th {
+  padding: var(--ds-space-4);
+  text-align: left;
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-color-text-muted);
+  border-bottom: 1px solid var(--ds-color-border);
+}
+
+.o-data-table__td {
+  padding: var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-color-border);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-primary);
+  vertical-align: top;
+}
+
+.o-data-table__tbody tr:last-child .o-data-table__td {
+  border-bottom: none;
+}
+
+.o-data-table__tbody tr:hover .o-data-table__td {
+  background-color: var(--ds-color-bg-hover);
+}
+
+.o-data-table [data-estado="cargando"],
+.o-data-table [data-estado="vacio"],
+.o-data-table [data-estado="error"] {
+  margin: var(--ds-space-4);
+}
+
+.o-data-table .molecule-pagination {
+  padding: var(--ds-space-3);
+  border-top: 1px solid var(--ds-color-border);
+}
+
+.o-data-table__td .molecule-action-group {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+  .o-data-table__wrapper {
+    overflow-x: auto;
+  }
+
+  .o-data-table__table {
+    min-width: 640px;
+  }
+
+  /* Las tablas con acciones necesitan más ancho para no apilar un botón por línea. */
+  .o-data-table__table:has(.molecule-action-group) {
+    min-width: 960px;
+  }
+
+  .o-data-table__td .molecule-action-group {
+    min-width: 220px;
+  }
+}

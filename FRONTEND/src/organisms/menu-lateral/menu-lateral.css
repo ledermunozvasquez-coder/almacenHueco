@@ -1,0 +1,147 @@
+/* Fashion Core — organisms/menu-lateral (estilos extraídos del sistema de diseño) */
+
+.o-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 260px;
+  background-color: var(--ds-color-bg-surface);
+  border-right: 1px solid var(--ds-color-border);
+  display: flex;
+  flex-direction: column;
+  z-index: var(--ds-z-fixed);
+  transition: transform var(--ds-transition-base);
+}
+
+.o-sidebar__brand {
+  padding: var(--ds-space-5) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-color-border);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.o-sidebar__brand-logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--ds-color-brand), var(--ds-color-accent));
+  border-radius: var(--ds-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ds-font-size-lg);
+  color: #ffffff;
+}
+
+.o-sidebar__brand-name {
+  font-size: var(--ds-font-size-xl);
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-text-primary);
+  letter-spacing: -0.025em;
+}
+
+.o-sidebar__nav {
+  flex: 1;
+  padding: var(--ds-space-4);
+  overflow-y: auto;
+}
+
+.o-sidebar__section {
+  margin-bottom: var(--ds-space-6);
+}
+
+.o-sidebar__section-title {
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ds-color-text-muted);
+  margin-bottom: var(--ds-space-3);
+  padding-left: var(--ds-space-2);
+}
+
+.o-sidebar__user {
+  padding: var(--ds-space-4);
+  border-top: 1px solid var(--ds-color-border);
+}
+
+.o-sidebar__user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+.o-sidebar__user-name {
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-text-primary);
+}
+
+.o-sidebar__user-role {
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-secondary);
+}
+
+.o-sidebar--collapsed {
+  width: 80px;
+}
+
+.o-sidebar--collapsed .o-sidebar__brand-name,
+.o-sidebar--collapsed .molecule-nav-item span,
+.o-sidebar--collapsed .o-sidebar__section-title,
+.o-sidebar--collapsed .o-sidebar__user-name,
+.o-sidebar--collapsed .o-sidebar__user-role {
+  display: none;
+}
+
+.o-mobile-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.5);
+  z-index: var(--ds-z-modal-backdrop - 50);
+}
+
+@media (max-width: 767px) {
+  .o-sidebar {
+      position: fixed;
+      left: -260px;
+      top: 0;
+      height: 100vh;
+      z-index: var(--ds-z-modal);
+    }
+
+  .o-sidebar.sidebar--open {
+      left: 0;
+    }
+
+  .o-mobile-sidebar-overlay.open {
+      display: block;
+    }
+}
+
+/* Enlaces verticales dentro del menú lateral */
+.o-sidebar .molecule-nav-item {
+  display: flex;
+  margin: 0 0 var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  font-size: var(--ds-font-size-sm);
+  border-bottom: 0;
+  border-left: 3px solid transparent;
+  border-radius: var(--ds-radius-sm);
+}
+
+.o-sidebar .molecule-nav-item:hover {
+  background-color: var(--ds-color-bg-hover);
+}
+
+.o-sidebar .molecule-nav-item--active {
+  border-left-color: #f59e0b;
+  background-color: var(--ds-color-bg-active);
+}
+
+.o-sidebar__brand-name {
+  color: #ffffff;
+  font-family: var(--ds-font-family-urban);
+}
