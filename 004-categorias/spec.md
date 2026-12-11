@@ -2,11 +2,19 @@
 
 **Feature Branch**: `004-categorias`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.4 · **Historias**: HU-27 – HU-33  
 **Input**: "Organiza el catálogo en categorías jerárquicas (p. ej. Dama › Jeans) para facilitar la búsqueda y el control de existencias. Actores: Administrador."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Cuántos niveles de jerarquía se permiten? → A: Dos (categoría y subcategoría). Un tercer nivel responde 422 `JERARQUIA_MAXIMA`; una categoría no puede ser su propio padre (422 `CATEGORIA_PADRE_INVALIDA`).
+- Q: ¿Dónde se guarda el historial de cambios? → A: En `HistorialCambios` (migración 003) con `tabla = 'Categoria'`. Restaurar aplica los valores anteriores y registra la acción `RESTAURAR`.
+- Q: ¿Se puede asignar un padre inactivo? → A: No: 409 `CATEGORIA_PADRE_INACTIVA`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -199,6 +207,27 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-27: nombre (2–60, único); descripcion (≤200); id_categoria_padre (opcional, activa, sin ciclos)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Categorías | `FRONTEND/src/pages/categorias/categorias.html` | Administrador |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /categorias`, `POST /categorias`, `PUT /categorias/:id`, `PATCH /categorias/:id/estado`, `DELETE /categorias/:id`, `GET /categorias/:id/historial`, `POST /categorias/:id/historial/:idHistorial/restauracion`.
+
+**Componentes**: tabla-datos (listado e historial), barra-filtros, formulario-entidad (select de padre solo con categorías principales activas), dialogo.
+
+**Interacciones**:
+- Crear y editar con categoría padre opcional.
+- Activar o inactivar; eliminar con confirmación.
+- Diálogo de historial con «Restaurar» por versión.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
