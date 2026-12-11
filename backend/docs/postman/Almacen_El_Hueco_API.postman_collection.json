@@ -1,0 +1,5248 @@
+{
+  "info": {
+    "name": "Almacén El Hueco - API REST (por spec)",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, seed.sql y migraciones 003-012.\nGenerada por scripts/generar-postman.js; no editar a mano.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "clara.benavidez12@gmail.com",
+      "type": "string"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "correoVendedor",
+      "value": "vendedor@elhueco.com",
+      "type": "string"
+    },
+    {
+      "key": "claveVendedor",
+      "value": "vendedor123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idHistorial",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idRolNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idUsuarioNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCategoriaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idSubcategoria",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProductoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProveedorNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCompraNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idPedidoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idVentaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCreditoNuevo",
+      "value": "999999",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "003 - Gestión de acceso",
+      "description": "Casos de éxito y de error de la spec 003 - Gestión de acceso.",
+      "item": [
+        {
+          "name": "Éxito - Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('tokenVendedor', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\",\n  \"contrasena\": \"{{claveVendedor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Registro de cliente en línea",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"{{$timestamp}}\",\n  \"correo\": \"lucia{{$timestamp}}@correo.test\",\n  \"celular\": \"3001112233\",\n  \"direccion\": \"Calle 10 # 20-30\",\n  \"ciudad\": \"Medellín\",\n  \"contrasena\": \"Clave.Segura1\",\n  \"confirmar_contrasena\": \"Clave.Segura1\",\n  \"autorizacion_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Solicitar recuperación de contraseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/recuperar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "recuperar"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Login sin contraseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Credenciales incorrectas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CREDENCIALES_INVALIDAS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CREDENCIALES_INVALIDAS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"Incorrecta!1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Registro con contraseña débil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"55555\",\n  \"correo\": \"debil@correo.test\",\n  \"celular\": \"3001112233\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"contrasena\": \"123\",\n  \"confirmar_contrasena\": \"123\",\n  \"autorizacion_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 400 - Restablecer con token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (400)', function () {",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_RECUPERACION_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_RECUPERACION_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/restablecer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "restablecer"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"token-inexistente\",\n  \"contrasena\": \"Clave.Nueva1\",\n  \"confirmar_contrasena\": \"Clave.Nueva1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 400 - JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (400)', function () {",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error JSON_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('JSON_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": "
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "001 - Roles y permisos",
+      "description": "Casos de éxito y de error de la spec 001 - Roles y permisos.",
+      "item": [
+        {
+          "name": "Éxito - Listar roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Listar permisos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/permisos?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "permisos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_rol'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idRolNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Auditor {{$randomInt}}\",\n  \"descripcion\": \"Consulta de reportes\",\n  \"permisos\": [\n    1\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del rol creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar rol",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Consulta y auditoría\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Crear rol con nombre corto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"A\",\n  \"descripcion\": \"x\",\n  \"permisos\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_REQUERIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_REQUERIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.invalido.firma",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 403 - Vendedor sin permiso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (403)', function () {",
+                  "  pm.expect([403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error ACCESO_DENEGADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ACCESO_DENEGADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Rol inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error ROL_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('ROL_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Eliminar rol creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{idRolNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "roles",
+                "{{idRolNuevo}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "002 - Gestión de usuarios",
+      "description": "Casos de éxito y de error de la spec 002 - Gestión de usuarios.",
+      "item": [
+        {
+          "name": "Éxito - Mi perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Listar usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear usuario vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_usuario'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idUsuarioNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Ruiz\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"7{{$timestamp}}\",\n  \"correo\": \"pedro{{$timestamp}}@elhueco.test\",\n  \"celular\": \"3104445566\",\n  \"direccion\": \"Carrera 50 # 10-20\",\n  \"contrasena\": \"Vendedor.2026\",\n  \"id_rol\": 2,\n  \"autorizacion_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{idUsuarioNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuarioNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Inactivar usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{idUsuarioNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuarioNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"inactivo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Celular inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"X\",\n  \"apellido\": \"Y\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"123\",\n  \"correo\": \"malo\",\n  \"celular\": \"12\",\n  \"direccion\": \"C\",\n  \"contrasena\": \"x\",\n  \"id_rol\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error USUARIO_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('USUARIO_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 403 - Vendedor no administra usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (403)', function () {",
+                  "  pm.expect([403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Eliminar usuario sin operaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{idUsuarioNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{idUsuarioNuevo}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "004 - Categorías",
+      "description": "Casos de éxito y de error de la spec 004 - Categorías.",
+      "item": [
+        {
+          "name": "Éxito - Listar categorías",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_categoria'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idCategoriaNueva', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Accesorios {{$randomInt}}\",\n  \"descripcion\": \"Gorras, correas y bolsos\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear subcategoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_categoria'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idSubcategoria', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Gorras {{$randomInt}}\",\n  \"descripcion\": \"Gorras planas\",\n  \"id_categoria_padre\": {{idCategoriaNueva}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/{{idCategoriaNueva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "{{idCategoriaNueva}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Accesorios de moda\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Historial de la categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "const h = pm.response.json().data; if (h.length) pm.collectionVariables.set('idHistorial', h[0].id_historial);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/{{idCategoriaNueva}}/historial",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "{{idCategoriaNueva}}",
+                "historial"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Restaurar versión anterior",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/{{idCategoriaNueva}}/historial/{{idHistorial}}/restauracion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "{{idCategoriaNueva}}",
+                "historial",
+                "{{idHistorial}}",
+                "restauracion"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Nombre duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CATEGORIA_DUPLICADA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CATEGORIA_DUPLICADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Camisetas\",\n  \"descripcion\": \"Duplicada\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Descripción vacía",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sin desc\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Subcategoría de segundo nivel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error JERARQUIA_MAXIMA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('JERARQUIA_MAXIMA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nivel 3 {{$randomInt}}\",\n  \"descripcion\": \"No permitido\",\n  \"id_categoria_padre\": {{idSubcategoria}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Eliminar categoría con productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CATEGORIA_CON_PRODUCTOS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CATEGORIA_CON_PRODUCTOS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Categoría inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CATEGORIA_NO_ENCONTRADA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CATEGORIA_NO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "005 - Productos",
+      "description": "Casos de éxito y de error de la spec 005 - Productos.",
+      "item": [
+        {
+          "name": "Éxito - Catálogo público con filtros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/catalogo?q=camiseta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "catalogo"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "camiseta"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Listar productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_producto'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idProductoNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PRD-{{$timestamp}}\",\n  \"nombre\": \"Jean slim dama\",\n  \"descripcion\": \"Jean tiro alto\",\n  \"id_categoria\": 2,\n  \"talla\": \"30\",\n  \"color\": \"azul\",\n  \"costo\": 40000,\n  \"existencia_inicial\": 12,\n  \"stock_minimo\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar costo (recalcula precio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"costo\": 42000\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Agregar imagen",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/imagenes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "imagenes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imagenes\": [\n    \"https://picsum.photos/seed/jean/600/600\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Ajuste de existencias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/ajustes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "ajustes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad_fisica\": 10,\n  \"motivo\": \"Conteo físico mensual\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Existencias bajas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/existencias-bajas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "existencias-bajas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Costo negativo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"X1\",\n  \"nombre\": \"Jean\",\n  \"id_categoria\": 2,\n  \"talla\": \"30\",\n  \"color\": \"azul\",\n  \"costo\": -1,\n  \"existencia_inicial\": 1,\n  \"stock_minimo\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Eliminar producto con ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PRODUCTO_CON_MOVIMIENTOS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PRODUCTO_CON_MOVIMIENTOS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Producto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PRODUCTO_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PRODUCTO_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/productos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Inactivar producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productos/{{idProductoNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productos",
+                "{{idProductoNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"inactivo\",\n  \"motivo\": \"Fin de temporada\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "006 - Proveedores",
+      "description": "Casos de éxito y de error de la spec 006 - Proveedores.",
+      "item": [
+        {
+          "name": "Éxito - Listar proveedores activos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores?estado=activo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "activo"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear proveedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_proveedor'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idProveedorNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nit\": \"9{{$timestamp}}\",\n  \"razon_social\": \"Telas Andinas SAS\",\n  \"regimen\": \"responsable_iva\",\n  \"ciudad\": \"Medellín\",\n  \"ubicacion\": \"El Hueco\",\n  \"direccion\": \"Calle 45 # 52-10\",\n  \"nombre_contacto\": \"Marta\",\n  \"apellido_contacto\": \"López\",\n  \"tipo_documento_contacto\": \"CC\",\n  \"documento_contacto\": \"43123456\",\n  \"correo\": \"ventas@telasandinas.test\",\n  \"telefono\": \"6045551234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del proveedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores/{{idProveedorNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores",
+                "{{idProveedorNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar teléfono",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores/{{idProveedorNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores",
+                "{{idProveedorNuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"6045559999\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Correo inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nit\": \"1\",\n  \"correo\": \"x\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - NIT duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error NIT_DUPLICADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NIT_DUPLICADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nit\": \"812345678\",\n  \"razon_social\": \"Duplicado\",\n  \"regimen\": \"responsable_iva\",\n  \"ciudad\": \"Medellín\",\n  \"ubicacion\": \"Centro\",\n  \"direccion\": \"Calle 1\",\n  \"nombre_contacto\": \"Ana\",\n  \"apellido_contacto\": \"Ruiz\",\n  \"tipo_documento_contacto\": \"CC\",\n  \"documento_contacto\": \"12345678\",\n  \"correo\": \"dup@test.test\",\n  \"telefono\": \"6041234567\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Eliminar proveedor con compras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PROVEEDOR_CON_COMPRAS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PROVEEDOR_CON_COMPRAS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Proveedor inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PROVEEDOR_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PROVEEDOR_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/proveedores/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "proveedores",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "007 - Compras",
+      "description": "Casos de éxito y de error de la spec 007 - Compras.",
+      "item": [
+        {
+          "name": "Éxito - Listar compras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compras?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Registrar compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_compra'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idCompraNueva', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_proveedor\": 1,\n  \"metodo_pago\": \"transferencia\",\n  \"fecha_compra\": \"2026-12-09\",\n  \"productos\": [\n    {\n      \"id_producto\": 2,\n      \"cantidad\": 5,\n      \"costo_unitario\": 20000\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle de la compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compras/{{idCompraNueva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras",
+                "{{idCompraNueva}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - PDF de la compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Devuelve un PDF', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compras/{{idCompraNueva}}/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras",
+                "{{idCompraNueva}}",
+                "pdf"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Anular compra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compras/{{idCompraNueva}}/anulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras",
+                "{{idCompraNueva}}",
+                "anulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Registrada por error\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Anular compra ya anulada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error COMPRA_YA_ANULADA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('COMPRA_YA_ANULADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compras/{{idCompraNueva}}/anulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras",
+                "{{idCompraNueva}}",
+                "anulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Segundo intento\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Compra sin productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_proveedor\": 1,\n  \"metodo_pago\": \"efectivo\",\n  \"fecha_compra\": \"2026-12-09\",\n  \"productos\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Fecha futura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/compras",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_proveedor\": 1,\n  \"metodo_pago\": \"efectivo\",\n  \"fecha_compra\": \"2999-01-01\",\n  \"productos\": [\n    {\n      \"id_producto\": 1,\n      \"cantidad\": 1,\n      \"costo_unitario\": 10\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Compra inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error COMPRA_NO_ENCONTRADA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('COMPRA_NO_ENCONTRADA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/compras/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "compras",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "008 - Clientes",
+      "description": "Casos de éxito y de error de la spec 008 - Clientes.",
+      "item": [
+        {
+          "name": "Éxito - Listar clientes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_cliente'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idClienteNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Camila\",\n  \"apellido\": \"Torres\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"1{{$timestamp}}\",\n  \"correo\": \"camila@correo.test\",\n  \"telefono\": \"3157778899\",\n  \"direccion\": \"Calle 30 # 65-12\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{idClienteNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{idClienteNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Editar dirección",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/{{idClienteNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "{{idClienteNuevo}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direccion\": \"Carrera 70 # 44-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Sin autorización de datos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Camila\",\n  \"apellido\": \"Torres\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"444555\",\n  \"telefono\": \"3157778899\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Documento duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409)', function () {",
+                  "  pm.expect([409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error DOCUMENTO_CLIENTE_DUPLICADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('DOCUMENTO_CLIENTE_DUPLICADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo_cliente\": \"detal\",\n  \"nombre_contacto\": \"Ever\",\n  \"apellido\": \"Julio\",\n  \"tipo_documento\": \"CC\",\n  \"numero_documento\": \"1001234567\",\n  \"telefono\": \"3154445566\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"acepta_tratamiento_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Cliente inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CLIENTE_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CLIENTE_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "009 - Pedidos",
+      "description": "Casos de éxito y de error de la spec 009 - Pedidos.",
+      "item": [
+        {
+          "name": "Éxito - Listar pedidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Crear pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_pedido'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idPedidoNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"efectivo\",\n  \"productos\": [\n    {\n      \"id_producto\": 2,\n      \"cantidad\": 1\n    }\n  ],\n  \"observaciones\": \"Recoge en tienda\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle del pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{idPedidoNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{idPedidoNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Confirmar pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{idPedidoNuevo}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{idPedidoNuevo}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"confirmado\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Pedidos por vencer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/por-vencer?horas=24",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "por-vencer"
+              ],
+              "query": [
+                {
+                  "key": "horas",
+                  "value": "24"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Pedido sin productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"efectivo\",\n  \"productos\": []\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 409 - Cantidad mayor al stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (409 o 422)', function () {",
+                  "  pm.expect([409,422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"efectivo\",\n  \"productos\": [\n    {\n      \"id_producto\": 2,\n      \"cantidad\": 999999\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Pedido inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error PEDIDO_NO_ENCONTRADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('PEDIDO_NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "010 - Créditos y abonos",
+      "description": "Casos de éxito y de error de la spec 010 - Créditos y abonos.",
+      "item": [
+        {
+          "name": "Éxito - Listar créditos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creditos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Otorgar crédito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201 o 409)', function () {",
+                  "  pm.expect([201,409]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_credito'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idCreditoNuevo', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/creditos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 3,\n  \"cupo_maximo\": 500000,\n  \"dia_pago\": 15,\n  \"fecha_inicio\": \"2026-12-09\",\n  \"cuotas\": 6,\n  \"condiciones\": \"Pago mensual\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle de crédito",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creditos/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Listar abonos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/abonos?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "abonos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Créditos por vencer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creditos/por-vencer?dias=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos",
+                "por-vencer"
+              ],
+              "query": [
+                {
+                  "key": "dias",
+                  "value": "30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Cuotas fuera de rango",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/creditos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 3,\n  \"cupo_maximo\": 500000,\n  \"dia_pago\": 15,\n  \"fecha_inicio\": \"2026-12-09\",\n  \"cuotas\": 50,\n  \"condiciones\": \"x\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Abono sin método válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/1/abonos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "1",
+                "abonos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodo_pago\": \"bitcoin\",\n  \"monto\": 1000\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Crédito inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/creditos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "creditos",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "011 - Ventas",
+      "description": "Casos de éxito y de error de la spec 011 - Ventas.",
+      "item": [
+        {
+          "name": "Éxito - Listar ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Registrar venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "if (pm.response.code < 300) {",
+                  "  const d = pm.response.json().data || {};",
+                  "  const valor = d['id_venta'] ?? Object.entries(d).find(([k]) => k.startsWith('id_'))?.[1];",
+                  "  if (valor !== undefined) pm.collectionVariables.set('idVentaNueva', valor);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"efectivo\",\n  \"productos\": [\n    {\n      \"id_producto\": 2,\n      \"cantidad\": 1\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Detalle de la venta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas/{{idVentaNueva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas",
+                "{{idVentaNueva}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Comprobante PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Devuelve un PDF', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas/{{idVentaNueva}}/comprobante.pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas",
+                "{{idVentaNueva}}",
+                "comprobante.pdf"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Método de pago inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_cliente\": 2,\n  \"metodo_pago\": \"bitcoin\",\n  \"productos\": [\n    {\n      \"id_producto\": 2,\n      \"cantidad\": 1\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Anular sin confirmar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ventas/{{idVentaNueva}}/anulacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas",
+                "{{idVentaNueva}}",
+                "anulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Cliente desistió\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 404 - Venta inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (404)', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ventas/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ventas",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "012 - Desempeño (indicadores)",
+      "description": "Casos de éxito y de error de la spec 012 - Desempeño (indicadores).",
+      "item": [
+        {
+          "name": "Éxito - Comparativo de ventas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/ventas-comparativo?periodos=2026-09,2026-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "ventas-comparativo"
+              ],
+              "query": [
+                {
+                  "key": "periodos",
+                  "value": "2026-09,2026-10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Comparativo por vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/ventas-comparativo?periodos=2026-09,2026-10&vendedor=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "ventas-comparativo"
+              ],
+              "query": [
+                {
+                  "key": "periodos",
+                  "value": "2026-09,2026-10"
+                },
+                {
+                  "key": "vendedor",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Pareto de productos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/pareto-productos?desde=2026-09-01&hasta=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "pareto-productos"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-09-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Ventas por categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/ventas-categoria?desde=2026-09-01&hasta=2026-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "ventas-categoria"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-09-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Compras y ganancias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/compras-ganancias?mes=2026-09",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "compras-ganancias"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "2026-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Un solo periodo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/ventas-comparativo?periodos=2026-09",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "ventas-comparativo"
+              ],
+              "query": [
+                {
+                  "key": "periodos",
+                  "value": "2026-09"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Rango invertido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/pareto-productos?desde=2026-12-01&hasta=2026-01-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "pareto-productos"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 403 - Vendedor sin acceso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (403)', function () {",
+                  "  pm.expect([403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/indicadores/compras-ganancias?mes=2026-09",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "indicadores",
+                "compras-ganancias"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "2026-09"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "013 - Integración de envío (API externa)",
+      "description": "Casos de éxito y de error de la spec 013 - Integración de envío (API externa).",
+      "item": [
+        {
+          "name": "Éxito - Geocodificar dirección (Nominatim)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200 o 502 o 503 o 504)', function () {",
+                  "  pm.expect([200,502,503,504]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/geocodificar?direccion=Carrera 52 45-10, Medellín",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "geocodificar"
+              ],
+              "query": [
+                {
+                  "key": "direccion",
+                  "value": "Carrera 52 45-10, Medellín"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Cotizar envío (en vivo o caché)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200 o 502 o 503 o 504)', function () {",
+                  "  pm.expect([200,502,503,504]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/cotizar?origen=El Hueco, Medellín&destino=Envigado, Antioquia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "cotizar"
+              ],
+              "query": [
+                {
+                  "key": "origen",
+                  "value": "El Hueco, Medellín"
+                },
+                {
+                  "key": "destino",
+                  "value": "Envigado, Antioquia"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Éxito - Historial de cotizaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/cotizaciones?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "cotizaciones"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Dirección vacía",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/geocodificar?direccion=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "geocodificar"
+              ],
+              "query": [
+                {
+                  "key": "direccion",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Cotizar sin destino",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/cotizar?origen=Medellín",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "cotizar"
+              ],
+              "query": [
+                {
+                  "key": "origen",
+                  "value": "Medellín"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_REQUERIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_REQUERIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/cotizaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "cotizaciones"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "999 - Cierre de sesión",
+      "description": "Casos de éxito y de error de la spec 999 - Cierre de sesión.",
+      "item": [
+        {
+          "name": "Éxito - Logout administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Token revocado tras logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_REVOCADO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_REVOCADO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

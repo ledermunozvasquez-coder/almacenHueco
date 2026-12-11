@@ -95,7 +95,8 @@ hasta ejecutar la migración aprobada.
 El `schema.sql` vigente no contiene `ROL.descripcion`, `ROL.estado`,
 `ROL.id_usuario_creador`, `Permisos.descripcion`, `Permisos.estado` ni
 `HistorialCambios`. La migración propuesta en
-[`001_roles_permisos.sql`](../database/migraciones/001_roles_permisos.sql) no se ha
+La migración legada de roles fue retirada; no se ejecuta desde
+`database/migraciones/` y no se ha
 aplicado y requiere aprobación del diseño de auditoría, valores iniciales y
 conversión de fechas. Hasta que se apruebe y aplique, **no se ha verificado el
 funcionamiento de estas rutas contra MySQL**; las consultas de la implementación

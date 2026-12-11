@@ -1,5 +1,7 @@
 # Indicadores de desempeño — Spec 012
 
+> **Actualización 2026-12-10 (migración 012):** el filtro `vendedor` está implementado en comparativo y Pareto, y los totales de compras excluyen las anuladas (`Compras.estado`). Ganancia bruta y rotación siguen sin calcularse por falta de datos y se informan en `meta.campos_no_disponibles`. Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 Base `/api/v1`. Todos los endpoints requieren JWT de Administrador con permiso
 `Gestionar Ventas` (RN-24). Las consultas usan agregaciones SQL parametrizadas y
 excluyen ventas cuyo estado físico sea `ANULADA`.
@@ -16,8 +18,7 @@ excluyen ventas cuyo estado físico sea `ANULADA`.
 `periodos` acepta `YYYY-MM`, `YYYY-Www`, `YYYY-Qn` o `YYYY`; ejemplo:
 `/indicadores/ventas-comparativo?periodos=2026-10,2026-11`. Si el total del
 periodo anterior es cero, `variacion_porcentual` es `"N/A"` en lugar de dividir
-por cero. Cuando se incluye `vendedor`, se devuelve `501`, ya que la tabla
-`Ventas` no almacena esa relación.
+por cero. El parametro `vendedor` filtra por `Ventas.id_vendedor` (migracion 011).
 
 Ejemplo de uso:
 
@@ -37,10 +38,10 @@ incorporado; incluyen la limitación de rotación.
 - Compras: `Compras.fecha_creacion`, `valor_total`.
 - Existencias: `Categoria` → `Producto` → `Inventario.cantidad`.
 
-El esquema no contiene `Ventas.id_vendedor`, `Detalle_Venta.costo_unitario` ni
-historial de existencias, de modo que no se filtra por vendedor, no se calcula
-ganancia bruta histórica ni rotación con stock promedio. `Compras.estado` no
-existe, por lo que las sumas mensuales no pueden excluir compras anuladas.
+Los filtros por vendedor usan `Ventas.id_vendedor` (migracion 011). El esquema/migraciones propuestas no
+aportan `Detalle_Venta.costo_unitario` ni historial de existencias, de modo que
+no se calcula ganancia bruta historica ni rotacion con stock promedio.
+Las sumas mensuales excluyen las compras anuladas (`Compras.estado`, migracion 012).
 Las existencias informadas son el inventario físico actual.
 
 Las brechas y propuestas SQL constan en `backend/database/CAMBIOS.md`; no se
@@ -52,7 +53,6 @@ han aprobado ni aplicado. `schema.sql` y `seed.sql` no se modificaron.
 - `403`: el usuario no es Administrador con permiso.
 - `413`: PDF superior a 10 MiB.
 - `422`: periodo, formato o fechas inválidas.
-- `501 ESQUEMA_INDICADORES_PENDIENTE`: filtro o métrica depende de datos ausentes.
 
 Pruebas dirigidas desde `backend/`: `node --test tests\\indicadores.*.test.js`.
 La integración real depende de `RUN_DB_INTEGRATION=1` y configuración de la

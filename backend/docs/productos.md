@@ -1,5 +1,7 @@
 # Productos y existencias — Spec 005
 
+> **Actualización 2026-12-10 (migración 012):** alta, edición, cambio de estado, eliminación, imágenes (máx. 5, `ImagenProducto`) y ajustes en ambos sentidos están implementados. Precio = costo × (1 + margen Al Detal) redondeado a la centena superior, o manual ≥ costo (422 `PRECIO_MENOR_COSTO`). Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 Base URL: `/api/v1`. Las respuestas usan `{ ok, data, meta, error }`. Las rutas de administración requieren JWT y permisos según se indica; el catálogo es público.
 
 ## Endpoints
@@ -13,12 +15,12 @@ Base URL: `/api/v1`. Las respuestas usan `{ ok, data, meta, error }`. Las rutas 
 | `GET /productos/:id/comportamiento?desde&hasta&page&limit` | `Gestionar Productos` | Ventas semanales y movimientos; `meta` indica que no hay historial físico de cambios de estado. |
 | `GET /productos/:id/movimientos?page&limit&desde&hasta` | `Gestionar Productos` | Kardex disponible en `Movimiento_Inventario`; no puede incluir un documento que el esquema no relaciona. |
 | `GET /catalogo?categoria&q` | Público | Lista productos activos por categoría/nombre y muestra `Producto.precio_venta` y existencia física. |
-| `POST /productos` | `Gestionar Productos` | Responde `501 ESQUEMA_PRODUCTOS_PENDIENTE`; el esquema carece de campos obligatorios de Spec 005. |
-| `PUT /productos/:id` | `Gestionar Productos` | Responde `501 ESQUEMA_PRODUCTOS_PENDIENTE`; edición e historial de costo/precio no pueden completarse. |
-| `PATCH /productos/:id/estado` | `Gestionar Productos` | Responde `501 ESQUEMA_PRODUCTOS_PENDIENTE`; falta motivo, stock reservado e historial. |
-| `DELETE /productos/:id` | `Gestionar Productos` | Responde `501 ESQUEMA_PRODUCTOS_PENDIENTE`; falta auditoría de usuario/fecha y no se simula la eliminación. |
-| `POST /productos/:id/imagenes` | Administrador + `Gestionar Productos` | Responde `501 ESQUEMA_PRODUCTOS_PENDIENTE`; no existe `ImagenProducto` ni persistencia aprobada. |
-| `POST /productos/:id/ajustes` | Administrador + `Gestionar Inventario` | Registra aumento de existencia y movimiento en una transacción. Si el conteo reduce el stock, responde `501` mientras no exista `Producto.stock_reservado`; si no cambia, responde `422`. |
+| `POST /productos` | `Gestionar Productos` | Crea el producto con código, talla, color, costo, precio e inventario inicial en transacción. |
+| `PUT /productos/:id` | `Gestionar Productos` | Edita y recalcula el precio si cambia el costo; registra historial. |
+| `PATCH /productos/:id/estado` | `Gestionar Productos` | Cambia el estado con motivo; 409 `PRODUCTO_CON_RESERVAS`. |
+| `DELETE /productos/:id` | `Gestionar Productos` | Elimina si no tiene movimientos; si los tiene, 409 `PRODUCTO_CON_MOVIMIENTOS`. |
+| `POST /productos/:id/imagenes` | Administrador + `Gestionar Productos` | Registra hasta 5 imágenes en `ImagenProducto`; 422 `LIMITE_IMAGENES`. |
+| `POST /productos/:id/ajustes` | Administrador + `Gestionar Inventario` | Registra aumento de existencia y movimiento en una transacción. Si el conteo reduce el stock por debajo de lo reservado responde 409 `AJUSTE_MENOR_A_RESERVADO`; si no cambia, responde `422`. |
 
 Todos los errores de validación devuelven `422`. Los ids inexistentes devuelven `404`; la falta de autenticación/permisos devuelve `401`/`403`.
 
@@ -89,7 +91,7 @@ Error de validación (`422`):
 }
 ```
 
-Operación que requiere un cambio SQL no aprobado (`501`):
+Ejemplo histórico (`501`, ya no se produce tras la migración 012):
 
 ```json
 {

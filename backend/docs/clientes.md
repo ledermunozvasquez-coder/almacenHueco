@@ -1,5 +1,7 @@
 # Clientes — Spec 008
 
+> **Actualización 2026-12-10 (migración 012):** el alta guarda la ficha completa y la autorización de datos (`acepta_tratamiento_datos`, `fecha_autorizacion`); la edición cubre todas las columnas de la spec. Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 Base URL: `/api/v1`. Respuestas JSON con `{ ok, data, meta, error }`. Las consultas, altas y ediciones requieren JWT de Administrador o Vendedor; borrar lógicamente y cambiar el estado requieren rol Administrador.
 
 ## Endpoints
@@ -8,8 +10,8 @@ Base URL: `/api/v1`. Respuestas JSON con `{ ok, data, meta, error }`. Las consul
 |---|---|---|
 | `GET /clientes?page&limit&tipo&estado&q` | Administrador o Vendedor | Lista/busca por documento, tipo de documento, nombres registrados, teléfono y correo físicos. |
 | `GET /clientes/:id` | Administrador o Vendedor | Perfil físico, créditos y cinco pedidos más recientes. |
-| `POST /clientes` | Administrador o Vendedor | Valida la ficha y consentimiento, luego devuelve `501 ESQUEMA_CLIENTES_PENDIENTE` porque el consentimiento y datos obligatorios no pueden persistirse. |
-| `PUT /clientes/:id` | Administrador o Vendedor | Actualiza columnas físicas (`tipo_documento`, `documento`, `nombre_registrado`, nombres, apellidos, teléfono, correo y tipo); los campos ausentes responden `501`. |
+| `POST /clientes` | Administrador o Vendedor | Crea la ficha con autorización de datos obligatoria (422 `AUTORIZACION_OBLIGATORIA`); 409 `DOCUMENTO_CLIENTE_DUPLICADO`; 422 `VENDEDOR_NO_VALIDO`. |
+| `PUT /clientes/:id` | Administrador o Vendedor | Actualiza columnas físicas (`tipo_documento`, `documento`, `nombre_registrado`, nombres, apellidos, teléfono, correo y tipo); incluye dirección, ciudad, razón social, vendedor asignado y estado. |
 | `DELETE /clientes/:id` | Administrador | Borrado lógico (`estado_cliente=0`) solo cuando no existen pedidos; en caso contrario devuelve `409`. |
 | `PATCH /clientes/:id/estado` | Administrador | Cambia `estado_cliente`; requiere `confirmar_pedidos_pendientes: true` si hay pedidos pendientes, confirmados o en preparación. |
 

@@ -1,5 +1,7 @@
 # Compras — Spec 007
 
+> **Actualización 2026-12-10 (migración 012):** registrar y anular compras está implementado con `Compras.estado` y `Compras.Usuario_id` (migración 012): transacción con entrada de inventario y costo; la anulación revierte existencias (409 `STOCK_INSUFICIENTE_PARA_ANULAR`, 409 `COMPRA_YA_ANULADA`). Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 Base URL: `/api/v1`. JSON responses use `{ ok, data, meta, error }`. PDF endpoints return `application/pdf` attachments. Authenticated read operations accept Administrador or Vendedor; registration, cancellation, and individual purchase PDFs require Administrador with `Gestionar Compras`.
 
 ## Endpoints
@@ -8,8 +10,8 @@ Base URL: `/api/v1`. JSON responses use `{ ok, data, meta, error }`. PDF endpoin
 |---|---|---|
 | `GET /compras?page&limit&q&proveedor&desde&hasta` | Administrador or Vendedor | Paginated list/search by physical purchase code, total, supplier name/NIT, and registration date. |
 | `GET /compras/:id` | Administrador or Vendedor | Physical purchase details and product lines. |
-| `POST /compras` | Administrador + `Gestionar Compras` | Validates the requested purchase, then returns `501 ESQUEMA_COMPRAS_PENDIENTE`; the current schema cannot safely persist all required fields and inventory rules. |
-| `PATCH /compras/:id/anulacion` | Administrador + `Gestionar Compras` | Validates the request and existing purchase, then returns `501 ESQUEMA_COMPRAS_PENDIENTE`; state, cancellation audit, and reserved-stock safeguards are absent. |
+| `POST /compras` | Administrador + `Gestionar Compras` | Registers header (`COMP-NNN`), lines, inventory entry and cost update in one transaction; 422 `PRODUCTO_REPETIDO`. |
+| `PATCH /compras/:id/anulacion` | Administrador + `Gestionar Compras` | Cancels with reason and reverts inventory; 409 `STOCK_INSUFICIENTE_PARA_ANULAR` / `COMPRA_YA_ANULADA`. |
 | `GET /compras/:id/pdf` | Administrador + `Gestionar Compras` | Generates an individual purchase PDF using physical data. |
 | `GET /reportes/compras?mes=YYYY-MM&formato=pdf` | Administrador or Vendedor | Generates the monthly PDF based on `Compras.fecha_creacion`. |
 
@@ -67,7 +69,7 @@ Successful listing (`200`):
 }
 ```
 
-Schema-dependent operation (`501`):
+Historical example — schema-dependent operation (`501`, no longer produced after migration 012):
 
 ```json
 {

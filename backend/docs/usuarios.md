@@ -1,5 +1,7 @@
 # Spec 002 — Gestión de usuarios
 
+> **Actualización 2026-12-10 (migración 012):** la eliminación está habilitada: verifica ventas, compras (`Compras.Usuario_id`), pedidos, movimientos e historial y responde 409 `USUARIO_CON_OPERACIONES` o `AUTOELIMINACION_NO_PERMITIDA`. Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 ## Endpoints
 
 | Método | Ruta | Acceso | Función |
@@ -9,7 +11,7 @@
 | `GET` | `/api/v1/usuarios/:id` | Administrador con `Gestionar Usuarios` | Consulta el detalle sin exponer el hash. |
 | `PUT` | `/api/v1/usuarios/:id` | Administrador con `Gestionar Usuarios` | Actualiza los campos permitidos de la cuenta. |
 | `PATCH` | `/api/v1/usuarios/:id/estado` | Administrador con `Gestionar Usuarios` | Activa o inactiva una cuenta. |
-| `DELETE` | `/api/v1/usuarios/:id` | Administrador con `Gestionar Usuarios` | Responde `501 ESQUEMA_USUARIOS_PENDIENTE` hasta poder verificar las dependencias de ventas y compras. |
+| `DELETE` | `/api/v1/usuarios/:id` | Administrador con `Gestionar Usuarios` | Elimina solo sin operaciones asociadas; 409 `USUARIO_CON_OPERACIONES` / `AUTOELIMINACION_NO_PERMITIDA`. |
 | `GET` | `/api/v1/usuarios/me` | Usuario autenticado | Consulta el perfil propio. |
 | `PUT` | `/api/v1/usuarios/me` | Usuario autenticado | Actualiza datos personales; cambiar documento, tipo, ubicación o rol responde 403. |
 | `GET` | `/api/v1/reportes/usuarios?rol&estado&formato` | Administrador con `Gestionar Usuarios` | Descarga PDF (`formato=pdf`) o Excel (`formato=excel`) con filtros y totales. |

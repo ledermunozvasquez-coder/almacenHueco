@@ -1,5 +1,7 @@
 # Spec 003 — Gestión de acceso
 
+> **Actualización 2026-12-10 (migración 012):** registro de clientes, recuperación y restablecimiento de contraseña están implementados. `TokenRecuperacion` (migración 012) guarda el token como SHA-256, válido 30 minutos y de un solo uso; sin servicio de correo (TBD-02), fuera de producción la API devuelve `token_desarrollo`. El registro crea un usuario Cliente activo y su ficha de cliente «Al Detal». Las menciones a `501` que queden más abajo describen el estado anterior a la migración 012; el código actual ya no responde `501`.
+
 ## Endpoints
 
 | Método | Ruta | Acceso | Comportamiento |
@@ -23,9 +25,10 @@ El JWT incluye `sub` y `jti`, usa HS256 y expira a las ocho horas. El middleware
 El bloqueo de intentos y la lista de revocación son estructuras en memoria del proceso; un reinicio o varias instancias no comparten esos datos. No se afirma persistencia. Para cumplir la garantía operativa se requiere aprobar almacenamiento de sesiones/intentos.
 
 `TokenRecuperacion` no existe en el esquema. La migración propuesta
-[`002_token_recuperacion.sql`](../database/migraciones/002_token_recuperacion.sql)
+La recuperación persistente sigue pendiente; no existe una migración activa para
+tokens de recuperación en `database/migrations/`.
 no está aplicada y el transporte de correo está pendiente de TBD-02;
-recuperación/restablecimiento responden `501 ESQUEMA_ACCESO_PENDIENTE`. El
+recuperación/restablecimiento respondían `501 ESQUEMA_ACCESO_PENDIENTE` (ya resuelto con la migración 012). El
 registro también queda bloqueado: el esquema no relaciona `Usuario` con
 `Clientes`, no proporciona ciudad, y la spec conserva pendiente la decisión de
 activación. Tampoco se encontró un rol Cliente definido en el seed.
