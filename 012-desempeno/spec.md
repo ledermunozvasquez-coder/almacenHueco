@@ -134,6 +134,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Componentes**: tarjeta-indicador (KPI del mes), tabla-datos por sección, formularios de filtro por sección; las proporciones se muestran con `<progress>` (sin gráficos construidos en JS).
 
 **Interacciones**:
+- Ganancia bruta del mes frente a los meses anteriores (HU-107) y rotación de cada producto del Pareto (HU-105).
 - Valores iniciales: mes actual, comparativo del mes anterior y el actual, y últimos 30 días.
 - Cada sección se consulta por separado y muestra su propio error (por ejemplo 422 `PERIODOS_INVALIDOS`).
 

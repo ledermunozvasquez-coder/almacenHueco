@@ -262,12 +262,13 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 |-------|---------|-------|
 | Ventas | `FRONTEND/src/pages/ventas/ventas.html` | Administrador, Vendedor |
 
-**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /ventas`, `POST /ventas`, `GET /ventas/:id`, `PATCH /ventas/:id/confirmacion`, `PATCH /ventas/:id/anulacion`, `GET /ventas/:id/comprobante.pdf`, `GET /clientes`, `GET /productos`.
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /ventas`, `POST /ventas`, `GET /ventas/:id`, `POST /ventas/:id/productos`, `DELETE /ventas/:id/productos/:idProducto`, `PATCH /ventas/:id/confirmacion`, `PATCH /ventas/:id/anulacion`, `GET /ventas/:id/comprobante.pdf`, `GET /clientes`, `GET /productos`.
 
 **Componentes**: tabla-datos (ventas y detalle), barra-filtros (código, cliente, estado, fechas), formulario-entidad con líneas y precio por línea, ficha-entidad, dialogo.
 
 **Interacciones**:
 - Registrar una venta con varias líneas; el precio de cada línea se muestra al elegir el producto.
+- En el detalle de una venta activa, agregar y quitar productos; el total se recalcula (HU-96 y HU-97).
 - Confirmar, descargar el comprobante y anular (solo Administrador) con motivo.
 
 **Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
