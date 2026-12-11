@@ -2,11 +2,20 @@
 
 **Feature Branch**: `001-roles-permisos`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.1 · **Historias**: HU-01 – HU-11  
 **Input**: "Administra los roles y sus permisos para controlar el acceso a los procesos del aplicativo, con historial de cambios. Actores: Administrador."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Se administra el catálogo de permisos (crear o eliminar permisos) desde la aplicación? → A: No en v1. Los permisos se siembran por migración; la aplicación solo asocia (`POST /roles/:id/permisos`) y retira (`DELETE /roles/:id/permisos/:idPermiso`) permisos de un rol.
+- Q: ¿Puede existir un rol sin permisos? → A: No. Crear un rol exige al menos un permiso y la UI impide dejarlo sin ninguno.
+- Q: ¿Qué ocurre al eliminar un rol con usuarios asignados? → A: La API responde 409 y la UI muestra el motivo; primero se reasignan los usuarios.
+- Q: ¿El rol tiene estado editable desde la UI? → A: No en v1: la edición admite solo nombre y descripción (validador de actualización).
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -278,6 +287,28 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-01: nombre_rol (3–40, único); descripcion (5–150); permisos (≥1)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Roles y permisos | `FRONTEND/src/pages/roles/roles.html` | Administrador |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /roles`, `POST /roles`, `PUT /roles/:id`, `DELETE /roles/:id`, `GET /permisos`, `GET /roles/:id/permisos`, `POST /roles/:id/permisos`, `DELETE /roles/:id/permisos/:idPermiso`.
+
+**Componentes**: tabla-datos, barra-filtros, formulario-entidad (diálogo «Nuevo rol» con casillas de permisos clonadas de `<template id="plantilla-permiso">`), dialogo (confirmación).
+
+**Interacciones**:
+- Buscar por nombre o descripción.
+- Crear un rol con al menos un permiso; editar nombre y descripción.
+- Diálogo «Permisos»: marca los permisos actuales; al guardar se asocian los nuevos y se retiran los desmarcados.
+- Eliminar con confirmación.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
