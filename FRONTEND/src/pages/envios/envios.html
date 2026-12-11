@@ -19,7 +19,7 @@
         <div class="o-list-actions__left">
           <div>
             <h1 class="o-page-header__title">Envíos</h1>
-            <p class="o-page-header__subtitle">Spec 013 · Cotización de flete con geocodificación (Nominatim) y distancia (OpenRouteService)</p>
+            <p class="o-page-header__subtitle">Spec 013 · Cotización de flete con geocodificación (Nominatim) y distancia por carretera (OSRM)</p>
           </div>
         </div>
         <div class="o-list-actions__right">
@@ -45,15 +45,26 @@
           <small class="molecule-form-field__error" data-error hidden></small>
         </div>
           </div>
-          <button class="atom-button atom-button--primary" type="submit">Cotizar</button>
+          <div class="molecule-action-group">
+            <button class="atom-button atom-button--primary" type="submit">Cotizar</button>
+            <button class="atom-button atom-button--outline" type="button" data-accion="geocodificar">Verificar dirección de destino</button>
+          </div>
         </form>
+        <article class="o-entity-card p-envios__resultado" data-geocodificacion hidden>
+          <header class="o-entity-card__header"><h3 class="o-entity-card__title">Dirección encontrada</h3></header>
+          <dl class="o-entity-card__body">
+            <div class="o-entity-card__field"><dt class="o-entity-card__label">Dirección normalizada</dt><dd class="o-entity-card__value"><span data-campo="direccion_normalizada"></span></dd></div>
+            <div class="o-entity-card__field"><dt class="o-entity-card__label">Latitud</dt><dd class="o-entity-card__value"><span data-campo="latitud"></span></dd></div>
+            <div class="o-entity-card__field"><dt class="o-entity-card__label">Longitud</dt><dd class="o-entity-card__value"><span data-campo="longitud"></span></dd></div>
+          </dl>
+        </article>
         <article class="o-entity-card p-envios__resultado" data-resultado hidden>
           <header class="o-entity-card__header"><h3 class="o-entity-card__title">Resultado</h3><span class="atom-badge atom-badge--info" data-desde-cache hidden>Desde caché</span></header>
       <dl class="o-entity-card__body" data-ficha>
-        <div class="o-entity-card__field"><dt class="o-entity-card__label">Distancia</dt><dd class="o-entity-card__value"><span data-campo="distancia_km" data-formato="numero"></span> km</dd></div>
-        <div class="o-entity-card__field"><dt class="o-entity-card__label">Tiempo estimado</dt><dd class="o-entity-card__value"><span data-campo="tiempo_min" data-formato="numero"></span> min</dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Distancia</dt><dd class="o-entity-card__value"><span data-campo="ruta.distancia_km" data-formato="numero"></span> km</dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Tiempo estimado</dt><dd class="o-entity-card__value"><span data-campo="ruta.tiempo_min" data-formato="numero"></span> min</dd></div>
         <div class="o-entity-card__field"><dt class="o-entity-card__label">Costo del flete</dt><dd class="o-entity-card__value"><span data-campo="costo_flete" data-formato="moneda"></span></dd></div>
-        <div class="o-entity-card__field"><dt class="o-entity-card__label">Proveedor de ruta</dt><dd class="o-entity-card__value"><span data-campo="proveedor_ruta"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Proveedor de ruta</dt><dd class="o-entity-card__value"><span data-campo="ruta.proveedor"></span></dd></div>
         <div class="o-entity-card__field"><dt class="o-entity-card__label">Aviso</dt><dd class="o-entity-card__value"><span data-campo="aviso"></span></dd></div>
       </dl>
           <button class="atom-button atom-button--success" type="button" data-accion="registrar" hidden>Registrar cotización en el pedido</button>

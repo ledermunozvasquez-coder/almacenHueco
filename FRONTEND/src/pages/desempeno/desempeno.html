@@ -38,6 +38,7 @@
         <div class="t-panel__rejilla">
           <article class="molecule-stat-card" data-kpi="compras"><p class="molecule-stat-card__label">Compras del mes</p><p class="molecule-stat-card__value" data-indicador-valor>—</p><p class="molecule-stat-card__trend molecule-stat-card__trend--neutral" data-indicador-tendencia></p></article>
           <article class="molecule-stat-card" data-kpi="ventas"><p class="molecule-stat-card__label">Ventas del mes</p><p class="molecule-stat-card__value" data-indicador-valor>—</p><p class="molecule-stat-card__trend molecule-stat-card__trend--neutral" data-indicador-tendencia></p></article>
+          <article class="molecule-stat-card" data-kpi="ganancia"><p class="molecule-stat-card__label">Ganancia bruta del mes</p><p class="molecule-stat-card__value" data-indicador-valor>—</p><p class="molecule-stat-card__trend molecule-stat-card__trend--neutral" data-indicador-tendencia></p></article>
           <article class="molecule-stat-card" data-kpi="categoria"><p class="molecule-stat-card__label">Categoría con más existencias</p><p class="molecule-stat-card__value" data-indicador-valor>—</p><p class="molecule-stat-card__trend molecule-stat-card__trend--neutral" data-indicador-tendencia></p></article>
         </div>
       <section class="o-data-table" data-tabla>
@@ -46,7 +47,7 @@
         <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
         <div data-estado="datos" class="o-data-table__wrapper" hidden>
           <table class="o-data-table__table">
-            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Mes</th><th class="o-data-table__th" scope="col">Compras</th><th class="o-data-table__th" scope="col">Ventas</th></tr></thead>
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Mes</th><th class="o-data-table__th" scope="col">Compras</th><th class="o-data-table__th" scope="col">Ventas</th><th class="o-data-table__th" scope="col">Ganancia bruta</th></tr></thead>
             <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
           </table>
         </div>
@@ -96,7 +97,7 @@
         <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
         <div data-estado="datos" class="o-data-table__wrapper" hidden>
           <table class="o-data-table__table">
-            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Producto</th><th class="o-data-table__th" scope="col">Unidades</th><th class="o-data-table__th" scope="col">Valor vendido</th><th class="o-data-table__th" scope="col">% del total</th><th class="o-data-table__th" scope="col">% acumulado</th></tr></thead>
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Producto</th><th class="o-data-table__th" scope="col">Unidades</th><th class="o-data-table__th" scope="col">Valor vendido</th><th class="o-data-table__th" scope="col">Rotación</th><th class="o-data-table__th" scope="col">% del total</th><th class="o-data-table__th" scope="col">% acumulado</th></tr></thead>
             <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
           </table>
         </div>
@@ -136,6 +137,7 @@
       <td class="o-data-table__td"><span data-campo="mes"></span></td>
       <td class="o-data-table__td"><span data-campo="compras" data-formato="moneda"></span></td>
       <td class="o-data-table__td"><span data-campo="ventas" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="ganancia_bruta" data-formato="moneda"></span></td>
     </tr>
   </template>
   <template id="plantilla-comparativo">
@@ -152,6 +154,7 @@
       <td class="o-data-table__td"><span data-campo="producto"></span></td>
       <td class="o-data-table__td"><span data-campo="unidades_vendidas" data-formato="numero"></span></td>
       <td class="o-data-table__td"><span data-campo="valor_vendido" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><span data-campo="rotacion" data-formato="numero"></span></td>
       <td class="o-data-table__td"><span data-campo="porcentaje" data-formato="porcentaje"></span></td>
       <td class="o-data-table__td"><span data-campo="porcentaje_acumulado" data-formato="porcentaje"></span> <progress class="p-desempeno__barra" max="100" data-barra></progress></td>
     </tr>

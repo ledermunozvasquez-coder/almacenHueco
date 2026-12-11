@@ -79,8 +79,7 @@ MySQL pendientes. Las migraciones no se han aplicado durante este cierre.
 
 ## Fuera del alcance de v1
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+No son tareas de esta entrega: dependen de un servicio de correo o de una aprobación externa.
 
 - Implementar notificacion por correo cuando se apruebe/configure TBD-02.
 - Configurar notificaciones reales (TBD-02).
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

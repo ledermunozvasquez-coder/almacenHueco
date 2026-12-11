@@ -37,9 +37,10 @@ function construirFiltros({ q, tipo, estado }) {
       LOWER(c.primer_apellido) LIKE LOWER(?) OR
       LOWER(c.segundo_apellido) LIKE LOWER(?) OR
       LOWER(c.correo) LIKE LOWER(?) OR
-      LOWER(c.telefono) LIKE LOWER(?)
+      LOWER(c.telefono) LIKE LOWER(?) OR
+      LOWER(c.razon_social) LIKE LOWER(?)
     )`);
-    parametros.push(...Array(8).fill(`%${q}%`));
+    parametros.push(...Array(9).fill(`%${q}%`));
   }
   if (tipo) {
     condiciones.push('LOWER(t.nombre) = LOWER(?)');

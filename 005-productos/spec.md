@@ -338,7 +338,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 | Productos | `FRONTEND/src/pages/productos/productos.html` | Administrador, Vendedor (con permiso «Gestionar Productos») |
 | Catálogo | `FRONTEND/src/pages/catalogo/catalogo.html` | Público |
 
-**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /productos`, `POST /productos`, `PUT /productos/:id`, `PATCH /productos/:id/estado`, `DELETE /productos/:id`, `GET /productos/:id`, `POST /productos/:id/imagenes`, `POST /productos/:id/ajustes`, `GET /productos/:id/movimientos`, `GET /productos/existencias-bajas`, `GET /catalogo`, `GET /categorias`.
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /productos`, `POST /productos`, `PUT /productos/:id`, `PATCH /productos/:id/estado`, `DELETE /productos/:id`, `GET /productos/:id`, `POST /productos/:id/imagenes`, `POST /productos/:id/ajustes`, `GET /productos/:id/movimientos`, `GET /productos/existencias-bajas`, `GET /productos/sin-ventas`, `GET /catalogo`, `GET /categorias`.
 
 **Componentes**: tabla-datos (productos, alertas de existencias bajas, movimientos), barra-filtros (texto, categoría, estado, talla, color), formulario-entidad (producto, ajuste, imágenes), tarjeta-producto (catálogo), plantilla tienda.
 
@@ -346,7 +346,8 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 - Crear con existencia inicial; el precio vacío se calcula en la API.
 - Ajustar existencias con motivo; agregar hasta 5 URL de imagen; ver los movimientos paginados.
 - Activar o inactivar con motivo; eliminar con confirmación.
-- Catálogo público con filtros y tarjetas clonadas de `<template>`.
+- Sugeridos para inactivar: productos sin ventas en los últimos N meses (6 por defecto), con la acción «Inactivar» (HU-36).
+- Catálogo público con filtros (texto, categoría, talla y color) y tarjetas clonadas de `<template>`.
 
 **Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
 

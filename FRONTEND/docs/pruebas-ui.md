@@ -44,6 +44,19 @@ Todas las capturas están en `docs/capturas/`.
 | 012 | Desempeño | Indicadores del mes con datos reales | Periodos repetidos → `PERIODOS_INVALIDOS` | `desempeno.png`, `error-desempeno.png` |
 | 013 | Envíos | Cotización con la API externa y registro en el pedido | Direcciones cortas → 422 de la API por campo | `envios.png`, `error-envios.png` |
 
+## Revisión de integración (casos agregados)
+
+Verificados en Chrome contra la API real y MariaDB, en escritorio (1366×900) y móvil (375 y 390 px).
+
+| Spec | Pantalla y caso | Caso de éxito (✔) | Caso de error (✔) | Capturas |
+|------|-----------------|-------------------|-------------------|----------|
+| 005 | Productos › Sugeridos para inactivar | Lista los productos sin ventas con su código | — | `productos-sin-ventas.png` |
+| 008 | Clientes › Buscar por razón social | Encuentra el cliente mayorista | — | `clientes-busqueda-razon-social.png` |
+| 010 | Créditos › Registrar recordatorio | «Recordatorio registrado» (sin envío de correo) | — | `creditos-recordatorio.png` |
+| 011 | Ventas › Agregar y quitar producto | El total se recalcula y el inventario se ajusta | Sin existencias → `STOCK_INSUFICIENTE`; quitar el último → `VENTA_SIN_PRODUCTOS` | `ventas-agregar-producto.png`, `error-ventas-agregar-producto.png` |
+| 012 | Desempeño › Ganancia bruta y rotación | Cifras del mes y rotación por producto | — | `desempeno.png`, `desempeno-pareto-rotacion.png` |
+| 013 | Envíos › Verificar dirección y cotizar | Dirección normalizada, distancia, tiempo, flete y proveedor | Dirección corta → validación del campo | `envios.png` |
+
 ## Cómo repetir las pruebas a mano
 
 1. Instalación nueva de la base: `schema.sql` y después `seed.sql`.
@@ -61,4 +74,4 @@ Todas las capturas están en `docs/capturas/`.
 
 ## Limitaciones conocidas
 
-- Las notificaciones por correo y la anulación automática de pedidos vencidos no están implementadas en el backend.
+- No hay envío de correos: los recordatorios de crédito quedan registrados en el sistema.

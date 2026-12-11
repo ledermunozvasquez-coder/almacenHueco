@@ -366,7 +366,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 |-------|---------|-------|
 | Créditos y abonos | `FRONTEND/src/pages/creditos/creditos.html` | Administrador, Vendedor (consulta y registro de abonos), Cliente (los suyos) |
 
-**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /creditos`, `GET /clientes/me/creditos`, `POST /creditos`, `PATCH /creditos/:id/estado`, `PATCH /creditos/:id/anulacion`, `GET /abonos`, `GET /clientes/me/abonos`, `POST /pedidos/:id/abonos`, `POST /clientes/me/pedidos/:id/abonos`, `PATCH /abonos/:id/verificacion`, `PATCH /abonos/:id/anulacion`, `GET /abonos/:id/pdf`, `GET /clientes`.
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /creditos`, `GET /clientes/me/creditos`, `POST /creditos`, `PATCH /creditos/:id/estado`, `PATCH /creditos/:id/anulacion`, `GET /abonos`, `GET /clientes/me/abonos`, `POST /pedidos/:id/abonos`, `POST /clientes/me/pedidos/:id/abonos`, `PATCH /abonos/:id/verificacion`, `PATCH /abonos/:id/anulacion`, `GET /abonos/:id/pdf`, `GET /creditos/por-vencer`, `POST /creditos/:id/recordatorio`, `GET /clientes`.
 
 **Componentes**: dos tabla-datos (créditos y abonos) con su barra-filtros, formulario-entidad (crédito, estado, abono), dialogo con motivo.
 
@@ -374,6 +374,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 - Aprobar o rechazar solo los abonos pendientes; anular con motivo.
 - Registrar un abono indicando el pedido; con `?pedido=` el diálogo se abre con ese pedido.
 - Descargar el comprobante PDF del abono.
+- En «Cartera por vencer», registrar un recordatorio por crédito (HU-94).
 
 **Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
 

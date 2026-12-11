@@ -8,6 +8,7 @@ export const crearCredito = (datos) => http.post('/creditos', datos);
 export const cambiarEstadoCredito = (id, estado) => http.patch(`/creditos/${id}/estado`, { estado });
 export const anularCredito = (id, motivo) => http.patch(`/creditos/${id}/anulacion`, { motivo, confirmar: true });
 export const creditosPorVencer = (dias) => http.get('/creditos/por-vencer', { dias });
+export const enviarRecordatorio = (id) => http.post(`/creditos/${id}/recordatorio`);
 export const listarAbonos = (consulta) => http.get('/abonos', consulta);
 export const listarMisAbonos = (consulta) => http.get('/clientes/me/abonos', consulta);
 export const registrarAbono = (idPedido, datos) => http.post(`/pedidos/${idPedido}/abonos`, datos);

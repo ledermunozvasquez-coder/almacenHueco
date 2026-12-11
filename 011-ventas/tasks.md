@@ -42,9 +42,14 @@ MySQL. La base real no se modifico.
 - [X] Descarga del comprobante interno.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
 
+## Revisión de integración frontend–backend
+
+- [X] Agregar y quitar productos desde el detalle de una venta activa (HU-96, HU-97).
+- [X] Corregir la respuesta anidada (`data.data`) al confirmar, agregar y quitar productos.
+- [X] Prueba en Chrome contra la API real con MariaDB.
+
 ## Fuera del alcance de v1
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+No son tareas de esta entrega: dependen de un servicio de correo o de una aprobación externa.
 
 - Adjuntar decision de negocio/fiscal y evidencia de integracion.
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

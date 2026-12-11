@@ -62,6 +62,11 @@ if (panel) {
         tendencia: anterior ? `Mes anterior: ${formatearMoneda(anterior.ventas)}` : '',
         direccion: direccion(actual?.ventas, anterior?.ventas),
       });
+      establecerIndicador(seccion('ganancias').querySelector('[data-kpi="ganancia"]'), {
+        valor: formatearMoneda(actual?.ganancia_bruta),
+        tendencia: anterior ? `Mes anterior: ${formatearMoneda(anterior.ganancia_bruta)}` : '',
+        direccion: direccion(actual?.ganancia_bruta, anterior?.ganancia_bruta),
+      });
       const mayor = [...resumen.categorias_por_existencias].sort((a, b) => b.unidades_en_existencia - a.unidades_en_existencia)[0];
       establecerIndicador(seccion('ganancias').querySelector('[data-kpi="categoria"]'), {
         valor: mayor?.categoria || '—',

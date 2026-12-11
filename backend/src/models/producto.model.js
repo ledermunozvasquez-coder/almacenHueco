@@ -36,6 +36,7 @@ function crearProducto(fila, opciones = {}) {
     producto.productos = fila.productos;
   }
   if (opciones.catalogo) {
+    producto.imagen = fila.imagen ?? null;
     producto.agotado_fisicamente = Number(fila.existencia_fisica || 0) === 0;
   }
   if (fila.ultima_fecha_compra !== undefined) {
