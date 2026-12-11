@@ -2,11 +2,19 @@
 
 **Feature Branch**: `002-gestion-usuarios`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.2 · **Historias**: HU-12 – HU-21  
 **Input**: "Administra las cuentas de la dueña, los vendedores y los clientes registrados, y permite a cada usuario mantener sus datos personales. Actores: Administrador, Vendedor."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Cuándo se permite eliminar un usuario? → A: Solo si no tiene ventas, compras, pedidos, movimientos de inventario ni historial; si los tiene, 409 `USUARIO_CON_OPERACIONES` y se inactiva en su lugar. Nadie puede eliminarse a sí mismo (409 `AUTOELIMINACION_NO_PERMITIDA`). La migración 012 añade `Compras.Usuario_id` para esa verificación.
+- Q: ¿El perfil propio (`/usuarios/me`) puede cambiar rol o estado? → A: No: solo datos personales, correo, celular, dirección y contraseña.
+- Q: ¿Se expone el dato `ubicacion`? → A: No en v1; se declara en `meta.campos_no_disponibles`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -237,6 +245,30 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-12: nombre y apellido (2–50); tipo_documento; documento (5–15, único); correo (válido, único); id_rol; contraseña (≥8, mayúscula, minúscula y signo de puntuación)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Usuarios | `FRONTEND/src/pages/usuarios/usuarios.html` | Administrador |
+| Mi perfil | `FRONTEND/src/pages/perfil/perfil.html` | Todos los roles autenticados |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /usuarios`, `POST /usuarios`, `PUT /usuarios/:id`, `PATCH /usuarios/:id/estado`, `DELETE /usuarios/:id`, `GET /reportes/usuarios?formato=pdf`, `GET /usuarios/me`, `PUT /usuarios/me`, `GET /roles`.
+
+**Componentes**: tabla-datos, barra-filtros (texto, rol, estado), formulario-entidad, ficha-entidad (perfil), dialogo, boton (estado de carga del reporte).
+
+**Interacciones**:
+- Filtrar por texto, rol y estado.
+- Crear (contraseña obligatoria) y editar (contraseña opcional).
+- Activar o inactivar con confirmación; eliminar con confirmación.
+- Descargar el reporte PDF con los filtros actuales.
+- Perfil: ficha de solo lectura y formulario de actualización; tras guardar se refresca el nombre del encabezado.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
