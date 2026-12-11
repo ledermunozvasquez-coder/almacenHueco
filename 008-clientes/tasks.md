@@ -7,7 +7,18 @@
 - [x] Bloquear el alta y los campos sin persistencia segura, con errores explícitos.
 - [x] Añadir pruebas de modelo, repositorio, servicio, rutas e integración opcional.
 - [x] Documentar endpoints, límites del esquema y colección Postman.
-- [ ] Integrar la comprobación de cliente activo al implementar pedidos y ventas (Specs 009/011).
+- [X] Integrar la comprobación de cliente activo en pedidos (solo clientes activos) y ventas (409 `CLIENTE_INACTIVO`).
 - [ ] Ejecutar integración MySQL cuando exista una base de pruebas configurada.
 
 Pruebas dirigidas: `node --test tests\clientes.*.test.js` — 11 aprobadas, 0 fallidas, 1 integración omitida. Regresión completa: `npm test` — 120 aprobadas, 0 fallidas y 8 integraciones omitidas. No se comprobó conexión real a MySQL.
+
+## Frontend (UI)
+
+- [X] Vista `FRONTEND/src/pages/clientes/clientes.html` con HTML fijo, estilos propios y lógica en módulo ES.
+- [X] Servicio en `FRONTEND/src/services/` (único punto de `fetch`) para los endpoints de la spec.
+- [X] Estados cargando / vacío / error / datos y paginación.
+- [X] Errores 401/403/422/409 mostrados al usuario; 422 asociado a cada campo.
+- [X] Restricción por rol en la ruta y en los botones (`data-roles`).
+- [X] Segunda confirmación al inactivar con pedidos pendientes.
+- [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
+- [X] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, verificado el 2026-12-10).
