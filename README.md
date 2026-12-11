@@ -2,7 +2,7 @@
 
 Este repositorio contiene specs modulares de spec-kit. El unico SRS encontrado en el workspace es [`v1.0/SRS-Almacen_El_hueco-v1.0.md`](v1.0/SRS-Almacen_El_hueco-v1.0.md); algunas specs citan un SRS v2.0 que no esta disponible, por lo que no se asume que dicho documento exista ni que esas referencias acrediten conformidad. La Spec 013 es una extension de envios, fuera del alcance de envios del SRS v1.0.
 
-Para configurar y ejecutar la API, consulte [`backend/README.md`](backend/README.md). El estado y los bloqueos de entrega estan en [`backend/docs/estado-entrega.md`](backend/docs/estado-entrega.md). Cada carpeta de spec corresponde a una rama de spec-kit (`NNN-modulo`).
+Para configurar y ejecutar la API, consulte [`backend/README.md`](backend/README.md); para el frontend (HTML/CSS/JavaScript con Atomic Design), [`FRONTEND/README.md`](FRONTEND/README.md). El estado y los bloqueos de entrega estan en [`backend/docs/estado-entrega.md`](backend/docs/estado-entrega.md). Cada carpeta de spec corresponde a una rama de spec-kit (`NNN-modulo`).
 
 Estado (2026-12-10): las 13 specs pasaron por `/speckit.clarify` (sección `## Clarifications`, sin marcas `[NEEDS CLARIFICATION]`) y tienen `plan.md` y `tasks.md` actualizados con el backend ([`backend/`](backend/README.md)).
 

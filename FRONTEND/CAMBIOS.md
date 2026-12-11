@@ -1,5 +1,24 @@
 # Registro de cambios — Frontend Fashion Core
 
+## [1.1.1] — 2026-12-10
+
+Revisión de la integración frontend–backend, probada en Chrome contra la API real.
+
+Corregido:
+- Envíos: la distancia, el tiempo y el proveedor de la ruta salían vacíos; la pantalla mencionaba OpenRouteService en vez de OSRM; las etiquetas del formulario no se leían.
+- API de ventas: confirmar, agregar y quitar productos respondían con el sobre anidado (`data.data`).
+- API de productos sin ventas: no devolvía código, referencia, talla ni color.
+- API de clientes: la búsqueda no incluía la razón social (spec 008, FR-004).
+- Créditos: identificadores HTML duplicados en los filtros de abonos.
+- Catálogo: todas las tarjetas mostraban la misma imagen porque la API no enviaba la imagen del producto. Los datos de ejemplo ahora incluyen imagen, talla y color.
+
+Agregado (endpoints de las specs que ninguna pantalla usaba):
+- Ventas: agregar y quitar productos de una venta activa (HU-96, HU-97).
+- Créditos: registrar recordatorio en Cartera por vencer (HU-94).
+- Productos: sugeridos para inactivar por no tener ventas (HU-36).
+- Envíos: verificar la dirección de destino (HU-89).
+- Desempeño: ganancia bruta del mes y rotación por producto (HU-105, HU-107).
+
 ## [1.0.0] — 2026-12-10
 
 ### Revisión de integración con el backend

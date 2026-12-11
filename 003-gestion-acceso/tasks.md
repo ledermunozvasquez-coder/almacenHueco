@@ -26,9 +26,8 @@
 
 ## Fuera del alcance de v1
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+No son tareas de esta entrega: dependen de un servicio de correo o de una aprobación externa.
 
 - Obtener aprobación para almacenamiento persistente de intentos de inicio de sesión.
 - Aprobar la regla de eliminación de cuentas y el comportamiento de enlaces previos de la migración 002.
 - Configurar el transporte real de correo (TBD-02) en una versión posterior.
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
