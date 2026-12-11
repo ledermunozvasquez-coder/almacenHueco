@@ -21,6 +21,14 @@ const SELECT_PRODUCTOS = `
   INNER JOIN Categoria c ON c.id = p.Categoria_id
   LEFT JOIN Inventario i ON i.Producto_id = p.id`;
 
+// El catálogo muestra la primera imagen de cada producto.
+const SELECT_CATALOGO = SELECT_PRODUCTOS.replace(
+  'SELECT ',
+  `SELECT (SELECT img.url FROM ImagenProducto img
+          WHERE img.Producto_id = p.id ORDER BY img.orden, img.id LIMIT 1) AS imagen,
+         `
+);
+
 function construirFiltros({ categoria, estado, q, talla, color }, alias = 'p') {
   const condiciones = [];
   const parametros = [];
@@ -265,7 +273,7 @@ async function agregarImagen({ idProducto, url, orden }, connection = pool) {
 async function listarCatalogo({ categoria, q, talla, color }, connection = pool) {
   const filtros = construirFiltros({ categoria, q, talla, color, estado: 1 });
   const [filas] = await connection.execute(
-    `${SELECT_PRODUCTOS}
+    `${SELECT_CATALOGO}
      ${filtros.where}
      ORDER BY c.nombre, p.nombre, p.id`,
     filtros.parametros
@@ -276,7 +284,13 @@ async function listarCatalogo({ categoria, q, talla, color }, connection = pool)
 async function listarSinVentas({ meses }, connection = pool) {
   const [filas] = await connection.execute(
     `SELECT p.id AS id_producto,
+            p.codigo,
+            p.referencia,
             p.nombre,
+            p.descripcion,
+            p.talla,
+            p.color,
+            p.stock_reservado,
             p.Categoria_id AS id_categoria,
             c.nombre AS categoria,
             p.precio_venta,
@@ -291,7 +305,8 @@ async function listarSinVentas({ meses }, connection = pool) {
      LEFT JOIN Ventas v
        ON v.id = dv.Ventas_id AND v.estado = 'ACTIVA'
      WHERE p.estado = 1
-     GROUP BY p.id, p.nombre, p.Categoria_id, c.nombre,
+     GROUP BY p.id, p.codigo, p.referencia, p.nombre, p.descripcion, p.talla,
+              p.color, p.stock_reservado, p.Categoria_id, c.nombre,
               p.precio_venta, p.estado, i.cantidad, i.stock_minimo
      HAVING MAX(v.fecha_creacion) IS NULL
          OR MAX(v.fecha_creacion) < DATE_SUB(CURRENT_DATE, INTERVAL ? MONTH)

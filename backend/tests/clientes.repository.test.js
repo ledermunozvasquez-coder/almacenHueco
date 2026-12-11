@@ -23,14 +23,14 @@ test('listar busca y filtra por tipo/estado con parámetros y paginación', asyn
   assert.equal(resultado.data[0].id_cliente, 3);
   assert.deepEqual(resultado.meta, { page: 2, limit: 5, total: 2 });
   assert.deepEqual(llamadas[0].parametros, [
-    ...Array(8).fill('%Lucía%'),
+    ...Array(9).fill('%Lucía%'),
     'Al Detal',
     1,
     5,
     5,
   ]);
   assert.deepEqual(llamadas[1].parametros, [
-    ...Array(8).fill('%Lucía%'),
+    ...Array(9).fill('%Lucía%'),
     'Al Detal',
     1,
   ]);

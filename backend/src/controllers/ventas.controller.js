@@ -36,10 +36,8 @@ function crearControladorVentas(servicio) {
     }),
 
     confirmar: ejecutar(async (req, res) => {
-      responderExito(
-        res,
-        await servicio.confirmar(req.params.id, req.usuario)
-      );
+      const resultado = await servicio.confirmar(req.params.id, req.usuario);
+      responderExito(res, resultado.data, resultado.meta);
     }),
 
     generarComprobante: ejecutar(async (req, res) => {
@@ -51,21 +49,17 @@ function crearControladorVentas(servicio) {
     }),
 
     agregarProducto: ejecutar(async (req, res) => {
-      responderExito(
-        res,
-        await servicio.agregarProducto(req.params.id, req.body, req.usuario)
-      );
+      const resultado = await servicio.agregarProducto(req.params.id, req.body, req.usuario);
+      responderExito(res, resultado.data, resultado.meta);
     }),
 
     quitarProducto: ejecutar(async (req, res) => {
-      responderExito(
-        res,
-        await servicio.quitarProducto(
-          req.params.id,
-          req.params.idProducto,
-          req.usuario
-        )
+      const resultado = await servicio.quitarProducto(
+        req.params.id,
+        req.params.idProducto,
+        req.usuario
       );
+      responderExito(res, resultado.data, resultado.meta);
     }),
 
     anular: ejecutar(async (req, res) => {

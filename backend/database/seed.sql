@@ -133,3 +133,41 @@ WHERE documento = '3344556677';
 UPDATE Clientes
 SET id_vendedor_asignado = (SELECT id FROM Usuario WHERE correo = 'vendedor@elhueco.com')
 WHERE id_vendedor_asignado IS NULL;
+
+-- Imágenes de los productos de ejemplo (archivos de FRONTEND/assets/images).
+INSERT INTO ImagenProducto (Producto_id, url, orden)
+SELECT p.id, '../../../assets/images/productos/deportiva/camiseta-dry-fit-hombre.jpg', 1 FROM Producto p
+WHERE p.nombre = 'Camiseta Básica Blanca L'
+  AND NOT EXISTS (SELECT 1 FROM ImagenProducto i WHERE i.Producto_id = p.id);
+
+INSERT INTO ImagenProducto (Producto_id, url, orden)
+SELECT p.id, '../../../assets/images/destacados-de-la-semana/camiseta-oversize-negra.jpg', 1 FROM Producto p
+WHERE p.nombre = 'Camiseta Básica Negra M'
+  AND NOT EXISTS (SELECT 1 FROM ImagenProducto i WHERE i.Producto_id = p.id);
+
+INSERT INTO ImagenProducto (Producto_id, url, orden)
+SELECT p.id, '../../../assets/images/destacados-de-la-semana/chaqueta-cuero-sintetico.jpg', 1 FROM Producto p
+WHERE p.nombre = 'Chaqueta Ligera Gris L'
+  AND NOT EXISTS (SELECT 1 FROM ImagenProducto i WHERE i.Producto_id = p.id);
+
+INSERT INTO ImagenProducto (Producto_id, url, orden)
+SELECT p.id, '../../../assets/images/destacados-de-la-semana/jeans-recto-azul.jpg', 1 FROM Producto p
+WHERE p.nombre = 'Jean Clásico Azul 30'
+  AND NOT EXISTS (SELECT 1 FROM ImagenProducto i WHERE i.Producto_id = p.id);
+
+INSERT INTO ImagenProducto (Producto_id, url, orden)
+SELECT p.id, '../../../assets/images/productos/mujer/vestido-oversize-negro.jpg', 1 FROM Producto p
+WHERE p.nombre = 'Vestido Casual Estampado M'
+  AND NOT EXISTS (SELECT 1 FROM ImagenProducto i WHERE i.Producto_id = p.id);
+
+-- Talla y color de los productos de ejemplo.
+UPDATE Producto SET talla = 'L', color = 'Blanco'
+WHERE nombre = 'Camiseta Básica Blanca L' AND talla IS NULL AND color IS NULL;
+UPDATE Producto SET talla = 'M', color = 'Negro'
+WHERE nombre = 'Camiseta Básica Negra M' AND talla IS NULL AND color IS NULL;
+UPDATE Producto SET talla = 'L', color = 'Gris'
+WHERE nombre = 'Chaqueta Ligera Gris L' AND talla IS NULL AND color IS NULL;
+UPDATE Producto SET talla = '30', color = 'Azul'
+WHERE nombre = 'Jean Clásico Azul 30' AND talla IS NULL AND color IS NULL;
+UPDATE Producto SET talla = 'M', color = 'Estampado'
+WHERE nombre = 'Vestido Casual Estampado M' AND talla IS NULL AND color IS NULL;
