@@ -12,6 +12,9 @@ Agregado (pantallas que pedían las specs y faltaban):
 - Cartera por vencer.
 
 Corregido:
+- Faltaba activar o inactivar roles en la pantalla de Roles.
+- Los datos semilla no enlazaban el usuario cliente (`CLIENTE_NO_VINCULADO`).
+- Una venta con un total fuera de rango respondía 500; ahora 422 `TOTAL_EXCEDE_LIMITE`.
 - La descripción de un rol no se guardaba (en este backend la columna llega con la migración `014_add_estado_rol_y_costo_venta.sql`).
 - La anulación de ventas fallaba (422): `confirmar` se enviaba como texto.
 - No se podían editar usuarios ni clientes guardados con tipo de documento «Cédula».

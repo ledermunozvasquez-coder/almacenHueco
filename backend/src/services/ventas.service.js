@@ -29,6 +29,9 @@ const CAMPOS_REPORTE = [
 ];
 const TAMANO_MAXIMO_ARCHIVO = 10 * 1024 * 1024;
 
+// Límite de las columnas DECIMAL(10,2) de Ventas.
+const TOTAL_MAXIMO = 99999999.99;
+
 function errorPendiente(operacion, pendientes = CAMPOS_NO_DISPONIBLES) {
   return new ErrorAplicacion(
     'La operación requiere columnas o reglas que no existen en schema.sql',
@@ -222,6 +225,14 @@ function crearServicioVentas(
             precio_unitario: precio,
             precio_total: subtotal,
           });
+        }
+
+        if (total > TOTAL_MAXIMO) {
+          throw crearError(
+            'El total de la venta supera el máximo permitido; revise las cantidades',
+            422,
+            'TOTAL_EXCEDE_LIMITE'
+          );
         }
 
         const idNuevo = await repository.insertar({

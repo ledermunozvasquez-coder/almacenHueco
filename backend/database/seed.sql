@@ -121,3 +121,15 @@ INSERT INTO Detalle_Venta (
 ) VALUES
 (2, 67500.00, 135000.00, 4, 3),
 (1, 15000.00, 15000.00, 4, 1);
+
+-- ============================================================
+-- PORTAL DEL CLIENTE Y VENDEDOR ASIGNADO
+-- Sin este enlace el rol Cliente responde CLIENTE_NO_VINCULADO.
+-- ============================================================
+UPDATE Clientes
+SET Usuario_id = (SELECT id FROM Usuario WHERE correo = 'ana.garcia@email.com')
+WHERE documento = '3344556677';
+
+UPDATE Clientes
+SET id_vendedor_asignado = (SELECT id FROM Usuario WHERE correo = 'vendedor@elhueco.com')
+WHERE id_vendedor_asignado IS NULL;
