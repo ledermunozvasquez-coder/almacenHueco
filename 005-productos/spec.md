@@ -347,7 +347,7 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 - Ajustar existencias con motivo; agregar hasta 5 URL de imagen; ver los movimientos paginados.
 - Activar o inactivar con motivo; eliminar con confirmación.
 - Sugeridos para inactivar: productos sin ventas en los últimos N meses (6 por defecto), con la acción «Inactivar» (HU-36).
-- Catálogo público con filtros y tarjetas clonadas de `<template>`.
+- Catálogo público con filtros (texto, categoría, talla y color) y tarjetas clonadas de `<template>`.
 
 **Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
 

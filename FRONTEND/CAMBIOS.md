@@ -2,6 +2,10 @@
 
 ## [1.1.1] — 2026-12-10
 
+Catálogo:
+- Filtro por categoría.
+- Datos de ejemplo con las categorías de hombre y mujer (ropa deportiva, accesorios, tenis y ofertas), cada una con productos en blanco, negro, amarillo, azul, verde y rojo, y la categoría «Sorpresas de fin de año».
+
 Revisión de la integración frontend–backend, probada en Chrome contra la API real.
 
 Corregido:
