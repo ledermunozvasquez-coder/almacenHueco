@@ -11,3 +11,15 @@
 - [ ] Ejecutar integración contra MySQL solo cuando exista una base de pruebas configurada.
 
 Prueba dirigida ejecutada: `node --test tests\compras.*.test.js` — 14 pruebas totales, 13 aprobadas, 0 fallidas y 1 integración omitida. Regresión completa posterior a Specs 007–008: `npm test` — 120 aprobadas, 0 fallidas y 8 integraciones omitidas. No certifica conexión real a MySQL.
+
+## Frontend (UI)
+
+- [X] Vista `FRONTEND/src/pages/compras/compras.html` con HTML fijo, estilos propios y lógica en módulo ES.
+- [X] Servicio en `FRONTEND/src/services/` (único punto de `fetch`) para los endpoints de la spec.
+- [X] Estados cargando / vacío / error / datos y paginación.
+- [X] Errores 401/403/422/409 mostrados al usuario; 422 asociado a cada campo.
+- [X] Restricción por rol en la ruta y en los botones (`data-roles`).
+- [X] Formulario con líneas dinámicas clonadas de `<template>`.
+- [X] Descarga de PDF.
+- [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
+- [X] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, verificado el 2026-12-10).

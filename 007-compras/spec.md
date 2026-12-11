@@ -2,11 +2,19 @@
 
 **Feature Branch**: `007-compras`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.7 · **Historias**: HU-52 – HU-59  
 **Input**: "Registra las compras a proveedores con sus productos, cantidades y costos, actualiza existencias y costo promedio, y permite consultar, anular y documentar en PDF cada compra. Actores: Administrador, Vendedor."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Qué efectos tiene registrar una compra? → A: En una sola transacción: cabecera (código `COMP-NNN`), detalle, entrada de inventario con su movimiento y actualización del costo del producto.
+- Q: ¿Qué pasa al anular una compra? → A: Se revierte la entrada de inventario. Si esas unidades ya se vendieron o reservaron → 409 `STOCK_INSUFICIENTE_PARA_ANULAR`. Una compra anulada no se anula otra vez (409 `COMPRA_YA_ANULADA`).
+- Q: ¿Se permiten productos repetidos o proveedores inactivos? → A: No: 422 `PRODUCTO_REPETIDO`; proveedor inexistente → 422, inactivo → 409.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -222,6 +230,26 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-52: id_proveedor (activo); metodo_pago; fecha_compra (≤ hoy); productos (≥1): cantidad (entero > 0), costo_unitario (> 0)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Compras | `FRONTEND/src/pages/compras/compras.html` | Administrador (registrar y anular), Vendedor (consulta) |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /compras`, `POST /compras`, `GET /compras/:id`, `PATCH /compras/:id/anulacion`, `GET /compras/:id/pdf`, `GET /proveedores`, `GET /productos`.
+
+**Componentes**: tabla-datos (listado y detalle), barra-filtros (texto, estado, fechas), formulario-entidad con líneas de producto clonadas de `<template id="plantilla-linea">`, ficha-entidad, dialogo con motivo.
+
+**Interacciones**:
+- Registrar una compra con varias líneas (producto, cantidad, costo); valida en el navegador que no haya productos repetidos.
+- Ver detalle, descargar PDF, anular con motivo.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

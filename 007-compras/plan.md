@@ -37,3 +37,10 @@ Esta lista identifica dependencias, no constituye una migración aprobada ni inv
 ## Verificación
 
 Probar transformaciones de modelo, parametrización de repositorio, reglas y errores de servicio, rutas/roles/validaciones, estructura/tamaño de PDFs y una integración opcional condicionada a base de pruebas. No afirmar conexión real a MySQL sin ejecutar dicha integración.
+
+## Frontend (Atomic Design, vanilla)
+
+- Vista: `FRONTEND/src/pages/compras/compras.html` (`.html` + `.css` + `.js`), montada con la plantilla `templates/panel` (o `autenticacion` / `tienda` en vistas públicas).
+- Datos: servicio de `FRONTEND/src/services/`; `http.js` es el único punto con `fetch`, añade el Bearer y desempaqueta `{ ok, data, meta, error }`.
+- Listados: organismo `tabla-datos` (filas clonadas de `<template>`); filtros con `barra-filtros`; altas y ediciones en `<dialog>` fijos con `formulario-entidad`; confirmaciones con `dialogo`.
+- Seguridad: ruta protegida por sesión y rol (`montarPanel({ roles })`), botones restringidos con `data-roles`; el JWT no aparece en el DOM ni en la consola.
