@@ -2,11 +2,19 @@
 
 **Feature Branch**: `009-pedidos`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.9 · **Historias**: HU-67 – HU-79  
 **Input**: "Gestiona los pedidos de los clientes (tomados por la bodega o hechos por el cliente): separación de productos por 24 horas, confirmación, preparación, pago o cargo al crédito, entrega o envío por transportadora, anulación e informes. Actores: Administrador, Vendedor, Cliente."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: (FR-026) ¿Cuánto tiempo permanece en bodega un pedido confirmado y no recogido, y qué ocurre al vencer? → A: Al confirmarse, el pedido reserva las existencias por **24 horas** (`fecha_vencimiento`). Los próximos a vencer se listan en `GET /pedidos/por-vencer` (sección de la vista); en v1 la anulación al vencer es **manual** con motivo y libera la reserva. La anulación automática programada queda para una versión posterior.
+- Q: (FR-026) ¿Quién paga el flete? → A: **El cliente.** El valor se registra en el pedido (`valor_flete`, con transportadora y guía) y puede tomarse de la cotización de la spec 013.
+- Q: ¿El cliente puede crear y consultar sus pedidos? → A: Sí: `POST/GET /clientes/me/pedidos`, limitado a sus propios pedidos. La bodega usa `/pedidos`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -218,7 +226,7 @@
 - **FR-023**: El sistema DEBE alertar los pedidos que vencen en las próximas 2 horas. *(RF-PED-23 · HU-77)*
 - **FR-024**: El sistema DEBE marcar como envío los pedidos de clientes fuera de Medellín y registrar transportadora, número de guía y valor del flete solo cuando estén pagados o a crédito. *(RF-PED-24 · HU-78)*
 - **FR-025**: El sistema DEBE generar el informe de pedidos por periodo con totales por estado, anulados por vencimiento y tiempo promedio de entrega, exportable a PDF y Excel. *(RF-PED-25 · HU-79)*
-- **FR-026**: [NEEDS CLARIFICATION: Tiempo máximo que un pedido pagado y no recogido permanece en bodega y qué ocurre al vencer; si el flete lo paga el cliente o la bodega.]
+- **FR-026**: El pedido confirmado reserva existencias 24 horas (`fecha_vencimiento`); al vencer se anula manualmente con motivo y se libera la reserva (anulación automática fuera de v1). El flete lo paga el cliente y se registra en `valor_flete` (ver Clarifications 2026-12-10).
 
 ### Requerimientos no funcionales aplicables
 
@@ -333,6 +341,27 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-67: id_cliente (activo); metodo_pago (efectivo | transferencia | crédito); productos (≥1): cantidad (entero > 0, ≤ disponible)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Pedidos | `FRONTEND/src/pages/pedidos/pedidos.html` | Administrador, Vendedor (todos o los asignados), Cliente (los suyos) |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /pedidos`, `GET /clientes/me/pedidos`, `POST /pedidos`, `POST /clientes/me/pedidos`, `GET /pedidos/:id`, `PATCH /pedidos/:id/estado`, `PATCH /pedidos/:id/envio`, `PATCH /pedidos/:id/anulacion`, `GET /pedidos/:id/pdf`, `GET /pedidos/por-vencer`, `POST /pedidos/:id/venta`, `GET /catalogo`, `GET /productos`, `GET /clientes`.
+
+**Componentes**: tabla-datos (pedidos, por vencer, detalle), barra-filtros, formulario-entidad (pedido con líneas y precio por línea, estado, envío), ficha-entidad, dialogo.
+
+**Interacciones**:
+- Las acciones de cada fila dependen del estado (estado, envío, cotizar, vender, anular).
+- «Cotizar flete» abre la vista de envíos con `?pedido=`; «Abonar» (Cliente) abre créditos y abonos con el pedido.
+- «Convertir en venta» llama a `POST /pedidos/:id/venta` tras confirmar.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
