@@ -2,11 +2,19 @@
 
 **Feature Branch**: `008-clientes`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.8 · **Historias**: HU-60 – HU-66  
 **Input**: "Gestiona la información de los clientes, su tipo (mayorista o detal), su ciudad (para envíos) y el vendedor asignado. Actores: Administrador, Vendedor."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Qué exige un cliente mayorista? → A: NIT y razón social (422 `MAYORISTA_SIN_RAZON_SOCIAL`).
+- Q: ¿Es obligatoria la autorización de tratamiento de datos? → A: Sí (Ley 1581 de 2012): se guarda con su fecha y no se puede retirar desde la edición (422 `AUTORIZACION_OBLIGATORIA`).
+- Q: ¿Quién asigna el vendedor? → A: El Administrador. Debe ser un usuario activo con rol Vendedor (422 `VENDEDOR_NO_VALIDO`). Un documento repetido responde 409 `DOCUMENTO_CLIENTE_DUPLICADO`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -196,6 +204,27 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-60: tipo_cliente; nit (≤15, único) y razon_social (≤100, única) si es empresa; nombre_contacto y apellido (2–50); tipo y numero_documento (único); correo (válido); telefono (10 dígitos); direccion (≤120); ciudad (≤60); id_vendedor_asignado (opcional)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Clientes | `FRONTEND/src/pages/clientes/clientes.html` | Administrador, Vendedor |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /clientes`, `POST /clientes`, `PUT /clientes/:id`, `PATCH /clientes/:id/estado`, `DELETE /clientes/:id`, `GET /roles`, `GET /usuarios`.
+
+**Componentes**: tabla-datos, barra-filtros (texto, tipo, estado), formulario-entidad (el select de vendedor solo es visible para el Administrador), dialogo.
+
+**Interacciones**:
+- Crear mayorista o detal con autorización de datos obligatoria.
+- Inactivar: si hay pedidos pendientes la API responde 409 y la UI pide una segunda confirmación (`confirmar_pedidos_pendientes`).
+- Eliminar (solo Administrador) con confirmación.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
