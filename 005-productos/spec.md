@@ -2,11 +2,21 @@
 
 **Feature Branch**: `005-productos`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.5 · **Historias**: HU-34 – HU-44  
 **Input**: "Gestiona los productos con sus características, precios y existencias hasta su descontinuación, controla el stock mínimo y publica el catálogo para los clientes. Las historias de Administrador y Vendedor sobre la misma acción se unifican; los permisos marcan las diferencias. Actores: Administrador, Vendedor, Cliente."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: (FR-025) ¿Regla de redondeo de precios y precio manual? → A: Precio de venta = costo × (1 + margen «Al Detal» / 100), **redondeado hacia arriba a la centena**. El Administrador puede fijar `precio_venta` manualmente, nunca por debajo del costo (422 `PRECIO_MENOR_COSTO`). Al cambiar el costo se recalcula el precio.
+- Q: ¿Cuántas imágenes por producto? → A: Máximo 5, como URL http o https (422 `LIMITE_IMAGENES`). Se guardan en `ImagenProducto` (migración 012).
+- Q: ¿Se puede ajustar el inventario por debajo de lo reservado por pedidos? → A: No: 409 `AJUSTE_MENOR_A_RESERVADO`.
+- Q: ¿Se puede inactivar o eliminar un producto en uso? → A: Inactivar con reservas → 409 `PRODUCTO_CON_RESERVAS`; eliminar con movimientos, ventas o compras → 409 `PRODUCTO_CON_MOVIMIENTOS` (se inactiva en su lugar).
+- Q: ¿El catálogo es público? → A: Sí: `GET /catalogo` no requiere sesión y muestra productos activos con talla, color e indicador de agotado.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -190,7 +200,7 @@
 - **FR-022**: El sistema DEBE mostrar el kardex de cada producto. *(RF-PRD-22 · HU-43)*
 - **FR-023**: El sistema DEBE publicar el catálogo de productos activos con fotos, tallas, colores, existencia disponible y precio según el tipo de cliente autenticado (detal para visitantes). *(RF-PRD-23 · HU-44)*
 - **FR-024**: El sistema DEBE filtrar el catálogo por categoría, talla y color y marcar los productos agotados. *(RF-PRD-24 · HU-44)*
-- **FR-025**: [NEEDS CLARIFICATION: Regla de redondeo de precios (centena, mil) y si el Administrador puede fijar manualmente un precio distinto al calculado por margen.]
+- **FR-025**: Precio = costo × (1 + margen «Al Detal»/100) redondeado hacia arriba a la centena; el Administrador puede fijar un precio manual que nunca sea menor que el costo (ver Clarifications 2026-12-10).
 
 ### Requerimientos no funcionales aplicables
 
@@ -320,6 +330,29 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-34: codigo (≤20, único); nombre (3–100); descripcion (≤300); id_categoria (activa); talla (≤10); color (≤30); costo (≥ 0); stock inicial (≥ 0, entero); stock_minimo (≥ 0); estado; imágenes (≤5, ≤2 MB)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Productos | `FRONTEND/src/pages/productos/productos.html` | Administrador, Vendedor (con permiso «Gestionar Productos») |
+| Catálogo | `FRONTEND/src/pages/catalogo/catalogo.html` | Público |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /productos`, `POST /productos`, `PUT /productos/:id`, `PATCH /productos/:id/estado`, `DELETE /productos/:id`, `GET /productos/:id`, `POST /productos/:id/imagenes`, `POST /productos/:id/ajustes`, `GET /productos/:id/movimientos`, `GET /productos/existencias-bajas`, `GET /catalogo`, `GET /categorias`.
+
+**Componentes**: tabla-datos (productos, alertas de existencias bajas, movimientos), barra-filtros (texto, categoría, estado, talla, color), formulario-entidad (producto, ajuste, imágenes), tarjeta-producto (catálogo), plantilla tienda.
+
+**Interacciones**:
+- Crear con existencia inicial; el precio vacío se calcula en la API.
+- Ajustar existencias con motivo; agregar hasta 5 URL de imagen; ver los movimientos paginados.
+- Activar o inactivar con motivo; eliminar con confirmación.
+- Catálogo público con filtros y tarjetas clonadas de `<template>`.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
