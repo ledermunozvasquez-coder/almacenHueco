@@ -2,11 +2,19 @@
 
 **Feature Branch**: `011-ventas`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.11 · **Historias**: HU-95 – HU-103  
 **Input**: "Registra las ventas (venta directa en bodega con pago inmediato o facturación de pedidos pagados), con precios por margen, IVA configurable y comprobante en PDF; permite consultar, anular y exportar las ventas. Actores: Administrador, Vendedor."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: (TBD-03/TBD-04) ¿Régimen tributario, IVA y factura electrónica? → A: Los precios de venta **incluyen IVA** (no se discrimina en v1). El sistema emite un **comprobante interno** en PDF (`GET /ventas/:id/comprobante.pdf`), que no es factura. La facturación electrónica DIAN queda fuera del alcance de v1.
+- Q: ¿Qué precio usa la venta directa? → A: `Producto.precio_venta` vigente (spec 005), sin recargo por tipo de cliente en v1.
+- Q: ¿Se puede editar una venta? → A: Solo si está ACTIVA: agregar o quitar líneas (`POST/DELETE /ventas/:id/productos`) con ajuste transaccional de inventario; anular exige motivo y devuelve las unidades.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -147,7 +155,7 @@
 - **FR-011**: El sistema DEBE exportar las ventas filtradas a .xlsx con los campos seleccionados por el usuario, de máximo 10 MB. *(RF-VEN-11 · HU-102)*
 - **FR-012**: El sistema DEBE crear la venta confirmada a partir de un pedido pagado o a crédito, con sus productos y precios, y emitir el comprobante. *(RF-VEN-12 · HU-103)*
 - **FR-013**: El sistema DEBE impedir facturar pedidos con saldo pendiente que no sean a crédito. *(RF-VEN-13 · HU-103)*
-- **FR-014**: [NEEDS CLARIFICATION: Régimen tributario de la bodega y tarifa de IVA aplicable; si se requiere factura electrónica DIAN o basta el comprobante interno — TBD-03, TBD-04.]
+- **FR-014**: Los precios incluyen IVA; se emite un comprobante interno (no factura). La facturación electrónica DIAN queda fuera de v1 (ver Clarifications 2026-12-10, TBD-03/TBD-04).
 
 ### Requerimientos no funcionales aplicables
 
@@ -247,6 +255,26 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Validaciones de campos por historia:**
 
 - HU-95: id_cliente (activo o cliente mostrador); productos (≥1): cantidad (> 0, ≤ disponible); metodo_pago (efectivo | transferencia)
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Ventas | `FRONTEND/src/pages/ventas/ventas.html` | Administrador, Vendedor |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /ventas`, `POST /ventas`, `GET /ventas/:id`, `PATCH /ventas/:id/confirmacion`, `PATCH /ventas/:id/anulacion`, `GET /ventas/:id/comprobante.pdf`, `GET /clientes`, `GET /productos`.
+
+**Componentes**: tabla-datos (ventas y detalle), barra-filtros (código, cliente, estado, fechas), formulario-entidad con líneas y precio por línea, ficha-entidad, dialogo.
+
+**Interacciones**:
+- Registrar una venta con varias líneas; el precio de cada línea se muestra al elegir el producto.
+- Confirmar, descargar el comprobante y anular (solo Administrador) con motivo.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 
