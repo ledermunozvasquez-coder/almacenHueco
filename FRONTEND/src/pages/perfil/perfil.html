@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi perfil · Fashion Core</title>
+  <link rel="icon" href="../../../assets/images/fashion-core-header.png">
+  <link rel="stylesheet" href="../../estilos.css">
+  <link rel="stylesheet" href="perfil.css">
+  <script type="module" src="perfil.js"></script>
+</head>
+<body>
+  <div id="aplicacion" data-incluir="templates/panel/panel.html"></div>
+
+  <!-- Spec 002 · contenido de la vista (se clona dentro del slot de la plantilla) -->
+  <template id="contenido-pagina">
+    <div class="p-perfil">
+      <header class="o-page-header o-list-actions">
+        <div class="o-list-actions__left">
+          <div>
+            <h1 class="o-page-header__title">Mi perfil</h1>
+            <p class="o-page-header__subtitle">Spec 002 · Consulte y actualice sus datos</p>
+          </div>
+        </div>
+        <div class="o-list-actions__right">
+
+        </div>
+      </header>
+      <div class="molecule-alert molecule-alert--info" role="status" data-cargando>Cargando perfil…</div>
+      <div class="molecule-alert molecule-alert--error" role="alert" data-alerta hidden>
+        <span class="molecule-alert__icon" aria-hidden="true">!</span><p data-alerta-mensaje></p>
+      </div>
+      <div class="p-perfil__rejilla">
+        <article class="o-entity-card" data-ficha-perfil hidden>
+          <header class="o-entity-card__header"><h2 class="o-entity-card__title"><span data-campo="nombre"></span> <span data-campo="apellido"></span></h2></header>
+      <dl class="o-entity-card__body" data-ficha>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Rol</dt><dd class="o-entity-card__value"><span data-campo="rol"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Correo</dt><dd class="o-entity-card__value"><span data-campo="correo"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Documento</dt><dd class="o-entity-card__value"><span data-campo="tipo_documento"></span> <span data-campo="documento"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Celular</dt><dd class="o-entity-card__value"><span data-campo="celular"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Dirección</dt><dd class="o-entity-card__value"><span data-campo="direccion"></span></dd></div>
+        <div class="o-entity-card__field"><dt class="o-entity-card__label">Estado</dt><dd class="o-entity-card__value"><span data-campo="estado" data-formato="estado"></span></dd></div>
+      </dl>
+        </article>
+        <form class="o-entity-card" data-formulario-perfil novalidate hidden>
+          <h2 class="o-entity-card__title">Actualizar datos</h2>
+          <div class="o-entity-form__grid">
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-nombre">Primer nombre</label>
+          <input class="atom-input" id="perfil-nombre" name="nombre" type="text" required minlength="2" maxlength="45" data-origen="primer_nombre">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-segundo-nombre">Segundo nombre</label>
+          <input class="atom-input" id="perfil-segundo-nombre" name="segundo_nombre" type="text" maxlength="45" data-enviar-nulo>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-apellido">Primer apellido</label>
+          <input class="atom-input" id="perfil-apellido" name="apellido" type="text" required minlength="2" maxlength="45" data-origen="primer_apellido">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-segundo-apellido">Segundo apellido</label>
+          <input class="atom-input" id="perfil-segundo-apellido" name="segundo_apellido" type="text" maxlength="45" data-enviar-nulo>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-correo">Correo</label>
+          <input class="atom-input" id="perfil-correo" name="correo" type="email" required maxlength="100">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="perfil-celular">Celular</label>
+          <input class="atom-input" id="perfil-celular" name="celular" type="text" required inputmode="numeric" pattern="\d{10}" title="10 dígitos">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="perfil-direccion">Dirección</label>
+          <input class="atom-input" id="perfil-direccion" name="direccion" type="text" required minlength="2" maxlength="100">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field o-entity-form__completo">
+          <label class="atom-label" for="perfil-contrasena">Nueva contraseña</label>
+          <input class="atom-input" id="perfil-contrasena" name="contrasena" type="password" minlength="8" maxlength="72" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,72}" title="Mínimo 8 caracteres con mayúscula, minúscula y un signo" autocomplete="new-password">
+          <small class="molecule-form-field__help">Déjela vacía para conservar la actual.</small>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+          </div>
+          <button class="atom-button atom-button--primary" type="submit">Guardar cambios</button>
+        </form>
+      </div>
+    </div>
+  </template>
+
+  <template id="plantilla-opcion"><option></option></template>
+
+
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!-- Plantilla: tienda pública (catálogo sin sesión). -->
+<div class="t-tienda">
+  <header class="t-tienda__encabezado">
+    <a class="t-tienda__marca" href="../catalogo/catalogo.html"><img src="../../../assets/images/fashion-core-header.png" alt="Fashion Core"></a>
+    <nav class="t-tienda__nav" aria-label="Cuenta">
+      <a class="molecule-nav-item" href="../acceso/login.html" data-sin-sesion>Iniciar sesión</a>
+      <a class="molecule-nav-item" href="../acceso/registro.html" data-sin-sesion>Crear cuenta</a>
+      <a class="molecule-nav-item" href="../pedidos/pedidos.html" data-con-sesion hidden>Mis pedidos</a>
+      <a class="molecule-nav-item" href="../perfil/perfil.html" data-con-sesion hidden>Mi cuenta</a>
+    </nav>
+  </header>
+  <img class="t-tienda__banner" src="../../../assets/images/hero-banner.jpg" alt="" aria-hidden="true">
+  <main class="t-tienda__contenido" id="contenido" data-slot="contenido"></main>
+  <footer class="t-tienda__pie">Fashion Core · Almacén El Hueco</footer>
+</div>
+<a data-enlace-descarga hidden aria-hidden="true" tabindex="-1">descarga</a>
