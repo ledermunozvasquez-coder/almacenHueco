@@ -4,8 +4,9 @@ import { prepararFiltros } from '../../organisms/barra-filtros/barra-filtros.js'
 import { crearFormularioEntidad } from '../../organisms/formulario-entidad/formulario-entidad.js';
 import { abrirDialogo, confirmar } from '../../organisms/dialogo/dialogo.js';
 import { rellenarFicha } from '../../organisms/ficha-entidad/ficha-entidad.js';
-import { mensajeDeError } from '../../molecules/alerta/alerta.js';
+import { mensajeDeError, mostrarAlerta, mostrarError, ocultarAlerta } from '../../molecules/alerta/alerta.js';
 import { llenarSelect, descargarBlob } from '../../utils/dom.js';
+import { manejarEnvio } from '../../utils/formulario.js';
 import { establecerCargando } from '../../atoms/boton/boton.js';
 import { prepararLineas } from '../../utils/lineas.js';
 import * as servicio from '../../services/ventas.service.js';
@@ -35,6 +36,10 @@ if (panel) {
   prepararFiltros(contenido.querySelector('[data-filtros]'), tabla.filtrar);
 
   let detalleActual = [];
+  let ventaAbierta = null;
+  const alertaDetalle = dialogoDetalle.querySelector('[data-alerta]');
+  const formAgregar = dialogoDetalle.querySelector('[data-form-agregar]');
+  const esEditable = () => String(ventaAbierta?.estado).toUpperCase() === 'ACTIVA';
   const tablaDetalle = crearTablaDatos({
     raiz: dialogoDetalle.querySelector('[data-tabla-detalle]'),
     plantilla: 'plantilla-detalle',
@@ -42,7 +47,44 @@ if (panel) {
     usuario,
     cargar: async () => ({ data: detalleActual, meta: null }),
     idDe: (d) => d.id_detalle,
+    alRellenar: (fila) => { fila.querySelector('[data-accion="quitar"]').hidden = !esEditable(); },
+    alAccion: quitarDelDetalle,
   });
+
+  /** Pinta la ficha y las líneas con la venta que devuelve la API. */
+  async function mostrarDetalle(venta) {
+    ventaAbierta = venta;
+    rellenarFicha(dialogoDetalle.querySelector('[data-ficha]'), venta);
+    detalleActual = venta.detalles || [];
+    formAgregar.hidden = !esEditable();
+    await tablaDetalle.recargar();
+  }
+
+  // Agregar y quitar productos de una venta activa (HU-96 y HU-97).
+  manejarEnvio(formAgregar, {
+    alerta: alertaDetalle,
+    textoCargando: 'Agregando…',
+    async accion(datos) {
+      const { data } = await servicio.agregarProductoVenta(ventaAbierta.id_venta, datos);
+      formAgregar.reset();
+      await mostrarDetalle(data);
+      mostrarAlerta(alertaDetalle, 'success', 'Producto agregado; el total se recalculó.');
+      await tabla.recargar();
+    },
+  });
+
+  async function quitarDelDetalle(accion, linea) {
+    if (accion !== 'quitar') return;
+    ocultarAlerta(alertaDetalle);
+    try {
+      const { data } = await servicio.quitarProductoVenta(ventaAbierta.id_venta, linea.id_producto);
+      await mostrarDetalle(data);
+      mostrarAlerta(alertaDetalle, 'success', 'Producto retirado; las unidades volvieron al inventario.');
+      await tabla.recargar();
+    } catch (error) {
+      mostrarError(alertaDetalle, error);
+    }
+  }
 
   const lineas = prepararLineas(dialogoVenta.querySelector('form'), { conPrecio: true });
   const formulario = crearFormularioEntidad(dialogoVenta, {
@@ -55,10 +97,15 @@ if (panel) {
     try {
       if (accion === 'ver') {
         const { data } = await servicio.obtenerVenta(venta.id_venta);
-        rellenarFicha(dialogoDetalle.querySelector('[data-ficha]'), data);
-        detalleActual = data.detalles || [];
+        const productos = await listarProductos({ estado: 'activo', limit: 100 });
+        llenarSelect(formAgregar.querySelector('[name="id_producto"]'), productos.data, {
+          valor: 'id_producto',
+          texto: (p) => `${p.codigo} · ${p.nombre} · disp. ${p.existencia_disponible ?? 0}`,
+        });
+        formAgregar.reset();
+        ocultarAlerta(alertaDetalle);
         abrirDialogo(dialogoDetalle);
-        await tablaDetalle.recargar();
+        await mostrarDetalle(data);
       } else if (accion === 'confirmar') {
         const { confirmado } = await confirmar({ titulo: 'Confirmar venta', mensaje: `¿Confirmar la venta ${venta.codigo}?`, textoBoton: 'Confirmar' });
         if (!confirmado) return;

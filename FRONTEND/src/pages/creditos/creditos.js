@@ -81,6 +81,17 @@ if (panel) {
       usuario,
       cargar: () => servicio.creditosPorVencer(30),
       idDe: (c) => c.id_credito,
+      alAccion: async (accion, credito, boton) => {
+        if (accion !== 'recordatorio') return;
+        boton.disabled = true;
+        try {
+          const { data } = await servicio.enviarRecordatorio(credito.id_credito);
+          avisar('success', data.mensaje);
+        } catch (error) {
+          boton.disabled = false;
+          avisar('error', mensajeDeError(error));
+        }
+      },
     });
 
   // Estado de cuenta del crédito (HU-83) y detalle del abono (HU-91).

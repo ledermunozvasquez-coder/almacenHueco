@@ -54,7 +54,25 @@ if (panel) {
     })
     : null;
 
-  const recargarTodo = () => Promise.all([tabla.recargar(), alertas?.recargar()]);
+  // Productos sin ventas en los últimos meses, sugeridos para inactivar (HU-36).
+  const formSinVentas = contenido.querySelector('[data-form-sin-ventas]');
+  const sinVentas = esAdmin
+    ? crearTablaDatos({
+      raiz: contenido.querySelector('[data-tabla-sin-ventas]'),
+      plantilla: 'plantilla-sin-ventas',
+      cargar: () => servicio.productosSinVentas(formSinVentas.meses.value),
+      idDe: (p) => p.id_producto,
+      usuario,
+      paginada: false,
+      alAccion,
+    })
+    : null;
+  formSinVentas.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    if (formSinVentas.reportValidity()) sinVentas?.recargar();
+  });
+
+  const recargarTodo = () => Promise.all([tabla.recargar(), alertas?.recargar(), sinVentas?.recargar()]);
 
   const formularioProducto = crearFormularioEntidad(dialogoProducto, {
     alGuardar: (datos, p) => (p ? servicio.actualizarProducto(p.id_producto, datos) : servicio.crearProducto(datos)),

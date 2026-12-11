@@ -99,6 +99,7 @@
       <td class="o-data-table__td"><span data-campo="cantidad" data-formato="numero"></span></td>
       <td class="o-data-table__td"><span data-campo="precio_unitario" data-formato="moneda"></span></td>
       <td class="o-data-table__td"><span data-campo="subtotal" data-formato="moneda"></span></td>
+      <td class="o-data-table__td"><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="quitar">Quitar</button></td>
     </tr>
   </template>
   <template id="plantilla-linea">
@@ -175,11 +176,24 @@
         <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
         <div data-estado="datos" class="o-data-table__wrapper" hidden>
           <table class="o-data-table__table">
-            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Producto</th><th class="o-data-table__th" scope="col">Cantidad</th><th class="o-data-table__th" scope="col">Precio unitario</th><th class="o-data-table__th" scope="col">Subtotal</th></tr></thead>
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Producto</th><th class="o-data-table__th" scope="col">Cantidad</th><th class="o-data-table__th" scope="col">Precio unitario</th><th class="o-data-table__th" scope="col">Subtotal</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
             <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
           </table>
         </div>
       </section>
+      <form class="o-filters" data-form-agregar novalidate hidden aria-label="Agregar producto a la venta">
+        <div class="molecule-form-field">
+          <label class="atom-label" for="ven-agregar-producto">Agregar producto</label>
+          <select class="atom-select" id="ven-agregar-producto" name="id_producto" required data-tipo="entero"><option value="">Seleccione…</option></select>
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <div class="molecule-form-field">
+          <label class="atom-label" for="ven-agregar-cantidad">Cantidad</label>
+          <input class="atom-input" id="ven-agregar-cantidad" name="cantidad" type="number" min="1" step="1" value="1" required data-tipo="entero">
+          <small class="molecule-form-field__error" data-error hidden></small>
+        </div>
+        <button class="atom-button atom-button--primary" type="submit">Agregar</button>
+      </form>
     </div>
     <footer class="o-modal__footer"><button class="atom-button atom-button--ghost" type="button" data-cerrar-dialogo>Cerrar</button></footer>
   </dialog>

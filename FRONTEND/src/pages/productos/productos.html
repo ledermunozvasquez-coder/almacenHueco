@@ -40,6 +40,27 @@
         </div>
       </section>
       </section>
+      <section class="t-panel__seccion" data-roles="Administrador">
+        <h2 class="t-panel__seccion-titulo">Sugeridos para inactivar (sin ventas)</h2>
+        <form class="o-filters" data-form-sin-ventas novalidate>
+          <div class="o-filters__group">
+            <label class="o-filters__label" for="sin-ventas-meses">Meses sin ventas</label>
+            <input class="atom-input" id="sin-ventas-meses" name="meses" type="number" min="1" max="60" step="1" value="6" required>
+          </div>
+          <button class="atom-button atom-button--secondary" type="submit">Consultar</button>
+        </form>
+        <section class="o-data-table" data-tabla-sin-ventas>
+          <div data-estado="cargando" class="molecule-alert molecule-alert--info" role="status">Cargando registros…</div>
+          <div data-estado="vacio" class="molecule-alert molecule-alert--info" hidden>Todos los productos activos tuvieron ventas en el periodo.</div>
+          <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
+          <div data-estado="datos" class="o-data-table__wrapper" hidden>
+            <table class="o-data-table__table">
+              <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Código</th><th class="o-data-table__th" scope="col">Producto</th><th class="o-data-table__th" scope="col">Última venta</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
+              <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
       <form class="o-filters" role="search" data-filtros>
         <div class="o-filters__group">
           <label class="o-filters__label" for="filtro-prod-q">Buscar (nombre, código, referencia)</label>
@@ -102,6 +123,14 @@
       <td class="o-data-table__td"><span data-campo="nombre"></span></td>
       <td class="o-data-table__td"><span data-campo="existencia_fisica" data-formato="numero"></span></td>
       <td class="o-data-table__td"><span data-campo="stock_minimo" data-formato="numero"></span></td>
+    </tr>
+  </template>
+  <template id="plantilla-sin-ventas">
+    <tr>
+      <td class="o-data-table__td"><span data-campo="codigo"></span></td>
+      <td class="o-data-table__td"><span data-campo="nombre"></span></td>
+      <td class="o-data-table__td"><span data-campo="ultima_venta" data-formato="fecha"></span></td>
+      <td class="o-data-table__td"><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="estado">Inactivar</button></td>
     </tr>
   </template>
   <template id="plantilla-movimiento">
