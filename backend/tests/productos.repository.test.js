@@ -32,10 +32,11 @@ test('listar pagina y busca por id o nombre con parámetros', async () => {
 
   assert.equal(resultado.data[0].nombre, 'Jean azul');
   assert.deepEqual(resultado.meta, { page: 2, limit: 10, total: 2 });
-  assert.deepEqual(llamadas[0].parametros, [2, 1, 7, '%7%', 10, 10]);
-  assert.deepEqual(llamadas[1].parametros, [2, 1, 7, '%7%']);
+  assert.deepEqual(llamadas[0].parametros, [2, 1, 7, '%7%', '%7%', 10, 10]);
+  assert.deepEqual(llamadas[1].parametros, [2, 1, 7, '%7%', '%7%']);
   assert.match(llamadas[0].sql, /LEFT JOIN Inventario i ON i\.Producto_id = p\.id/);
-  assert.doesNotMatch(llamadas[0].sql, /stock_reservado|precio_mayorista|codigo/);
+  assert.match(llamadas[0].sql, /p\.codigo/);
+  assert.doesNotMatch(llamadas[0].sql, /precio_compra/);
 });
 
 test('catalogo restringe productos activos y parametriza categoría/búsqueda', async () => {
@@ -53,8 +54,48 @@ test('catalogo restringe productos activos y parametriza categoría/búsqueda', 
   }, connection);
 
   assert.equal(filas.length, 1);
-  assert.deepEqual(llamada.parametros, [4, 1, '%JEAN%']);
+  assert.deepEqual(llamada.parametros, [4, 1, '%JEAN%', '%JEAN%', '%JEAN%']);
   assert.match(llamada.sql, /p\.estado = \?/);
+});
+
+test('catalogo filtra por talla y color con parámetros', async () => {
+  let llamada;
+  const connection = {
+    async execute(sql, parametros) {
+      llamada = { sql, parametros };
+      return [[]];
+    },
+  };
+  await repository.listarCatalogo({ talla: '30', color: 'azul' }, connection);
+  assert.deepEqual(llamada.parametros, ['30', '%azul%', 1]);
+  assert.match(llamada.sql, /LOWER\(p\.talla\) = LOWER\(\?\)/);
+});
+
+test('crear, actualizar y contar dependencias usan sentencias parametrizadas', async () => {
+  const llamadas = [];
+  const connection = {
+    async execute(sql, parametros) {
+      llamadas.push({ sql, parametros });
+      if (sql.startsWith('SELECT')) {
+        return [[{ ventas: '1', compras: '0', pedidos: '2', devoluciones: '0' }]];
+      }
+      return [{ insertId: 15, affectedRows: 1 }];
+    },
+  };
+  const id = await repository.crear({
+    codigo: 'JSD-1', nombre: 'Jean', talla: '30', color: 'azul',
+    precio_compra: 40000, precio_venta: 50000, id_categoria: 2, id_impuesto: 1, estado: 1,
+  }, connection);
+  assert.equal(id, 15);
+  assert.match(llamadas[0].sql, /INSERT INTO Producto/);
+  assert.deepEqual(llamadas[0].parametros.slice(0, 3), ['JSD-1', null, 'Jean']);
+
+  await repository.actualizar(15, { nombre: 'Jean slim', id_categoria: 3, ignorado: 'x' }, connection);
+  assert.match(llamadas[1].sql, /SET nombre = \?, Categoria_id = \?/);
+  assert.deepEqual(llamadas[1].parametros, ['Jean slim', 3, 15]);
+
+  const dependencias = await repository.contarDependencias(15, connection);
+  assert.deepEqual(dependencias, { ventas: 1, compras: 0, pedidos: 2, devoluciones: 0 });
 });
 
 test('listarSinVentas y ventas semanales usan tablas y filtros físicos', async () => {

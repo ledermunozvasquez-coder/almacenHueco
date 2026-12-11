@@ -1,26 +1,6 @@
 const ErrorAplicacion = require('../utils/error-aplicacion');
 const { crearCliente } = require('../models/cliente.model');
 
-const CAMPOS_CLIENTE_PENDIENTES = [
-  'Clientes.razon_social',
-  'Clientes.direccion',
-  'Clientes.ciudad',
-  'Clientes.id_vendedor_asignado',
-  'Clientes.acepta_tratamiento_datos',
-  'Clientes.fecha_autorizacion',
-];
-
-function errorPendiente(operacion, pendientes = CAMPOS_CLIENTE_PENDIENTES) {
-  return new ErrorAplicacion(
-    'La operación requiere columnas o relaciones que no existen en schema.sql',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_CLIENTES_PENDIENTE',
-      details: { operacion, pendientes },
-    }
-  );
-}
-
 function errorNoEncontrado() {
   return new ErrorAplicacion('Cliente no encontrado', {
     statusCode: 404,
@@ -47,13 +27,28 @@ function normalizarTipo(tipo) {
 
 function crearServicioClientes(repository) {
   function adjuntarMeta(data, meta = {}) {
-    return {
-      data,
-      meta: {
-        ...meta,
-        campos_no_disponibles: CAMPOS_CLIENTE_PENDIENTES,
-      },
-    };
+    return { data, meta };
+  }
+
+  async function resolverTipo(tipo) {
+    const registroTipo = await repository.obtenerTipoCliente(normalizarTipo(tipo));
+    if (!registroTipo) {
+      throw new ErrorAplicacion('El tipo de cliente no existe en Tipo_Cliente', {
+        statusCode: 422,
+        code: 'TIPO_CLIENTE_NO_CONFIGURADO',
+      });
+    }
+    return registroTipo;
+  }
+
+  async function validarVendedor(idVendedor) {
+    if (idVendedor === undefined || idVendedor === null) return;
+    if (!await repository.existeVendedor(Number(idVendedor))) {
+      throw new ErrorAplicacion('El vendedor asignado no existe o está inactivo', {
+        statusCode: 422,
+        code: 'VENDEDOR_NO_VALIDO',
+      });
+    }
   }
 
   return {
@@ -93,45 +88,80 @@ function crearServicioClientes(repository) {
       });
     },
 
-    async crear() {
-      throw errorPendiente('crear_cliente', [
-        ...CAMPOS_CLIENTE_PENDIENTES,
-        'Clientes requiere persistir la autorización de tratamiento antes de registrar datos personales',
-      ]);
+    async crear(datos) {
+      const documento = datos.numero_documento.trim();
+      if (await repository.existeDocumento(documento)) {
+        throw errorDocumentoDuplicado();
+      }
+      const tipo = await resolverTipo(datos.tipo_cliente);
+      if (datos.tipo_cliente === 'mayorista' && !datos.nit && !datos.razon_social) {
+        throw new ErrorAplicacion('Un cliente mayorista requiere NIT o razón social', {
+          statusCode: 422,
+          code: 'MAYORISTA_SIN_RAZON_SOCIAL',
+        });
+      }
+      await validarVendedor(datos.id_vendedor_asignado);
+      try {
+        const id = await repository.crear({
+          tipo_documento: datos.nit ? 'NIT' : datos.tipo_documento.trim(),
+          documento: datos.nit ? datos.nit.trim() : documento,
+          primer_nombre: datos.nombre_contacto.trim(),
+          primer_apellido: datos.apellido.trim(),
+          telefono: datos.telefono.trim(),
+          correo: datos.correo,
+          razon_social: datos.razon_social,
+          direccion: datos.direccion.trim(),
+          ciudad: datos.ciudad.trim(),
+          id_vendedor_asignado: datos.id_vendedor_asignado,
+          id_tipo_cliente: tipo.id,
+        });
+        return crearCliente(await repository.obtenerPorId(id));
+      } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+          throw new ErrorAplicacion('Ya existe un cliente con ese documento', {
+            statusCode: 409,
+            code: 'DOCUMENTO_CLIENTE_DUPLICADO',
+            cause: error,
+          });
+        }
+        throw error;
+      }
     },
 
     async actualizar(id, datos) {
       const cliente = await repository.obtenerPorId(Number(id));
       if (!cliente) throw errorNoEncontrado();
 
-      const noDisponibles = [
-        'razon_social',
-        'nombre_contacto',
-        'apellido',
-        'nit',
-        'direccion',
-        'ciudad',
-        'id_vendedor_asignado',
-        'acepta_tratamiento_datos',
-      ].filter((campo) => Object.prototype.hasOwnProperty.call(datos, campo));
-      if (noDisponibles.length > 0) {
-        throw errorPendiente('actualizar_cliente', noDisponibles);
-      }
-
       const cambios = { ...datos };
+      if (cambios.nombre_contacto !== undefined) {
+        cambios.primer_nombre = cambios.nombre_contacto;
+        delete cambios.nombre_contacto;
+      }
+      if (cambios.apellido !== undefined) {
+        cambios.primer_apellido = cambios.apellido;
+        delete cambios.apellido;
+      }
+      if (cambios.nit !== undefined && cambios.nit !== null) {
+        cambios.documento = cambios.nit;
+        cambios.tipo_documento = 'NIT';
+        delete cambios.nit;
+      }
+      if (cambios.acepta_tratamiento_datos !== undefined) {
+        if (cambios.acepta_tratamiento_datos !== true) {
+          throw new ErrorAplicacion('No se puede retirar la autorización desde la edición; use la eliminación del cliente', {
+            statusCode: 422,
+            code: 'AUTORIZACION_OBLIGATORIA',
+          });
+        }
+        cambios.acepta_tratamiento_datos = 1;
+      }
+      await validarVendedor(cambios.id_vendedor_asignado);
       if (cambios.nombre_registrado !== undefined) {
         cambios.primer_nombre = cambios.nombre_registrado;
         delete cambios.nombre_registrado;
       }
       if (cambios.tipo_cliente !== undefined) {
-        const tipo = normalizarTipo(cambios.tipo_cliente);
-        const registroTipo = await repository.obtenerTipoCliente(tipo);
-        if (!registroTipo) {
-          throw new ErrorAplicacion('El tipo de cliente no existe en Tipo_Cliente', {
-            statusCode: 422,
-            code: 'TIPO_CLIENTE_NO_CONFIGURADO',
-          });
-        }
+        const registroTipo = await resolverTipo(cambios.tipo_cliente);
         cambios.Tipo_Cliente_id = registroTipo.id;
         delete cambios.tipo_cliente;
       }
@@ -207,6 +237,4 @@ function crearServicioClientes(repository) {
 
 module.exports = {
   crearServicioClientes,
-  CAMPOS_CLIENTE_PENDIENTES,
-  errorPendiente,
 };

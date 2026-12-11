@@ -2,23 +2,10 @@ const ErrorAplicacion = require('../utils/error-aplicacion');
 const { generarPdfPareto } = require('../utils/reporte-indicadores');
 
 const CAMPOS_NO_DISPONIBLES = [
-  'Ventas.id_vendedor para filtrar por vendedor',
   'Detalle_Venta.costo_unitario para calcular ganancia bruta histórica',
   'Inventario.existencia promedio histórica para calcular rotación',
-  'Compras.estado para excluir compras anuladas',
 ];
 const TAMANO_MAXIMO_PDF = 10 * 1024 * 1024;
-
-function errorPendiente(operacion, pendientes) {
-  return new ErrorAplicacion(
-    'El indicador requiere datos que no existen en schema.sql',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_INDICADORES_PENDIENTE',
-      details: { operacion, pendientes: pendientes || CAMPOS_NO_DISPONIBLES },
-    }
-  );
-}
 
 function errorFormato(mensaje, codigo) {
   return new ErrorAplicacion(mensaje, { statusCode: 422, code: codigo });
@@ -131,11 +118,6 @@ function crearServicioIndicadores(repository, generadores = {}) {
 
   return {
     async ventasComparativo(filtros = {}) {
-      if (filtros.vendedor) {
-        throw errorPendiente('ventas_comparativo_por_vendedor', [
-          'Ventas.id_vendedor no existe en schema.sql',
-        ]);
-      }
       const periodos = String(filtros.periodos || '')
         .split(',')
         .map((periodo) => periodo.trim())
@@ -149,7 +131,7 @@ function crearServicioIndicadores(repository, generadores = {}) {
       const datos = [];
       for (const periodo of periodos) {
         const rango = rangoPeriodo(periodo);
-        const resultado = await repository.consultarPeriodo(rango);
+        const resultado = await repository.consultarPeriodo({ ...rango, vendedor: filtros.vendedor });
         const semanas = resultado.semanas.map((fila) => ({
           semana: Number(fila.semana),
           inicio: fila.inicio_semana,
@@ -180,19 +162,15 @@ function crearServicioIndicadores(repository, generadores = {}) {
         meta: {
           total_origen: 'Ventas.valor_total',
           estados_excluidos: ['ANULADA'],
+          vendedor: filtros.vendedor ? Number(filtros.vendedor) : null,
           campos_no_disponibles: CAMPOS_NO_DISPONIBLES,
         },
       };
     },
 
     async paretoProductos(filtros = {}) {
-      if (filtros.vendedor) {
-        throw errorPendiente('pareto_por_vendedor', [
-          'Ventas.id_vendedor no existe en schema.sql',
-        ]);
-      }
       const rango = validarFechaRango(filtros.desde, filtros.hasta);
-      const filas = await repository.listarVentasProducto(rango);
+      const filas = await repository.listarVentasProducto({ ...rango, vendedor: filtros.vendedor });
       const productosBase = filas.map((fila) => ({
         id_producto: Number(fila.id_producto),
         producto: fila.producto,
@@ -296,7 +274,8 @@ function crearServicioIndicadores(repository, generadores = {}) {
           ganancia_bruta_disponible: false,
           motivo_ganancia_no_disponible:
             'Detalle_Venta.costo_unitario no existe; no se usa el costo actual como costo histórico',
-          compras_estado_disponible: false,
+          compras_estado_disponible: true,
+          compras_excluidas: ['anulada'],
           periodo_inicio: rangoActual.desde,
           campos_no_disponibles: CAMPOS_NO_DISPONIBLES,
         },
@@ -309,5 +288,4 @@ module.exports = {
   crearServicioIndicadores,
   rangoPeriodo,
   rangoMes,
-  errorPendiente,
 };

@@ -23,7 +23,7 @@ function filaCliente(id = 1) {
   };
 }
 
-test('listar normaliza filtros y comunica los campos físicos ausentes', async () => {
+test('listar normaliza filtros', async () => {
   let filtros;
   const servicio = crearServicioClientes({
     async listar(valor) {
@@ -46,7 +46,6 @@ test('listar normaliza filtros y comunica los campos físicos ausentes', async (
   });
   assert.equal(resultado.data[0].nombre_registrado, 'Ana Pérez');
   assert.equal(resultado.meta.total, 1);
-  assert.ok(resultado.meta.campos_no_disponibles.includes('Clientes.direccion'));
 });
 
 test('obtener devuelve créditos/pedidos y 404 para id inexistente', async () => {
@@ -83,17 +82,42 @@ test('obtener devuelve créditos/pedidos y 404 para id inexistente', async () =>
   });
 });
 
-test('crear queda bloqueado porque el esquema no persiste consentimiento y ficha completa', async () => {
-  const servicio = crearServicioClientes({});
-  await assert.rejects(servicio.crear({
+test('crear valida duplicados, mayorista y vendedor; persiste el consentimiento', async () => {
+  let datosCreados;
+  const base = {
+    async existeDocumento() { return false; },
+    async obtenerTipoCliente(tipo) { return { id: tipo === 'mayorista' ? 1 : 2 }; },
+    async existeVendedor(id) { return id === 2; },
+    async crear(datos) { datosCreados = datos; return 7; },
+    async obtenerPorId(id) { return { ...filaCliente(id), direccion: 'Calle 1', ciudad: 'Medellín', acepta_tratamiento_datos: 1 }; },
+  };
+  const valido = {
+    tipo_cliente: 'detal', nombre_contacto: 'Ana', apellido: 'Pérez', tipo_documento: 'CC',
+    numero_documento: '1234567', telefono: '3001234567', direccion: 'Calle 1', ciudad: 'Medellín',
     acepta_tratamiento_datos: true,
-  }), {
-    statusCode: 501,
-    code: 'ESQUEMA_CLIENTES_PENDIENTE',
-  });
+  };
+
+  const creado = await crearServicioClientes(base).crear(valido);
+  assert.equal(creado.id_cliente, 7);
+  assert.equal(creado.acepta_tratamiento_datos, true);
+  assert.equal(datosCreados.id_tipo_cliente, 2);
+  assert.equal(datosCreados.documento, '1234567');
+
+  await assert.rejects(
+    crearServicioClientes({ ...base, async existeDocumento() { return true; } }).crear(valido),
+    { statusCode: 409, code: 'DOCUMENTO_CLIENTE_DUPLICADO' }
+  );
+  await assert.rejects(
+    crearServicioClientes(base).crear({ ...valido, tipo_cliente: 'mayorista' }),
+    { statusCode: 422, code: 'MAYORISTA_SIN_RAZON_SOCIAL' }
+  );
+  await assert.rejects(
+    crearServicioClientes(base).crear({ ...valido, id_vendedor_asignado: 9 }),
+    { statusCode: 422, code: 'VENDEDOR_NO_VALIDO' }
+  );
 });
 
-test('actualizar permite datos físicos y bloquea atributos sin columna', async () => {
+test('actualizar mapea campos de contacto, dirección y ciudad', async () => {
   let cambios;
   const servicio = crearServicioClientes({
     async obtenerPorId() { return filaCliente(); },
@@ -106,16 +130,17 @@ test('actualizar permite datos físicos y bloquea atributos sin columna', async 
   const resultado = await servicio.actualizar(1, {
     telefono: '3009998888',
     nombre_registrado: 'Ana María',
+    direccion: 'Calle 1',
   });
 
   assert.deepEqual(resultado, { id_cliente: 1, actualizado: true });
   assert.deepEqual(cambios, {
     id: 1,
-    datos: { telefono: '3009998888', primer_nombre: 'Ana María' },
+    datos: { telefono: '3009998888', primer_nombre: 'Ana María', direccion: 'Calle 1' },
   });
-  await assert.rejects(servicio.actualizar(1, { direccion: 'Calle 1' }), {
-    statusCode: 501,
-    code: 'ESQUEMA_CLIENTES_PENDIENTE',
+  await assert.rejects(servicio.actualizar(1, { acepta_tratamiento_datos: false }), {
+    statusCode: 422,
+    code: 'AUTORIZACION_OBLIGATORIA',
   });
 });
 

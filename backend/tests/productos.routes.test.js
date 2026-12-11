@@ -7,7 +7,7 @@ const jwt = require('jsonwebtoken');
 const crearRutasProductos = require('../src/routes/productos.routes').crearRutasProductos;
 const manejarErrores = require('../src/middlewares/manejar-errores.middleware');
 
-test('rutas de productos exponen catálogo, protegen gestión y notifican límites del esquema', async (t) => {
+test('rutas de productos exponen catálogo, protegen gestión y permiten el alta completa', async (t) => {
   const productosRepository = {
     async listar({ page, limit }) {
       return {
@@ -39,6 +39,13 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
     async listarSinVentas() {
       return [];
     },
+    async ejecutarTransaccion(operacion) { return operacion({}); },
+    async existeCodigo(codigo) { return codigo === 'DUP-1'; },
+    async obtenerCategoriaActiva() { return { id: 1, estado: 1 }; },
+    async obtenerImpuestoPorDefecto() { return { id: 1, porcentaje: 19 }; },
+    async obtenerMargenDetal() { return 25; },
+    async crear() { return 2; },
+    async crearInventario() { return 5; },
     async obtenerPorId(id) {
       return id === 2 ? {
         id_producto: 2,
@@ -61,6 +68,7 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
     },
   };
   const inventarioService = {
+    async registrarMovimientoInicial() { return 1; },
     async ajustarExistencias(datos) {
       return { id_producto: datos.idProducto, cantidad_actual: datos.cantidadFisica };
     },
@@ -74,6 +82,7 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
     productosRepository,
     rolesRepository,
     inventarioService,
+    historialRepository: null,
     jwtSecret: process.env.JWT_SECRET,
   }));
   app.use(manejarErrores);
@@ -92,8 +101,8 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
   assert.equal(catalogo.status, 200);
   assert.equal((await catalogo.json()).data[0].nombre, 'Jean azul');
 
-  const filtroNoSoportado = await fetch(`${baseUrl}/catalogo?talla=30`);
-  assert.equal(filtroNoSoportado.status, 501);
+  const filtroTalla = await fetch(`${baseUrl}/catalogo?talla=30&color=azul`);
+  assert.equal(filtroTalla.status, 200);
 
   assert.equal((await fetch(`${baseUrl}/productos`)).status, 401);
   assert.equal((await fetch(`${baseUrl}/productos`, {
@@ -111,7 +120,7 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
   });
   assert.equal(invalida.status, 422);
 
-  const altaBloqueada = await fetch(`${baseUrl}/productos`, {
+  const altaProducto = await fetch(`${baseUrl}/productos`, {
     method: 'POST',
     headers: {
       ...authorization(admin),
@@ -128,8 +137,21 @@ test('rutas de productos exponen catálogo, protegen gestión y notifican límit
       stock_minimo: 2,
     }),
   });
-  assert.equal(altaBloqueada.status, 501);
-  assert.equal((await altaBloqueada.json()).error.code, 'ESQUEMA_PRODUCTOS_PENDIENTE');
+  assert.equal(altaProducto.status, 201);
+  const creado = await altaProducto.json();
+  assert.equal(creado.ok, true);
+  assert.equal(creado.data.id_producto, 2);
+
+  const duplicado = await fetch(`${baseUrl}/productos`, {
+    method: 'POST',
+    headers: { ...authorization(admin), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      codigo: 'DUP-1', nombre: 'Jean', id_categoria: 1, talla: '30', color: 'azul',
+      costo: 40000, existencia_inicial: 0, stock_minimo: 0,
+    }),
+  });
+  assert.equal(duplicado.status, 409);
+  assert.equal((await duplicado.json()).error.code, 'CODIGO_PRODUCTO_DUPLICADO');
 
   const costoInvalido = await fetch(`${baseUrl}/productos`, {
     method: 'POST',

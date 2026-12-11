@@ -111,6 +111,6 @@ test('rutas de acceso autentican, bloquean credenciales inválidas e invalidan l
       autorizacion_datos: true,
     }),
   });
-  assert.equal(registro.status, 501);
-  assert.equal((await registro.json()).error.code, 'ESQUEMA_ACCESO_PENDIENTE');
+  assert.equal(registro.status, 409);
+  assert.equal((await registro.json()).error.code, 'CORREO_DUPLICADO');
 });

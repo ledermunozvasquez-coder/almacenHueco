@@ -12,17 +12,29 @@ test('crearProducto normaliza valores SQL sin incluir campos de costo', () => {
     estado: 1,
     existencia_fisica: '12',
     stock_minimo: '3',
+    stock_reservado: '2',
+    codigo: 'JSD-1',
+    talla: '30',
+    color: 'azul',
     precio_compra: '40000.00',
   });
 
   assert.deepEqual(producto, {
     id_producto: 4,
+    codigo: 'JSD-1',
+    referencia: null,
     nombre: 'Jean azul',
+    descripcion: null,
+    talla: '30',
+    color: 'azul',
     id_categoria: 2,
     categoria: 'Jeans',
     precio_venta: 50000,
     estado: 'activo',
+    motivo_inactivacion: null,
     existencia_fisica: 12,
+    stock_reservado: 2,
+    existencia_disponible: 10,
     stock_minimo: 3,
   });
   assert.equal(Object.hasOwn(producto, 'precio_compra'), false);

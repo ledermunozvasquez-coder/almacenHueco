@@ -22,5 +22,5 @@ test('crearCategoria transforma el estado, el conteo y los productos físicos', 
     nombre: 'Jean azul',
     estado: 'activo',
   }]);
-  assert.equal(Object.hasOwn(categoria, 'id_categoria_padre'), false);
+  assert.equal(categoria.id_categoria_padre, null);
 });

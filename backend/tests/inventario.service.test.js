@@ -97,25 +97,45 @@ test('ajuste ascendente registra solo la diferencia como movimiento', async () =
   });
 });
 
-test('ajustes descendentes siguen bloqueados y reservas exigen cantidad positiva', async () => {
-  const { repository, llamadas } = crearRepository(10);
+test('ajustes descendentes respetan las unidades reservadas', async () => {
+  const { repository, llamadas } = crearRepository(10, 2);
   const servicio = crearServicioInventario(repository);
 
   await assert.rejects(servicio.ajustarExistencias({
     idProducto: 2,
-    cantidadFisica: 8,
+    cantidadFisica: 1,
     motivo: 'Conteo',
     idUsuario: 8,
   }), {
-    statusCode: 501,
-    code: 'ESQUEMA_INVENTARIO_PENDIENTE',
+    statusCode: 409,
+    code: 'AJUSTE_MENOR_A_RESERVADO',
   });
   assert.equal(llamadas.some(([tipo]) => tipo === 'actualizar'), false);
-  assert.equal(llamadas.some(([tipo]) => tipo === 'movimiento'), false);
+
+  const resultado = await servicio.ajustarExistencias({
+    idProducto: 2,
+    cantidadFisica: 8,
+    motivo: 'Conteo',
+    idUsuario: 8,
+  });
+  assert.equal(resultado.cantidad_actual, 8);
+  const movimiento = llamadas.find(([tipo]) => tipo === 'movimiento');
+  assert.equal(movimiento[1].cantidad, -2);
   await assert.rejects(
     servicio.reservar({ idProducto: 2, cantidad: 0 }),
     { statusCode: 422, code: 'CANTIDAD_INVALIDA' }
   );
+});
+
+test('revertirEntrada exige unidades disponibles para anular una compra', async () => {
+  const { repository } = crearRepository(10, 8);
+  const servicio = crearServicioInventario(repository);
+  await assert.rejects(
+    servicio.revertirEntrada({ idProducto: 2, cantidad: 5, motivo: 'Anulación', idUsuario: 1 }),
+    { statusCode: 409, code: 'STOCK_INSUFICIENTE_PARA_ANULAR' }
+  );
+  const resultado = await servicio.revertirEntrada({ idProducto: 2, cantidad: 2, motivo: 'Anulación', idUsuario: 1 });
+  assert.equal(resultado.cantidad_actual, 8);
 });
 
 test('ajuste sin diferencia devuelve error de validación de negocio', async () => {
@@ -201,6 +221,22 @@ test('liberarReserva restituye disponibilidad sin modificar existencias físicas
     disponible: 7,
   });
   assert.equal(llamadas.some(([tipo]) => tipo === 'actualizar'), false);
+});
+
+test('reponerReserva permite recuperar reserva de venta anulada aun si el producto está inactivo', async () => {
+  const { repository, llamadas } = crearRepository(10, 0, 0);
+  const servicio = crearServicioInventario(repository);
+
+  const resultado = await servicio.reponerReserva({
+    idProducto: 2,
+    cantidad: 2,
+  });
+
+  assert.equal(resultado.stock_reservado, 2);
+  assert.deepEqual(
+    llamadas.find(([tipo]) => tipo === 'actualizar-reservado'),
+    ['actualizar-reservado', 2, 2, { transaccion: true }]
+  );
 });
 
 test('registrarSalida usa stock disponible y crea un movimiento en la transacción', async () => {

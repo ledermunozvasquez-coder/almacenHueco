@@ -99,7 +99,7 @@ async function existeRol(idRol, connection = pool) {
   const [filas] = await connection.execute(
     `SELECT id
      FROM ROL
-     WHERE id = ? AND estado = 'activo'
+     WHERE id = ?
      LIMIT 1`,
     [idRol]
   );
@@ -178,7 +178,27 @@ async function listarParaReporte({ rol, estado }, connection = pool) {
   };
 }
 
+async function contarDependencias(id, connection = pool) {
+  const [filas] = await connection.execute(
+    `SELECT
+       (SELECT COUNT(*) FROM Ventas WHERE id_vendedor = ?) AS ventas,
+       (SELECT COUNT(*) FROM Compras WHERE Usuario_id = ?) AS compras,
+       (SELECT COUNT(*) FROM Pedidos WHERE Usuario_id = ?) AS pedidos,
+       (SELECT COUNT(*) FROM Movimiento_Inventario WHERE Usuario_id = ?) AS movimientos,
+       (SELECT COUNT(*) FROM HistorialCambios WHERE Usuario_id = ?) AS historial`,
+    [id, id, id, id, id]
+  );
+  return Object.fromEntries(Object.entries(filas[0]).map(([clave, valor]) => [clave, Number(valor)]));
+}
+
+async function eliminar(id, connection = pool) {
+  const [resultado] = await connection.execute('DELETE FROM Usuario WHERE id = ?', [id]);
+  return resultado.affectedRows > 0;
+}
+
 module.exports = {
+  contarDependencias,
+  eliminar,
   listar,
   obtenerPorId,
   existeRol,

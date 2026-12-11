@@ -3,15 +3,18 @@
   "version": "1.0.0",
   "private": true,
   "description": "API backend de Almacén El Hueco",
-  "main": "src/server.js",
+  "main": "src/index.js",
   "type": "commonjs",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "test": "node --test"
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test",
+    "test:integration": "node --test tests/*.integration.test.js",
+    "postman:generar": "node scripts/generar-postman.js",
+    "test:api": "newman run docs/postman/Almacen_El_Hueco_API.postman_collection.json -e docs/postman/local.postman_environment.json --reporters cli,junit --reporter-junit-export docs/postman/reportes/newman-junit.xml"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -24,5 +27,8 @@
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.14.1",
     "pdfkit": "^0.14.0"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
   }
 }

@@ -8,15 +8,23 @@ const CAMPOS_COMPRA = `
          c.observaciones,
          c.fecha_creacion AS fecha_registro,
          c.fecha_actualizacion,
+         c.estado,
+         c.metodo_pago,
+         c.fecha_compra,
+         c.motivo_anulacion,
          p.nit_proveedor AS nit_proveedor,
          CONCAT_WS(' ', p.primer_nombre, p.segundo_nombre,
                    p.primer_apellido, p.segundo_apellido) AS proveedor
   FROM Compras c
   INNER JOIN Proveedores p ON p.id = c.Proveedores_id`;
 
-function construirFiltros({ q, proveedor, desde, hasta }) {
+function construirFiltros({ q, proveedor, desde, hasta, estado }) {
   const condiciones = [];
   const parametros = [];
+  if (estado) {
+    condiciones.push('c.estado = ?');
+    parametros.push(estado);
+  }
 
   if (q) {
     condiciones.push(`(
@@ -58,8 +66,8 @@ function construirFiltros({ q, proveedor, desde, hasta }) {
   };
 }
 
-async function listar({ page, limit, q, proveedor, desde, hasta }, connection = pool) {
-  const filtros = construirFiltros({ q, proveedor, desde, hasta });
+async function listar({ page, limit, q, proveedor, desde, hasta, estado }, connection = pool) {
+  const filtros = construirFiltros({ q, proveedor, desde, hasta, estado });
   const offset = (page - 1) * limit;
   const [filas] = await connection.execute(
     `${CAMPOS_COMPRA}
@@ -117,7 +125,92 @@ async function listarDelPeriodo({ desde, hasta }, connection = pool) {
   return filas;
 }
 
+async function ejecutarTransaccion(operacion, baseDatos = pool) {
+  const conexion = await baseDatos.getConnection();
+  try {
+    await conexion.beginTransaction();
+    const resultado = await operacion(conexion);
+    await conexion.commit();
+    return resultado;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}
+
+async function obtenerProveedor(idProveedor, connection = pool) {
+  const [filas] = await connection.execute(
+    'SELECT id, estado FROM Proveedores WHERE id = ? LIMIT 1',
+    [idProveedor]
+  );
+  return filas[0] || null;
+}
+
+async function obtenerProductos(ids, connection = pool) {
+  if (ids.length === 0) return [];
+  const [filas] = await connection.execute(
+    `SELECT id, nombre, estado FROM Producto WHERE id IN (${ids.map(() => '?').join(', ')})`,
+    ids
+  );
+  return filas;
+}
+
+async function generarCodigo(connection = pool) {
+  const [filas] = await connection.execute(
+    "SELECT COALESCE(MAX(CAST(SUBSTRING(codigo, 6) AS UNSIGNED)), 0) + 1 AS siguiente FROM Compras WHERE codigo LIKE 'COMP-%'",
+    []
+  );
+  return `COMP-${String(filas[0].siguiente).padStart(3, '0')}`;
+}
+
+async function crear(datos, connection = pool) {
+  const [resultado] = await connection.execute(
+    `INSERT INTO Compras (
+       codigo, valor_total, observaciones, fecha_creacion, fecha_actualizacion,
+       Proveedores_id, estado, metodo_pago, fecha_compra, Usuario_id
+     ) VALUES (?, ?, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, ?, 'registrada', ?, ?, ?)`,
+    [datos.codigo, datos.total, datos.id_proveedor, datos.metodo_pago, datos.fecha_compra, datos.id_usuario]
+  );
+  return Number(resultado.insertId);
+}
+
+async function crearDetalle(datos, connection = pool) {
+  await connection.execute(
+    `INSERT INTO Detalle_Compra (
+       cantidad, precio_unitario, precio_total, fecha_compra, Compras_id, Producto_id
+     ) VALUES (?, ?, ?, ?, ?, ?)`,
+    [datos.cantidad, datos.costo_unitario, datos.subtotal, datos.fecha_compra, datos.id_compra, datos.id_producto]
+  );
+}
+
+async function actualizarCostoProducto(idProducto, costo, connection = pool) {
+  await connection.execute(
+    'UPDATE Producto SET precio_compra = ?, fecha_actualizacion = CURRENT_DATE WHERE id = ?',
+    [costo, idProducto]
+  );
+}
+
+async function marcarAnulada({ id, motivo }, connection = pool) {
+  const [resultado] = await connection.execute(
+    `UPDATE Compras
+     SET estado = 'anulada', motivo_anulacion = ?, fecha_actualizacion = CURRENT_TIMESTAMP
+     WHERE id = ? AND estado = 'registrada'`,
+    [motivo, id]
+  );
+  return resultado.affectedRows > 0;
+}
+
 module.exports = {
+  ejecutarTransaccion,
+  obtenerProveedor,
+  obtenerProductos,
+  generarCodigo,
+  crear,
+  crearDetalle,
+  actualizarCostoProducto,
+  marcarAnulada,
   listar,
   obtenerPorId,
   listarDelPeriodo,

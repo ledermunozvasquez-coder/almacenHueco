@@ -110,27 +110,20 @@ function crearServicioInventario(repository) {
         });
       }
       return ejecutarOperacion(repository, conexion, async (conexionOperacion) => {
-        const inventario = await repository.obtenerPorProducto(
+        const estado = await obtenerEstadoDisponible(
+          repository,
           idProducto,
           conexionOperacion
         );
-        if (!inventario) {
-          throw new ErrorAplicacion('No existe inventario para el producto', {
-            statusCode: 404,
-            code: 'INVENTARIO_NO_ENCONTRADO',
-          });
-        }
-
-        const anterior = Number(inventario.cantidad);
-        if (nueva < anterior) {
+        const inventario = estado.inventario;
+        const anterior = estado.stockFisico;
+        if (nueva < estado.stockReservado) {
           throw new ErrorAplicacion(
-            'No se puede reducir el stock sin poder verificar las unidades reservadas',
+            'La existencia física no puede quedar por debajo de las unidades reservadas',
             {
-              statusCode: 501,
-              code: 'ESQUEMA_INVENTARIO_PENDIENTE',
-              details: {
-                pendiente: 'Producto.stock_reservado no existe en schema.sql',
-              },
+              statusCode: 409,
+              code: 'AJUSTE_MENOR_A_RESERVADO',
+              details: { stock_reservado: estado.stockReservado },
             }
           );
         }
@@ -230,6 +223,38 @@ function crearServicioInventario(repository) {
       });
     },
 
+    async reponerReserva({ idProducto, cantidad, conexion }) {
+      const unidades = validarCantidad(cantidad);
+      return ejecutarOperacion(repository, conexion, async (conexionOperacion) => {
+        const estado = await obtenerEstadoDisponible(
+          repository,
+          idProducto,
+          conexionOperacion
+        );
+        const nuevoReservado = estado.stockReservado + unidades;
+        if (nuevoReservado > estado.stockFisico) {
+          throw new ErrorAplicacion(
+            'La reserva restaurada supera las existencias físicas',
+            {
+              statusCode: 409,
+              code: 'INVENTARIO_INCONSISTENTE',
+              details: { id_producto: Number(idProducto) },
+            }
+          );
+        }
+        await repository.actualizarReservado(
+          idProducto,
+          nuevoReservado,
+          conexionOperacion
+        );
+        return {
+          id_producto: Number(idProducto),
+          cantidad_reservada: unidades,
+          stock_reservado: nuevoReservado,
+        };
+      });
+    },
+
     async registrarSalida({
       idProducto,
       cantidad,
@@ -297,6 +322,43 @@ function crearServicioInventario(repository) {
           id_movimiento: idMovimiento,
         };
       });
+    },
+
+    async revertirEntrada({ idProducto, cantidad, motivo, idUsuario, conexion }) {
+      const unidades = validarCantidad(cantidad);
+      return ejecutarOperacion(repository, conexion, async (conexionOperacion) => {
+        const estado = await obtenerEstadoDisponible(repository, idProducto, conexionOperacion);
+        if (estado.disponible < unidades) {
+          throw new ErrorAplicacion(
+            'No se puede anular: las unidades compradas ya fueron vendidas o reservadas',
+            {
+              statusCode: 409,
+              code: 'STOCK_INSUFICIENTE_PARA_ANULAR',
+              details: { id_producto: Number(idProducto), disponibles: estado.disponible, requeridas: unidades },
+            }
+          );
+        }
+        const nuevoStock = estado.stockFisico - unidades;
+        await repository.actualizarCantidad(estado.inventario.id_inventario, nuevoStock, conexionOperacion);
+        const idMovimiento = await repository.crearMovimiento({
+          tipo: 'SALIDA',
+          cantidad: unidades,
+          motivo,
+          idInventario: estado.inventario.id_inventario,
+          idUsuario,
+        }, conexionOperacion);
+        return { id_producto: Number(idProducto), cantidad_actual: nuevoStock, id_movimiento: idMovimiento };
+      });
+    },
+
+    async registrarMovimientoInicial({ idInventario, cantidad, idUsuario, conexion }) {
+      return repository.crearMovimiento({
+        tipo: 'ENTRADA',
+        cantidad: validarCantidad(cantidad),
+        motivo: 'Existencia inicial del producto',
+        idInventario,
+        idUsuario,
+      }, conexion);
     },
 
     async listarMovimientos(filtros) {

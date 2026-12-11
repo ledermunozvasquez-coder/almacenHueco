@@ -43,7 +43,7 @@ function clienteValido() {
   };
 }
 
-test('rutas de clientes aplican roles, validaciones y exponen límites del esquema', async (t) => {
+test('rutas de clientes aplican roles, validaciones y registran clientes completos', async (t) => {
   const repository = {
     async listar({ page, limit }) {
       return { data: [filaCliente()], meta: { page, limit, total: 1 } };
@@ -54,6 +54,8 @@ test('rutas de clientes aplican roles, validaciones y exponen límites del esque
     async contarPedidos() { return 0; },
     async contarPedidosPendientes() { return 1; },
     async actualizar() { return true; },
+    async existeVendedor() { return true; },
+    async crear() { return 1; },
   };
   const rolesRepository = {
     async tieneRol(id, roles) {
@@ -91,7 +93,6 @@ test('rutas de clientes aplican roles, validaciones y exponen límites del esque
   assert.equal(lista.status, 200);
   const listaJson = await lista.json();
   assert.equal(listaJson.data[0].estado, 'activo');
-  assert.ok(listaJson.meta.campos_no_disponibles.includes('Clientes.acepta_tratamiento_datos'));
 
   const detalle = await fetch(`${baseUrl}/clientes/1`, {
     headers: headers(vendedor),
@@ -109,19 +110,20 @@ test('rutas de clientes aplican roles, validaciones y exponen límites del esque
   });
   assert.equal(sinConsentimiento.status, 422);
 
-  const altaBloqueada = await fetch(`${baseUrl}/clientes`, {
+  const altaCliente = await fetch(`${baseUrl}/clientes`, {
     method: 'POST',
     headers: headers(vendedor, true),
     body: JSON.stringify(clienteValido()),
   });
-  assert.equal(altaBloqueada.status, 501);
+  assert.equal(altaCliente.status, 201);
+  assert.equal((await altaCliente.json()).data.id_cliente, 1);
 
-  const actualizacionBloqueada = await fetch(`${baseUrl}/clientes/1`, {
+  const actualizacionDireccion = await fetch(`${baseUrl}/clientes/1`, {
     method: 'PUT',
     headers: headers(vendedor, true),
     body: JSON.stringify({ direccion: 'Calle nueva 10' }),
   });
-  assert.equal(actualizacionBloqueada.status, 501);
+  assert.equal(actualizacionDireccion.status, 200);
 
   const desactivacionPendiente = await fetch(`${baseUrl}/clientes/1/estado`, {
     method: 'PATCH',

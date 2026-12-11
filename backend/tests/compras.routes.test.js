@@ -54,6 +54,14 @@ test('rutas de compras validan entradas, aplican roles y generan reportes PDF', 
     async listarDelPeriodo() {
       return [filaCompra()];
     },
+    async ejecutarTransaccion(operacion) { return operacion({}); },
+    async obtenerProveedor() { return { id: 2, estado: 1 }; },
+    async obtenerProductos(ids) { return ids.map((id) => ({ id, estado: 1 })); },
+    async generarCodigo() { return 'COMP-001'; },
+    async crear() { return 1; },
+    async crearDetalle() {},
+    async actualizarCostoProducto() {},
+    async marcarAnulada() { return true; },
   };
   const rolesRepository = {
     async tieneRol(id, roles) {
@@ -69,6 +77,10 @@ test('rutas de compras validan entradas, aplican roles y generan reportes PDF', 
   app.use('/api/v1', crearRutasCompras({
     repository,
     rolesRepository,
+    inventarioService: {
+      async registrarEntrada() {},
+      async revertirEntrada() {},
+    },
     jwtSecret: process.env.JWT_SECRET,
   }));
   app.use(manejarErrores);
@@ -94,13 +106,13 @@ test('rutas de compras validan entradas, aplican roles y generan reportes PDF', 
   });
   assert.equal(lista.status, 200);
   const listaJson = await lista.json();
-  assert.equal(listaJson.data[0].estado, null);
-  assert.equal(listaJson.meta.fecha_usada, 'Compras.fecha_creacion (registro)');
+  assert.equal(listaJson.ok, true);
+  assert.equal(listaJson.data[0].codigo, 'COMP-001');
 
-  const estadoNoDisponible = await fetch(`${baseUrl}/compras?estado=anulada`, {
+  const filtroEstado = await fetch(`${baseUrl}/compras?estado=anulada`, {
     headers: headers(admin),
   });
-  assert.equal(estadoNoDisponible.status, 501);
+  assert.equal(filtroEstado.status, 200);
 
   const detalle = await fetch(`${baseUrl}/compras/1`, {
     headers: headers(vendedor),
@@ -142,19 +154,19 @@ test('rutas de compras validan entradas, aplican roles y generan reportes PDF', 
   });
   assert.equal(vendedorCrea.status, 403);
 
-  const altaBloqueada = await fetch(`${baseUrl}/compras`, {
+  const altaCompra = await fetch(`${baseUrl}/compras`, {
     method: 'POST',
     headers: headers(admin, true),
     body: JSON.stringify(compraValida()),
   });
-  assert.equal(altaBloqueada.status, 501);
+  assert.equal(altaCompra.status, 201);
 
   const anulacion = await fetch(`${baseUrl}/compras/1/anulacion`, {
     method: 'PATCH',
     headers: headers(admin, true),
     body: JSON.stringify({ motivo: 'Compra registrada por error' }),
   });
-  assert.equal(anulacion.status, 501);
+  assert.equal(anulacion.status, 200);
 
   const pdfCompra = await fetch(`${baseUrl}/compras/1/pdf`, {
     headers: headers(admin),

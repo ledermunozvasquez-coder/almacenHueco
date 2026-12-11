@@ -1,31 +1,6 @@
 const ErrorAplicacion = require('../utils/error-aplicacion');
 const { crearProveedor } = require('../models/proveedor.model');
 
-const CAMPOS_PROVEEDOR_PENDIENTES = [
-  'Proveedores.razon_social',
-  'Proveedores.regimen',
-  'Proveedores.ciudad',
-  'Proveedores.ubicacion',
-  'Proveedores.direccion',
-  'Proveedores.nombre_contacto',
-  'Proveedores.apellido_contacto',
-  'Proveedores.tipo_documento_contacto',
-  'Proveedores.documento_contacto',
-  'Proveedores.estado',
-  'Proveedores.categoria_productos',
-];
-
-function errorPendiente(operacion, pendientes = CAMPOS_PROVEEDOR_PENDIENTES) {
-  return new ErrorAplicacion(
-    'La operación requiere columnas de proveedor que no existen en schema.sql',
-    {
-      statusCode: 501,
-      code: 'ESQUEMA_PROVEEDORES_PENDIENTE',
-      details: { operacion, pendientes },
-    }
-  );
-}
-
 function errorNoEncontrado() {
   return new ErrorAplicacion('Proveedor no encontrado', {
     statusCode: 404,
@@ -44,31 +19,35 @@ function errorConCompras(cantidad) {
   );
 }
 
+function errorNitDuplicado(causa) {
+  return new ErrorAplicacion('Ya existe un proveedor con ese NIT', {
+    statusCode: 409,
+    code: 'NIT_DUPLICADO',
+    cause: causa,
+  });
+}
+
+function convertirEstado(estado) {
+  if (estado === undefined || estado === '') return undefined;
+  return estado === 'activo' || estado === '1' ? 1 : 0;
+}
+
 function crearServicioProveedores(repository) {
   function adjuntarMeta(data, meta = {}) {
-    return {
-      data,
-      meta: {
-        ...meta,
-        campos_no_disponibles: CAMPOS_PROVEEDOR_PENDIENTES,
-        estado_verificado: false,
-      },
-    };
+    return { data, meta };
   }
 
   return {
     async listar(filtros = {}) {
-      if (filtros.estado !== undefined && filtros.estado !== '') {
-        throw errorPendiente('filtrar_por_estado', ['Proveedores.estado']);
-      }
       const resultado = await repository.listar({
+        estado: convertirEstado(filtros.estado),
         page: Number(filtros.page || 1),
         limit: Number(filtros.limit || 10),
         q: (filtros.q || '').trim(),
       });
       return adjuntarMeta(
         resultado.data.map(crearProveedor),
-        { ...resultado.meta, filtro_estado_aplicado: false }
+        resultado.meta
       );
     },
 
@@ -81,13 +60,17 @@ function crearServicioProveedores(repository) {
     },
 
     async crear(datos) {
-      if (await repository.existeNit(datos.nit)) {
-        throw new ErrorAplicacion('Ya existe un proveedor con ese NIT', {
-          statusCode: 409,
-          code: 'NIT_DUPLICADO',
-        });
+      const nit = datos.nit.trim();
+      if (await repository.existeNit(nit) || await repository.existeDocumento(nit)) {
+        throw errorNitDuplicado();
       }
-      throw errorPendiente('crear_proveedor');
+      try {
+        const id = await repository.crear({ ...datos, nit });
+        return crearProveedor(await repository.obtenerPorId(id));
+      } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') throw errorNitDuplicado(error);
+        throw error;
+      }
     },
 
     async actualizar(id, datos) {
@@ -109,22 +92,32 @@ function crearServicioProveedores(repository) {
           );
         }
       }
-      throw errorPendiente('actualizar_proveedor', [
-        'Proveedores.estado no existe para verificar que esté activo',
-        ...CAMPOS_PROVEEDOR_PENDIENTES.filter(
-          (campo) => campo !== 'Proveedores.estado'
-        ),
-      ]);
+      if (Number(proveedor.estado) === 0) {
+        throw new ErrorAplicacion('No se puede editar un proveedor inactivo; actívelo primero', {
+          statusCode: 409,
+          code: 'PROVEEDOR_INACTIVO',
+        });
+      }
+      if (datos.nit && datos.nit !== proveedor.nit
+        && (await repository.existeNit(datos.nit, Number(id))
+          || await repository.existeDocumento(datos.nit, Number(id)))) {
+        throw errorNitDuplicado();
+      }
+      try {
+        await repository.actualizar(Number(id), datos);
+      } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') throw errorNitDuplicado(error);
+        throw error;
+      }
+      return crearProveedor(await repository.obtenerPorId(Number(id)));
     },
 
-    async cambiarEstado(id) {
+    async cambiarEstado(id, estado) {
       if (!await repository.obtenerPorId(Number(id))) {
         throw errorNoEncontrado();
       }
-      throw errorPendiente('cambiar_estado', [
-        'Proveedores.estado',
-        'Compras.estado no existe para identificar compras pendientes',
-      ]);
+      await repository.actualizar(Number(id), { estado: estado === 'activo' ? 1 : 0 });
+      return { id_proveedor: Number(id), estado };
     },
 
     async eliminar(id) {
@@ -160,6 +153,4 @@ function crearServicioProveedores(repository) {
 
 module.exports = {
   crearServicioProveedores,
-  CAMPOS_PROVEEDOR_PENDIENTES,
-  errorPendiente,
 };

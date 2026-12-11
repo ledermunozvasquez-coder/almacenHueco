@@ -32,7 +32,7 @@ function crearControladorCategorias(servicio) {
     }),
 
     actualizar: ejecutar(async (req, res) => {
-      responderExito(res, await servicio.actualizar(req.params.id, req.body));
+      responderExito(res, await servicio.actualizar(req.params.id, req.body, req.usuario));
     }),
 
     cambiarEstado: ejecutar(async (req, res) => {
@@ -45,7 +45,7 @@ function crearControladorCategorias(servicio) {
 
     eliminar: ejecutar(async (req, res) => {
       await servicio.eliminar(req.params.id);
-      res.status(204).end();
+      responderExito(res, { ...Object.fromEntries(Object.entries(req.params).map(([clave, valor]) => [clave, Number(valor)])), eliminado: true });
     }),
 
     obtenerHistorial: ejecutar(async (req, res) => {
