@@ -2,11 +2,19 @@
 
 **Feature Branch**: `006-proveedores`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.6 · **Historias**: HU-45 – HU-51  
 **Input**: "Organiza la información de los proveedores de ropa (empresa, régimen, contacto) para gestionar las compras. Actores: Administrador, Vendedor."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Se puede cambiar el NIT de un proveedor con compras? → A: No: 409 `NIT_PROVEEDOR_CON_COMPRAS`. Un NIT repetido responde 409 `NIT_DUPLICADO`.
+- Q: ¿Se puede editar un proveedor inactivo? → A: No: 409 `PROVEEDOR_INACTIVO`; primero se reactiva.
+- Q: ¿Qué puede hacer el Vendedor? → A: Solo consultar y buscar. Crear, editar, cambiar estado y eliminar son del Administrador.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -187,6 +195,27 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 
 - **RN-09**: NIT y documento del contacto únicos; NIT y razón social no se modifican si el proveedor tiene compras; solo se modifica un proveedor activo.
 - **RN-10**: No se elimina un proveedor con compras asociadas.
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Proveedores | `FRONTEND/src/pages/proveedores/proveedores.html` | Administrador (escritura), Vendedor (lectura) |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /proveedores`, `POST /proveedores`, `PUT /proveedores/:id`, `PATCH /proveedores/:id/estado`, `DELETE /proveedores/:id`.
+
+**Componentes**: tabla-datos, barra-filtros, formulario-entidad, dialogo.
+
+**Interacciones**:
+- Buscar por NIT, razón social o ciudad y filtrar por estado.
+- Crear y editar con todos los atributos (régimen, contacto, ubicación).
+- Los botones de escritura solo aparecen al Administrador.
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

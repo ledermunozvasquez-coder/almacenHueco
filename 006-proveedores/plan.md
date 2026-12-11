@@ -8,11 +8,11 @@ Se implementan las historias HU-45 a HU-51 con la arquitectura plana de `backend
 
 La tabla física `Proveedores` solo tiene `id`, tipo/documento, campos de nombre y apellido, `nit_proveedor`, `telefono`, `correo_electronico` y fechas. El seed coloca nombres de empresa en `primer_nombre`; el backend los presenta como `nombre_registrado` y no los reasigna a razón social o persona de contacto.
 
-La lectura y búsqueda consultan únicamente columnas físicas. El modelo deja en `null` los atributos lógicos que el esquema no puede verificar, y `meta` enumera las columnas ausentes. La lista no afirma que los proveedores sean activos; filtrar por estado responde `501`.
+La lectura y búsqueda consultan únicamente columnas físicas. El modelo deja en `null` los atributos lógicos que el esquema no puede verificar, y `meta` enumera las columnas ausentes. Con la columna `estado` de la migración 012 la lista filtra por estado (antes respondía `501`).
 
 La eliminación sí puede implementarse: primero comprueba compras asociadas y devuelve `409` si las hay; la FK `Compras.Proveedores_id` permanece como protección ante una compra concurrente. Se convierten errores de restricción referencial a `409`.
 
-Crear, editar y cambiar estado no se simulan. Se bloquean con `501` cuando la operación requiere razón social, contacto completo, régimen, ubicación, ciudad, dirección, estado u otros atributos que no persisten en el esquema. Si el NIT ya existe, la creación responde `409`; si se intenta cambiar NIT con compras, responde `409`.
+Crear, editar y cambiar estado están habilitados con las columnas de la migración 012. Antes se bloqueaban con `501` cuando la operación requiere razón social, contacto completo, régimen, ubicación, ciudad, dirección, estado u otros atributos que no persisten en el esquema. Si el NIT ya existe, la creación responde `409`; si se intenta cambiar NIT con compras, responde `409`.
 
 Lectura se autoriza a los roles `Administrador` y `Vendedor`, como establece el SRS v1.0. El seed no otorga al Vendedor `Gestionar Compras`, por lo que no se usa un permiso de otra área para cubrir esa lectura. Las mutaciones usan Administrador + el permiso semilla `Gestionar Compras`.
 
@@ -41,3 +41,10 @@ Justificación: Spec 006 requiere estos datos para crear/listar/detallar/editar 
 ## Pruebas y dependencias
 
 Pruebas unitarias con repositorios simulados cubren consultas parametrizadas, mapeo del modelo, permisos, validación, restricciones de compras y bloqueos del esquema. La integración MySQL queda condicional a `RUN_DB_INTEGRATION=1`. No se añadieron dependencias.
+
+## Frontend (Atomic Design, vanilla)
+
+- Vista: `FRONTEND/src/pages/proveedores/proveedores.html` (`.html` + `.css` + `.js`), montada con la plantilla `templates/panel` (o `autenticacion` / `tienda` en vistas públicas).
+- Datos: servicio de `FRONTEND/src/services/`; `http.js` es el único punto con `fetch`, añade el Bearer y desempaqueta `{ ok, data, meta, error }`.
+- Listados: organismo `tabla-datos` (filas clonadas de `<template>`); filtros con `barra-filtros`; altas y ediciones en `<dialog>` fijos con `formulario-entidad`; confirmaciones con `dialogo`.
+- Seguridad: ruta protegida por sesión y rol (`montarPanel({ roles })`), botones restringidos con `data-roles`; el JWT no aparece en el DOM ni en la consola.

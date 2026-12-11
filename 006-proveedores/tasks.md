@@ -11,4 +11,14 @@
 - [x] Documentar cambios SQL propuestos sin modificar schema.sql, seed.sql ni CAMBIOS.md.
 - [x] Ejecutar pruebas dirigidas y suite completa: 95 aprobadas, 0 fallidas, 6 integraciones omitidas; comprobar sintaxis, carga de rutas y diff.
 - [ ] Ejecutar integración MySQL cuando exista una base de pruebas accesible.
-- [ ] Esperar aprobación y backfill de atributos físicos antes de habilitar operaciones bloqueadas.
+- [X] Habilitar crear, editar y cambiar estado con los atributos y el backfill de la migración 012.
+
+## Frontend (UI)
+
+- [X] Vista `FRONTEND/src/pages/proveedores/proveedores.html` con HTML fijo, estilos propios y lógica en módulo ES.
+- [X] Servicio en `FRONTEND/src/services/` (único punto de `fetch`) para los endpoints de la spec.
+- [X] Estados cargando / vacío / error / datos y paginación.
+- [X] Errores 401/403/422/409 mostrados al usuario; 422 asociado a cada campo.
+- [X] Restricción por rol en la ruta y en los botones (`data-roles`).
+- [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
+- [X] Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, verificado el 2026-12-10).
