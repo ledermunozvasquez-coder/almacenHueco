@@ -189,20 +189,27 @@ function crearServicioUsuarios(repository, passwordHasher = bcrypt) {
       }
     },
 
-    async eliminar() {
-      throw new ErrorAplicacion(
-        'La eliminación no puede verificar todas las dependencias con el esquema actual',
-        {
-          statusCode: 501,
-          code: 'ESQUEMA_USUARIOS_PENDIENTE',
-          details: {
-            dependencias_no_relacionadas: [
-              'Ventas no contiene una referencia al usuario vendedor',
-              'Compras no contiene una referencia al usuario responsable',
-            ],
-          },
-        }
-      );
+    async eliminar(id, usuarioActual) {
+      const idUsuario = Number(id);
+      if (usuarioActual && Number(usuarioActual.id) === idUsuario) {
+        throw new ErrorAplicacion('No puede eliminar su propia cuenta', {
+          statusCode: 409,
+          code: 'AUTOELIMINACION_NO_PERMITIDA',
+        });
+      }
+      if (!await repository.obtenerPorId(idUsuario)) {
+        throw errorUsuarioNoEncontrado();
+      }
+      const dependencias = await repository.contarDependencias(idUsuario);
+      const total = Object.values(dependencias).reduce((suma, valor) => suma + valor, 0);
+      if (total > 0) {
+        throw new ErrorAplicacion(
+          'El usuario tiene operaciones registradas; inactívelo en lugar de eliminarlo',
+          { statusCode: 409, code: 'USUARIO_CON_OPERACIONES', details: dependencias }
+        );
+      }
+      await repository.eliminar(idUsuario);
+      return { id_usuario: idUsuario, eliminado: true };
     },
 
     async generarReporte(filtros) {

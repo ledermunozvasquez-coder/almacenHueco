@@ -7,8 +7,11 @@ const SELECT_CATEGORIAS = `
          c.fecha_creacion,
          c.fecha_actualizacion,
          c.estado,
+         c.Categoria_padre_id AS id_categoria_padre,
+         padre.nombre AS categoria_padre,
          COUNT(p.id) AS cantidad_productos
   FROM Categoria c
+  LEFT JOIN Categoria padre ON padre.id = c.Categoria_padre_id
   LEFT JOIN Producto p ON p.Categoria_id = c.id`;
 
 function construirFiltros({ estado, q }) {
@@ -41,7 +44,7 @@ async function listar({ page, limit, estado, q }, connection = pool) {
   const [filas] = await connection.execute(
     `${SELECT_CATEGORIAS}
      ${filtros.where}
-     GROUP BY c.id, c.nombre, c.descripcion, c.fecha_creacion, c.fecha_actualizacion, c.estado
+     GROUP BY c.id, c.nombre, c.descripcion, c.fecha_creacion, c.fecha_actualizacion, c.estado, c.Categoria_padre_id, padre.nombre
      ORDER BY c.nombre, c.id
      LIMIT ? OFFSET ?`,
     [...filtros.parametros, limit, offset]
@@ -60,7 +63,7 @@ async function obtenerPorId(id, connection = pool) {
   const [categorias] = await connection.execute(
     `${SELECT_CATEGORIAS}
      WHERE c.id = ?
-     GROUP BY c.id, c.nombre, c.descripcion, c.fecha_creacion, c.fecha_actualizacion, c.estado`,
+     GROUP BY c.id, c.nombre, c.descripcion, c.fecha_creacion, c.fecha_actualizacion, c.estado, c.Categoria_padre_id, padre.nombre`,
     [id]
   );
   if (!categorias.length) {
@@ -86,11 +89,11 @@ async function existeNombre(nombre, excluirId, connection = pool) {
   return filas.length > 0;
 }
 
-async function crear({ nombre, descripcion }, connection = pool) {
+async function crear({ nombre, descripcion, id_categoria_padre }, connection = pool) {
   const [resultado] = await connection.execute(
-    `INSERT INTO Categoria (nombre, descripcion, fecha_creacion, estado)
-     VALUES (?, ?, CURRENT_DATE, 1)`,
-    [nombre, descripcion || null]
+    `INSERT INTO Categoria (nombre, descripcion, fecha_creacion, estado, Categoria_padre_id)
+     VALUES (?, ?, CURRENT_DATE, 1, ?)`,
+    [nombre, descripcion || null, id_categoria_padre || null]
   );
   return obtenerPorId(resultado.insertId, connection);
 }
@@ -125,7 +128,43 @@ async function eliminar(id, connection = pool) {
   return resultado.affectedRows > 0;
 }
 
+async function actualizar(id, { nombre, descripcion }, connection = pool) {
+  const asignaciones = [];
+  const valores = [];
+  if (nombre !== undefined) {
+    asignaciones.push('nombre = ?');
+    valores.push(nombre);
+  }
+  if (descripcion !== undefined) {
+    asignaciones.push('descripcion = ?');
+    valores.push(descripcion);
+  }
+  if (asignaciones.length === 0) return obtenerPorId(id, connection);
+  await connection.execute(
+    `UPDATE Categoria SET ${asignaciones.join(', ')}, fecha_actualizacion = CURRENT_DATE WHERE id = ?`,
+    [...valores, id]
+  );
+  return obtenerPorId(id, connection);
+}
+
+async function ejecutarTransaccion(operacion, baseDatos = pool) {
+  const conexion = await baseDatos.getConnection();
+  try {
+    await conexion.beginTransaction();
+    const resultado = await operacion(conexion);
+    await conexion.commit();
+    return resultado;
+  } catch (error) {
+    await conexion.rollback();
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}
+
 module.exports = {
+  actualizar,
+  ejecutarTransaccion,
   listar,
   obtenerPorId,
   existeNombre,

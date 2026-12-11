@@ -21,9 +21,10 @@ function crearCompra(fila) {
     observaciones: fila.observaciones,
     fecha_registro: fila.fecha_registro,
     fecha_actualizacion: fila.fecha_actualizacion,
-    fecha_compra: null,
-    metodo_pago: null,
-    estado: null,
+    fecha_compra: fila.fecha_compra ?? null,
+    metodo_pago: fila.metodo_pago ?? null,
+    estado: fila.estado ?? null,
+    motivo_anulacion: fila.motivo_anulacion ?? null,
   };
 
   if (Array.isArray(fila.detalles)) {

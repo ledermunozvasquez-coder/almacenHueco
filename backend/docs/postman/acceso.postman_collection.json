@@ -1,102 +1,571 @@
 {
   "info": {
-    "name": "Almacén El Hueco — Spec 003 Gestión de acceso",
-    "description": "El login guarda el token de sesión en la variable token. Recuperación, restablecimiento y registro muestran los bloqueos pendientes del esquema y de decisiones.",
+    "name": "Almacén El Hueco - 003 - Gestión de acceso",
+    "description": "Colección oficial: una carpeta por spec de spec-kit, con casos de éxito y de error.\nCada petición valida el código HTTP, el sobre {ok, data, meta, error} y el código de error.\nEjecutar en orden (Newman): npm run test:api. Requiere base con schema.sql, seed.sql y migraciones 003-012.\nGenerada por scripts/generar-postman.js; no editar a mano.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "token", "value": "" },
-    { "key": "correo", "value": "clara.benavidez12@gmail.com" },
-    { "key": "contrasena", "value": "admin123" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "clara.benavidez12@gmail.com",
+      "type": "string"
+    },
+    {
+      "key": "claveAdmin",
+      "value": "admin123",
+      "type": "string"
+    },
+    {
+      "key": "correoVendedor",
+      "value": "vendedor@elhueco.com",
+      "type": "string"
+    },
+    {
+      "key": "claveVendedor",
+      "value": "vendedor123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenVendedor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idHistorial",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "idRolNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idUsuarioNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCategoriaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idSubcategoria",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProductoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idProveedorNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCompraNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idClienteNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idPedidoNuevo",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idVentaNueva",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "idCreditoNuevo",
+      "value": "999999",
+      "type": "string"
+    }
   ],
   "item": [
     {
-      "name": "HU-22 Iniciar sesión",
-      "event": [
+      "name": "003 - Gestión de acceso",
+      "description": "Casos de éxito y de error de la spec 003 - Gestión de acceso.",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "if (pm.response.code === 200) {",
-              "  const body = pm.response.json();",
-              "  pm.collectionVariables.set('token', body.data.token);",
-              "}"
-            ]
+          "name": "Éxito - Login administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('token', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"{{claveAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.collectionVariables.set('tokenVendedor', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\",\n  \"contrasena\": \"{{claveVendedor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Registro de cliente en línea",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (201)', function () {",
+                  "  pm.expect([201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"{{$timestamp}}\",\n  \"correo\": \"lucia{{$timestamp}}@correo.test\",\n  \"celular\": \"3001112233\",\n  \"direccion\": \"Calle 10 # 20-30\",\n  \"ciudad\": \"Medellín\",\n  \"contrasena\": \"Clave.Segura1\",\n  \"confirmar_contrasena\": \"Clave.Segura1\",\n  \"autorizacion_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Éxito - Solicitar recuperación de contraseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (200)', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/recuperar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "recuperar"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoVendedor}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Login sin contraseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 401 - Credenciales incorrectas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (401)', function () {",
+                  "  pm.expect([401]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error CREDENCIALES_INVALIDAS', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CREDENCIALES_INVALIDAS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"contrasena\": \"Incorrecta!1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 422 - Registro con contraseña débil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (422)', function () {",
+                  "  pm.expect([422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error VALIDACION_FALLIDA', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDACION_FALLIDA');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucía\",\n  \"apellido\": \"Gómez\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"55555\",\n  \"correo\": \"debil@correo.test\",\n  \"celular\": \"3001112233\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"contrasena\": \"123\",\n  \"confirmar_contrasena\": \"123\",\n  \"autorizacion_datos\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 400 - Restablecer con token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (400)', function () {",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error TOKEN_RECUPERACION_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('TOKEN_RECUPERACION_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/restablecer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "restablecer"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"token-inexistente\",\n  \"contrasena\": \"Clave.Nueva1\",\n  \"confirmar_contrasena\": \"Clave.Nueva1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Error 400 - JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código HTTP esperado (400)', function () {",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sobre {ok, data, meta, error}', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.all.keys('ok', 'data', 'meta', 'error');",
+                  "  pm.expect(json.ok).to.eql(pm.response.code < 400);",
+                  "  if (!json.ok) { pm.expect(json.error).to.have.property('code'); pm.expect(json.data).to.eql(null); }",
+                  "});",
+                  "pm.test('Código de error JSON_INVALIDO', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('JSON_INVALIDO');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": "
+            }
           }
         }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"{{contrasena}}\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/auth/login"
-      }
-    },
-    {
-      "name": "HU-22 Error de credenciales",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"contrasena\": \"incorrecta\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/auth/login"
-      }
-    },
-    {
-      "name": "HU-23 Cerrar sesión",
-      "request": {
-        "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}" }] },
-        "url": "{{baseUrl}}/auth/logout"
-      }
-    },
-    {
-      "name": "HU-24 Recuperar contraseña (bloqueado por token/correo pendientes)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"correo\": \"{{correo}}\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/auth/recuperar"
-      }
-    },
-    {
-      "name": "HU-25 Restablecer contraseña (bloqueado por almacenamiento pendiente)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"token\": \"token-de-prueba\",\n  \"contrasena\": \"NuevaPassword!\",\n  \"confirmar_contrasena\": \"NuevaPassword!\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/auth/restablecer"
-      }
-    },
-    {
-      "name": "HU-26 Registrar cliente (bloqueado por esquema/decisión pendientes)",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Ana\",\n  \"apellido\": \"Pérez\",\n  \"tipo_documento\": \"CC\",\n  \"documento\": \"12345678\",\n  \"correo\": \"ana@example.com\",\n  \"celular\": \"3001234567\",\n  \"direccion\": \"Calle 1\",\n  \"ciudad\": \"Medellín\",\n  \"contrasena\": \"NuevaPassword!\",\n  \"confirmar_contrasena\": \"NuevaPassword!\",\n  \"autorizacion_datos\": true\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/auth/registro"
-      }
+      ]
     }
   ]
 }

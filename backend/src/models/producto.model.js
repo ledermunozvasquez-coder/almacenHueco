@@ -1,16 +1,37 @@
+function numeroONulo(valor) {
+  return valor === null || valor === undefined ? null : Number(valor);
+}
+
 function crearProducto(fila, opciones = {}) {
+  const existencia = numeroONulo(fila.existencia_fisica);
+  const reservado = fila.stock_reservado === undefined ? null : numeroONulo(fila.stock_reservado);
   const producto = {
     id_producto: Number(fila.id_producto),
+    codigo: fila.codigo ?? null,
+    referencia: fila.referencia ?? null,
     nombre: fila.nombre,
+    descripcion: fila.descripcion ?? null,
+    talla: fila.talla ?? null,
+    color: fila.color ?? null,
     id_categoria: Number(fila.id_categoria),
     categoria: fila.categoria,
     precio_venta: Number(fila.precio_venta),
     estado: Number(fila.estado) === 1 ? 'activo' : 'inactivo',
-    existencia_fisica: fila.existencia_fisica === null
+    motivo_inactivacion: fila.motivo_inactivacion ?? null,
+    existencia_fisica: existencia,
+    stock_reservado: reservado,
+    existencia_disponible: existencia === null
       ? null
-      : Number(fila.existencia_fisica),
-    stock_minimo: fila.stock_minimo === null ? null : Number(fila.stock_minimo),
+      : existencia - (reservado || 0),
+    stock_minimo: numeroONulo(fila.stock_minimo),
   };
+  if (Array.isArray(fila.imagenes)) {
+    producto.imagenes = fila.imagenes.map((imagen) => ({
+      id_imagen: Number(imagen.id_imagen),
+      url: imagen.url,
+      orden: Number(imagen.orden),
+    }));
+  }
   if (fila.productos) {
     producto.productos = fila.productos;
   }

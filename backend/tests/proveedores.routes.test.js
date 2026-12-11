@@ -39,7 +39,7 @@ function proveedorValido() {
   };
 }
 
-test('rutas de proveedores respetan roles, validación y límites del esquema', async (t) => {
+test('rutas de proveedores respetan roles, validación y reglas de negocio', async (t) => {
   const repository = {
     async listar({ page, limit }) {
       return {
@@ -51,6 +51,9 @@ test('rutas de proveedores respetan roles, validación y límites del esquema', 
       return id === 1 || id === 2 ? proveedorFila(id) : null;
     },
     async existeNit() { return false; },
+    async existeDocumento() { return false; },
+    async crear() { return 2; },
+    async actualizar() { return true; },
     async contarCompras(id) { return id === 1 ? 2 : 0; },
     async eliminar() { return true; },
   };
@@ -92,8 +95,8 @@ test('rutas de proveedores respetan roles, validación y límites del esquema', 
   });
   assert.equal(listado.status, 200);
   const listadoJson = await listado.json();
-  assert.equal(listadoJson.data[0].estado, null);
-  assert.equal(listadoJson.meta.estado_verificado, false);
+  assert.equal(listadoJson.ok, true);
+  assert.equal(listadoJson.data[0].id_proveedor, 2);
 
   const detalle = await fetch(`${baseUrl}/proveedores/2`, {
     headers: headers(vendedor),
@@ -104,20 +107,20 @@ test('rutas de proveedores respetan roles, validación y límites del esquema', 
   const filtroEstado = await fetch(`${baseUrl}/proveedores?estado=activo`, {
     headers: headers(admin),
   });
-  assert.equal(filtroEstado.status, 501);
+  assert.equal(filtroEstado.status, 200);
 
   const paginaInvalida = await fetch(`${baseUrl}/proveedores?page=0`, {
     headers: headers(admin),
   });
   assert.equal(paginaInvalida.status, 422);
 
-  const altaBloqueada = await fetch(`${baseUrl}/proveedores`, {
+  const altaProveedor = await fetch(`${baseUrl}/proveedores`, {
     method: 'POST',
     headers: headers(admin, true),
     body: JSON.stringify(proveedorValido()),
   });
-  assert.equal(altaBloqueada.status, 501);
-  assert.equal((await altaBloqueada.json()).error.code, 'ESQUEMA_PROVEEDORES_PENDIENTE');
+  assert.equal(altaProveedor.status, 201);
+  assert.equal((await altaProveedor.json()).data.id_proveedor, 2);
 
   const altaVendedor = await fetch(`${baseUrl}/proveedores`, {
     method: 'POST',
@@ -140,12 +143,13 @@ test('rutas de proveedores respetan roles, validación y límites del esquema', 
   });
   assert.equal(nitConCompras.status, 409);
 
-  const estadoNoDisponible = await fetch(`${baseUrl}/proveedores/2/estado`, {
+  const cambioEstado = await fetch(`${baseUrl}/proveedores/2/estado`, {
     method: 'PATCH',
     headers: headers(admin, true),
     body: JSON.stringify({ estado: 'inactivo' }),
   });
-  assert.equal(estadoNoDisponible.status, 501);
+  assert.equal(cambioEstado.status, 200);
+  assert.equal((await cambioEstado.json()).data.estado, 'inactivo');
 
   const estadoConCampoExtra = await fetch(`${baseUrl}/proveedores/2/estado`, {
     method: 'PATCH',

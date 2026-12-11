@@ -1,5 +1,7 @@
 const express = require('express');
 const repository = require('../repositories/categorias.repository');
+const rolesRepository = require('../repositories/roles.repository');
+const historialRepository = require('../repositories/historial.repository');
 const { crearServicioCategorias } = require('../services/categorias.service');
 const crearControladorCategorias = require('../controllers/categorias.controller');
 const crearAutenticar = require('../middlewares/autenticar.middleware');
@@ -9,12 +11,16 @@ const validadores = require('../middlewares/categorias.validator');
 
 function crearRutasCategorias(dependencias = {}) {
   const repositorio = dependencias.repository || repository;
+  const repositorioRoles = dependencias.rolesRepository || rolesRepository;
   const router = express.Router();
-  const servicio = crearServicioCategorias(repositorio);
+  const servicio = crearServicioCategorias(
+    repositorio,
+    dependencias.historialRepository || historialRepository
+  );
   const controlador = crearControladorCategorias(servicio);
   const proteger = [
     crearAutenticar(dependencias.jwtSecret),
-    crearRequerirAdministrador(repositorio, 'Gestionar Productos'),
+    crearRequerirAdministrador(repositorioRoles, 'Gestionar Productos'),
   ];
 
   router.get(

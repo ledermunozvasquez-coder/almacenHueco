@@ -36,13 +36,12 @@ test('compara varios periodos y representa variación indeterminada como N/A', a
     statusCode: 422,
     code: 'PERIODOS_INVALIDOS',
   });
-  await assert.rejects(servicio.ventasComparativo({
+  const porVendedor = await servicio.ventasComparativo({
     periodos: '2026-10,2026-11',
     vendedor: '2',
-  }), {
-    statusCode: 501,
-    code: 'ESQUEMA_INDICADORES_PENDIENTE',
   });
+  assert.equal(llamadas.at(-1).vendedor, '2');
+  assert.equal(porVendedor.meta.vendedor, 2);
 });
 
 test('calcula pareto de ventas, comunica rotación no disponible y exporta PDF', async () => {

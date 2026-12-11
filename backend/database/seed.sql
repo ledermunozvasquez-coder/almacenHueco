@@ -14,7 +14,7 @@ INSERT INTO Usuario (
     correo, contrasenia, autorizacion_datos, fecha_autorizacion,
     fecha_creacion, fecha_actualizacion, ROL_id
 ) VALUES
-('Cédula','1122334455','Carlos',NULL,'Mendoza',NULL,
+('CC','1122334455','Carlos',NULL,'Mendoza',NULL,
     1,'Calle 10 # 20-30, Medellín','3001112233','carlos.mendoza@elhueco.com',
     SHA2('vendedor123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',2);
 
@@ -25,9 +25,10 @@ INSERT INTO Usuario (
     correo, contrasenia, autorizacion_datos, fecha_autorizacion,
     fecha_creacion, fecha_actualizacion, ROL_id
 ) VALUES
-('Cédula','2233445566','Ana',NULL,'García',NULL,
+('CC','2233445566','Ana',NULL,'García',NULL,
     1,'Carrera 15 # 40-50, Medellín','3002223344','ana.garcia@email.com',
-    SHA2('cliente123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',2);
+    SHA2('cliente123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',
+    (SELECT id FROM ROL WHERE nombre = 'Cliente'));
 
 -- ============================================================
 -- CLIENTES ADICIONALES PARA PRUEBAS
@@ -40,7 +41,7 @@ INSERT INTO Clientes (
 ) VALUES
 ('NIT','900123456','Moda Express',NULL,NULL,NULL,
     '3203334455','ventas@modaexpress.com','2026-09-05','2026-09-05',1,1),
-('Cédula','3344556677','Lucía',NULL,'Pérez',NULL,
+('CC','3344556677','Lucía',NULL,'Pérez',NULL,
     '3154445566','lucia.perez@email.com','2026-09-06','2026-09-06',1,2);
 
 -- ============================================================
@@ -49,21 +50,17 @@ INSERT INTO Clientes (
 INSERT INTO Pedidos (
     codigo, fecha_pedido, observaciones, estado, fecha_vencimiento,
     fecha_creacion, fecha_actualizacion, Clientes_id, Usuario_id,
-    metodo_pago, subtotal, iva, total, total_abonado, saldo,
-    requiere_envio, transportadora, numero_guia, motivo_anulacion
+    metodo_pago, requiere_envio, transportadora, numero_guia, motivo_anulacion
 ) VALUES
 ('PED-002','2026-09-12','Pedido de camisetas','confirmado','2026-09-13 10:00:00',
     '2026-09-12','2026-09-12',2,2,
-    'credito', 50000.00, 9500.00, 59500.00, 0.00, 59500.00,
-    0, NULL, NULL, NULL),
+    'credito', 0, NULL, NULL, NULL),
 ('PED-003','2026-09-13','Pedido para envío a Pereira','entregado','2026-09-14 10:00:00',
     '2026-09-13','2026-09-13',3,2,
-    'efectivo', 75000.00, 14250.00, 89250.00, 89250.00, 0.00,
-    1, 'Servientrega', 'GUIA-123456', NULL),
+    'efectivo', 1, 'Servientrega', 'GUIA-123456', NULL),
 ('PED-004','2026-09-14','Pedido pendiente de pago','pendiente',NULL,
     '2026-09-14','2026-09-14',2,2,
-    'efectivo', 25000.00, 4750.00, 29750.00, 0.00, 29750.00,
-    0, NULL, NULL, NULL);
+    'efectivo', 0, NULL, NULL, NULL);
 
 -- DETALLE PEDIDO para PED-002
 INSERT INTO Detalle_pedido (
@@ -122,3 +119,16 @@ INSERT INTO Detalle_Venta (
 ) VALUES
 (2, 67500.00, 135000.00, 4, 3),
 (1, 15000.00, 15000.00, 4, 1);
+
+-- ============================================================
+-- PORTAL DEL CLIENTE Y ALCANCE DEL VENDEDOR
+-- ============================================================
+-- Vincula la cuenta ana.garcia@email.com con un registro de cliente.
+UPDATE Clientes
+SET Usuario_id = (SELECT id FROM Usuario WHERE correo = 'ana.garcia@email.com')
+WHERE documento = '3344556677';
+
+-- Asigna clientes al vendedor de prueba (el vendedor solo ve sus clientes).
+UPDATE Clientes
+SET id_vendedor_asignado = (SELECT id FROM Usuario WHERE correo = 'vendedor@elhueco.com')
+WHERE id_vendedor_asignado IS NULL;

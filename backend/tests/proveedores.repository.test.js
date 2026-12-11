@@ -25,14 +25,15 @@ test('listar pagina y busca solo en columnas físicas mediante parámetros', asy
   assert.equal(resultado.data[0].nit, '812345678');
   assert.deepEqual(resultado.meta, { page: 2, limit: 10, total: 2 });
   assert.deepEqual(llamadas[0].parametros, [
-    ...Array(8).fill('%Textiles%'),
+    ...Array(10).fill('%Textiles%'),
     10,
     10,
   ]);
-  assert.deepEqual(llamadas[1].parametros, Array(8).fill('%Textiles%'));
+  assert.deepEqual(llamadas[1].parametros, Array(10).fill('%Textiles%'));
   assert.match(llamadas[0].sql, /LOWER\(p\.nit_proveedor\) LIKE LOWER\(\?\)/);
   assert.match(llamadas[0].sql, /LOWER\(p\.correo_electronico\) LIKE LOWER\(\?\)/);
-  assert.doesNotMatch(llamadas[0].sql, /razon_social|estado|ciudad|ubicacion/);
+  assert.match(llamadas[0].sql, /p\.razon_social/);
+  assert.match(llamadas[0].sql, /p\.estado/);
 });
 
 test('obtenerPorId consulta proveedor y últimas compras con parámetros', async () => {

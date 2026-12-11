@@ -24,11 +24,16 @@ function crearCliente(fila) {
     fecha_creacion: fila.fecha_creacion,
     fecha_actualizacion: fila.fecha_actualizacion,
     estado: Number(fila.estado_cliente) === 1 ? 'activo' : 'inactivo',
-    razon_social: null,
-    direccion: null,
-    ciudad: null,
-    id_vendedor_asignado: null,
-    acepta_tratamiento_datos: null,
+    razon_social: fila.razon_social ?? null,
+    direccion: fila.direccion ?? null,
+    ciudad: fila.ciudad ?? null,
+    id_vendedor_asignado: fila.id_vendedor_asignado === null || fila.id_vendedor_asignado === undefined
+      ? null
+      : Number(fila.id_vendedor_asignado),
+    acepta_tratamiento_datos: fila.acepta_tratamiento_datos === undefined
+      ? null
+      : Number(fila.acepta_tratamiento_datos) === 1,
+    fecha_autorizacion: fila.fecha_autorizacion ?? null,
   };
 }
 

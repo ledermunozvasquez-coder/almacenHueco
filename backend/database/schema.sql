@@ -578,10 +578,10 @@ INSERT INTO Usuario (
     correo, contrasenia, autorizacion_datos, fecha_autorizacion,
     fecha_creacion, fecha_actualizacion, ROL_id
 ) VALUES
-('Cédula','434567890','Clara Cristina Benavidez',NULL,'El Hueco',NULL,
-    1,'Cra 54 # 50-99 piso 3, Medellín','3008993467',' clara.benavidez12@gmail.com',
+('CC','434567890','Clara Cristina Benavidez',NULL,'El Hueco',NULL,
+    1,'Cra 54 # 50-99 piso 3, Medellín','3008993467','clara.benavidez12@gmail.com',
     SHA2('admin123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',1),
-('Cédula','987654321','María',NULL,'Vendedora',NULL,
+('CC','987654321','María',NULL,'Vendedora',NULL,
     1,'Calle 50 #10-20, Medellín','3109876543','vendedor@elhueco.com',
     SHA2('vendedor123',256),1,'2026-09-01 08:00:00','2026-09-01','2026-09-01',2);
 
@@ -598,9 +598,9 @@ INSERT INTO Clientes (
 ) VALUES
 ('NIT','890123456','Tienda Ropa Bella',NULL,NULL,NULL,
     '3201112233','contacto@ropabella.com','2026-09-01','2026-09-01',1,1),
-('Cédula','1001234567','Ever','Julio',NULL,NULL,
+('CC','1001234567','Ever','Julio',NULL,NULL,
     '3154445566','ever.julio@email.com','2026-09-01','2026-09-01',1,2),
-('Cédula','1009876543','Estefania','Muñoz',NULL,NULL,
+('CC','1009876543','Estefania','Muñoz',NULL,NULL,
     '3007778899','estefania@email.com','2026-09-01','2026-09-01',1,2);
 
 -- 7. CATEGORIAS

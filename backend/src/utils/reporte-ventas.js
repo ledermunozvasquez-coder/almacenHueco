@@ -46,4 +46,42 @@ async function generarExcelVentas({ ventas, campos }) {
   return libro.xlsx.writeBuffer();
 }
 
-module.exports = { generarPdfVentas, generarExcelVentas };
+function generarComprobanteInternoVenta(venta) {
+  return new Promise((resolve, reject) => {
+    const documento = new PDFDocument({ size: 'A4', margin: 48 });
+    const fragmentos = [];
+    documento.on('data', (fragmento) => fragmentos.push(fragmento));
+    documento.on('error', reject);
+    documento.on('end', () => resolve(Buffer.concat(fragmentos)));
+
+    documento.fontSize(18).text('Almacén El Hueco', { align: 'center' });
+    documento.moveDown();
+    documento.fontSize(14).text('Comprobante interno de venta');
+    documento.fontSize(9).text('Documento interno: no tiene validez fiscal');
+    documento.moveDown();
+    documento.fontSize(11).text(`Código: ${venta.codigo}`);
+    documento.text(`Fecha: ${venta.fecha || 'No disponible'}`);
+    documento.text(`Cliente: ${venta.cliente || 'No disponible'}`);
+    documento.text(`Documento: ${venta.documento_cliente || 'No disponible'}`);
+    documento.text(`Método de pago: ${venta.metodo_pago || 'No disponible'}`);
+    documento.text(`Estado: ${venta.estado}`);
+    documento.moveDown();
+    documento.text('Productos:');
+    for (const detalle of venta.detalles || []) {
+      documento.text(
+        `- ${detalle.producto || `Producto ${detalle.id_producto}`}: `
+        + `${detalle.cantidad} x ${detalle.precio_unitario} = ${detalle.subtotal}`
+      );
+    }
+    documento.moveDown();
+    documento.fontSize(12).text(`Total: ${Number(venta.total).toFixed(2)}`);
+    documento.fontSize(9).text('IVA y costos históricos no están disponibles en el esquema actual.');
+    documento.end();
+  });
+}
+
+module.exports = {
+  generarPdfVentas,
+  generarExcelVentas,
+  generarComprobanteInternoVenta,
+};
