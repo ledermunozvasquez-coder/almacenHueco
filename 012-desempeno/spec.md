@@ -2,11 +2,19 @@
 
 **Feature Branch**: `012-desempeno`  
 **Created**: 2026-11-21  
-**Status**: Draft  
+**Status**: Clarified — implementado (backend + frontend); pendiente verificación de integración con MySQL.  
 **Proyecto**: Sistema de Gestión de Compras, Inventario y Ventas (Almacén El Hueco (Medellín)) · **SRS**: `SRS-Almacen_El_hueco-v2.0.md` §4.12 · **Historias**: HU-104 – HU-107  
 **Input**: "Centraliza y muestra los indicadores clave del negocio: ventas comparativas por periodo y vendedor, productos destacados, ventas por categoría, compras, ganancias frente a otros meses y categorías con más existencias. Actores: Administrador."
 
 > Spec generada a partir del SRS v2.0 y de las historias de usuario del proyecto. Respeta la estructura de `spec-template.md` de spec-kit; los encabezados van en español con su equivalente en inglés. Antes de `/speckit.plan`, ejecute `/speckit.clarify` si hay marcas `[NEEDS CLARIFICATION]`.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Los indicadores se pueden filtrar por vendedor? → A: Sí: `vendedor` en el comparativo y en Pareto (`Ventas.id_vendedor`, migración 011). Ya no responden 501.
+- Q: ¿Se excluyen las compras anuladas? → A: Sí: con `Compras.estado` (migración 012) los totales de compras omiten las anuladas (`meta.compras_excluidas`).
+- Q: ¿Ganancia bruta y rotación? → A: No disponibles en v1: faltan `Detalle_Venta.costo_unitario` y la existencia promedio histórica; se informan en `meta.campos_no_disponibles`.
 
 ## Escenarios de usuario y pruebas (User Scenarios & Testing) *(obligatorio)*
 
@@ -114,6 +122,26 @@ Detalle orientativo para el plan técnico. No reemplaza las decisiones del plan,
 **Reglas de negocio:**
 
 - **RN-24**: Solo el Administrador accede al tablero y a sus reportes; los indicadores excluyen ventas y compras anuladas.
+
+## Pantallas (UI) — Frontend *(Atomic Design, vanilla)*
+
+| Vista | Archivo | Roles |
+|-------|---------|-------|
+| Panel de desempeño | `FRONTEND/src/pages/desempeno/desempeno.html` | Administrador |
+
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /indicadores/compras-ganancias`, `GET /indicadores/ventas-comparativo`, `GET /indicadores/pareto-productos`, `GET /indicadores/ventas-categoria`.
+
+**Componentes**: tarjeta-indicador (KPI del mes), tabla-datos por sección, formularios de filtro por sección; las proporciones se muestran con `<progress>` (sin gráficos construidos en JS).
+
+**Interacciones**:
+- Valores iniciales: mes actual, comparativo del mes anterior y el actual, y últimos 30 días.
+- Cada sección se consulta por separado y muestra su propio error (por ejemplo 422 `PERIODOS_INVALIDOS`).
+
+**Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.
+
+**Errores**: 401 → cierre de sesión y redirección a `login.html?motivo=sesion-expirada`; 403 → alerta «No tiene permisos…» o bloque 403 si el rol no puede ver la vista; 422 → error junto a cada campo (`details[].campo`) y alerta del formulario; 404/409 → alerta con el mensaje y el código de la API; 5xx → alerta con el código.
+
+**Pruebas de UI**: checklist en `FRONTEND/docs/pruebas-ui.md` (éxito, error, responsive) y capturas en `FRONTEND/docs/capturas/`.
 
 ## Trazabilidad
 

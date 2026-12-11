@@ -18,8 +18,9 @@
 
 ## Límites deliberados del esquema
 
-Los indicadores por vendedor no se calculan porque `Ventas.id_vendedor` no
-existe. La rotación no se calcula porque el esquema no persiste existencias
+Los indicadores por vendedor estan implementados (filtro `vendedor`); antes respondian `501`. La migracion
+011 propone `Ventas.id_vendedor`, pero el filtro no esta implementado y seguira
+pendiente despues de aplicar esa migracion. La rotacion no se calcula porque el esquema no persiste existencias
 promedio históricas. La ganancia bruta se devuelve como `null`: no se usa
 `Producto.precio_compra` actual como costo histórico porque
 `Detalle_Venta.costo_unitario` no existe.
@@ -45,3 +46,10 @@ Pruebas dirigidas:
 `node --test tests\\indicadores.*.test.js`.
 La integración MySQL se omite hasta contar con una base de pruebas y
 credenciales confirmadas; no se ha verificado conexión real.
+
+## Frontend (Atomic Design, vanilla)
+
+- Vista: `FRONTEND/src/pages/desempeno/desempeno.html` (`.html` + `.css` + `.js`), montada con la plantilla `templates/panel` (o `autenticacion` / `tienda` en vistas públicas).
+- Datos: servicio de `FRONTEND/src/services/`; `http.js` es el único punto con `fetch`, añade el Bearer y desempaqueta `{ ok, data, meta, error }`.
+- Listados: organismo `tabla-datos` (filas clonadas de `<template>`); filtros con `barra-filtros`; altas y ediciones en `<dialog>` fijos con `formulario-entidad`; confirmaciones con `dialogo`.
+- Seguridad: ruta protegida por sesión y rol (`montarPanel({ roles })`), botones restringidos con `data-roles`; el JWT no aparece en el DOM ni en la consola.
