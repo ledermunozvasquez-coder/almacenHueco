@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700" width="600" height="700">
+<rect width="600" height="700" fill="#ececee"/>
+<ellipse cx="300" cy="610" rx="190" ry="18" fill="#000" opacity=".08"/>
+<path fill="#f4c20d" stroke="rgba(0,0,0,.35)" stroke-width="6" d="M235 175Q300 235 365 175L440 205 485 310 420 335 395 290 435 525H165L205 290 180 335 115 310 160 205Z"/><path fill="#2b2b2b" d="M300 255l-45-25v55l45-22 45 22v-55Z"/>
+</svg>

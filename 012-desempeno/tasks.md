@@ -54,9 +54,13 @@ significado diferente.
 - [X] Tarjetas KPI y barras `<progress>` por sección.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
 
+## Revisión de integración frontend–backend
+
+- [X] Mostrar la ganancia bruta del mes (HU-107) y la rotación en el Pareto (HU-105).
+- [X] Prueba en Chrome contra la API real con MariaDB.
+
 ## Fuera del alcance de v1
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+No son tareas de esta entrega: dependen de un servicio de correo o de una aprobación externa.
 
 - Añadir exportación adicional si se decide formato en la especificación; la ruta sugerida no define formato.
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

@@ -173,12 +173,13 @@
 |-------|---------|-------|
 | Envíos | `FRONTEND/src/pages/envios/envios.html` | Administrador, Vendedor |
 
-**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /envio/cotizar`, `GET /envio/cotizaciones`, `POST /pedidos/:id/cotizacion`.
+**Endpoints consumidos** (solo desde `FRONTEND/src/services/*.js`): `GET /envio/geocodificar`, `GET /envio/cotizar`, `GET /envio/cotizaciones`, `POST /pedidos/:id/cotizacion`.
 
 **Componentes**: formulario fijo de cotización, ficha-entidad (resultado: distancia, tiempo, flete, proveedor de ruta, aviso), insignia «Desde caché», tabla-datos (cotizaciones registradas).
 
 **Interacciones**:
 - Con `?pedido=<id>` (desde Pedidos) se muestra el aviso del pedido y el botón «Registrar cotización en el pedido».
+- «Verificar dirección de destino» muestra la dirección normalizada y sus coordenadas (HU-89).
 - Mensajes específicos para 502/503/504 del servicio de mapas; 422 por cada campo.
 
 **Estados de pantalla**: cargando (bloque `data-estado="cargando"`), vacío, error (mensaje y código de la API) y datos; paginación con `meta.page/limit/total`.

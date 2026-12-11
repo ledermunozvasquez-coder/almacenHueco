@@ -22,8 +22,7 @@ Pruebas dirigidas: `node --test tests\clientes.*.test.js` — 11 aprobadas, 0 fa
 - [X] Segunda confirmación al inactivar con pedidos pendientes.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
 
-## Fuera del alcance de v1
+## Revisión de integración frontend–backend
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
-
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
+- [X] Corregir la búsqueda de clientes para que incluya la razón social (FR-004).
+- [X] Prueba en Chrome contra la API real con MariaDB.

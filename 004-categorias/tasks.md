@@ -20,9 +20,3 @@
 - [X] Restricción por rol en la ruta y en los botones (`data-roles`).
 - [X] Diálogo de historial y restauración.
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
-
-## Fuera del alcance de v1
-
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
-
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).

@@ -39,10 +39,14 @@ validada contra MySQL. La base real no se modifico.
 - [X] Verificación de abonos (aprobar o rechazar con motivo).
 - [X] Prueba de humo en Chrome headless sin errores de JavaScript (`FRONTEND/docs/herramientas/prueba-humo-ui.js`), en escritorio y móvil.
 
+## Revisión de integración frontend–backend
+
+- [X] Botón «Registrar recordatorio» en Cartera por vencer (HU-94).
+- [X] Prueba en Chrome contra la API real con MariaDB.
+
 ## Fuera del alcance de v1
 
-No son tareas de esta entrega de backend: dependen del frontend, de un servicio de correo o de una aprobación externa.
+No son tareas de esta entrega: dependen de un servicio de correo o de una aprobación externa.
 
-- Configurar un transporte real de correo (TBD-02). El endpoint de recordatorio responde `503 SERVICIO_CORREO_NO_CONFIGURADO`.
+- Configurar un transporte real de correo (TBD-02). Mientras tanto, el endpoint de recordatorio lo deja registrado (201, `correo_enviado: false`).
 - Obtener decision sobre la diferencia entre abonos del SRS v1.0 y abonos asociados a pedidos de la Spec 010, sin alterar datos historicos.
-- Capturas de los casos de éxito con MySQL y datos reales (`FRONTEND/docs/pruebas-ui.md`, filas «pendiente BD»).
