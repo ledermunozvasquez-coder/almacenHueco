@@ -40,7 +40,7 @@
         <div data-estado="error" class="molecule-alert molecule-alert--error" role="alert" hidden><p data-tabla-error></p></div>
         <div data-estado="datos" class="o-data-table__wrapper" hidden>
           <table class="o-data-table__table">
-            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Nombre</th><th class="o-data-table__th" scope="col">Descripción</th><th class="o-data-table__th" scope="col">Creado</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
+            <thead class="o-data-table__thead"><tr><th class="o-data-table__th" scope="col">Nombre</th><th class="o-data-table__th" scope="col">Descripción</th><th class="o-data-table__th" scope="col">Creado</th><th class="o-data-table__th" scope="col">Estado</th><th class="o-data-table__th" scope="col">Acciones</th></tr></thead>
             <tbody class="o-data-table__tbody" data-tabla-cuerpo></tbody>
           </table>
         </div>
@@ -59,7 +59,8 @@
       <td class="o-data-table__td"><span data-campo="nombre"></span></td>
       <td class="o-data-table__td"><span data-campo="descripcion"></span></td>
       <td class="o-data-table__td"><span data-campo="fecha_creacion" data-formato="fecha"></span></td>
-      <td class="o-data-table__td"><div class="molecule-action-group"><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="ver">Ver detalle</button><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="editar">Editar</button><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="permisos">Permisos</button><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="eliminar">Eliminar</button></div></td>
+      <td class="o-data-table__td"><span data-campo="estado" data-formato="estado"></span></td>
+      <td class="o-data-table__td"><div class="molecule-action-group"><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="ver">Ver detalle</button><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="editar">Editar</button><button class="atom-button atom-button--secondary atom-button--sm" type="button" data-accion="permisos">Permisos</button><button class="atom-button atom-button--outline atom-button--sm" type="button" data-accion="estado">Activar/Inactivar</button><button class="atom-button atom-button--danger atom-button--sm" type="button" data-accion="eliminar">Eliminar</button></div></td>
     </tr>
   </template>
   <template id="plantilla-permiso">

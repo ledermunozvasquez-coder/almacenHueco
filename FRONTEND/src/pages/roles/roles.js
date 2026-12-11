@@ -108,6 +108,13 @@ if (panel) {
         const actuales = (await servicio.permisosDeRol(rol.id_rol)).data.map((p) => p.id_permiso);
         formularioPermisos.abrir({ tituloTexto: `Permisos de «${rol.nombre}»`, ctx: { rol, actuales } });
         pintarPermisos(dialogoPermisos, actuales);
+      } else if (accion === 'estado') {
+        const nuevo = rol.estado === 'inactivo' ? 'activo' : 'inactivo';
+        const { confirmado } = await confirmar({ titulo: 'Cambiar estado', mensaje: `¿Marcar el rol «${rol.nombre}» como ${nuevo}? Los roles base y los que tienen usuarios activos no se pueden inactivar.`, textoBoton: 'Cambiar' });
+        if (!confirmado) return;
+        await servicio.cambiarEstadoRol(rol.id_rol, nuevo);
+        avisar('success', `Rol ${nuevo}.`);
+        await tabla.recargar();
       } else if (accion === 'eliminar') {
         const { confirmado } = await confirmar({ titulo: 'Eliminar rol', mensaje: `¿Eliminar el rol «${rol.nombre}»? Los roles con usuarios asignados no se pueden eliminar.`, textoBoton: 'Eliminar' });
         if (!confirmado) return;

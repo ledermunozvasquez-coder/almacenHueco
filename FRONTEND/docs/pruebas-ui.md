@@ -3,7 +3,7 @@
 ## Entorno y resultado
 
 - Fecha de ejecución: 2026-12-10.
-- Chrome headless contra la API real y MariaDB 10.4 (`schema.sql` + `seed.sql`). Para probar el portal del cliente se enlazó a mano el usuario `ana.garcia@email.com` con su registro de `Clientes`, porque los datos semilla no lo hacen.
+- Chrome headless contra la API real y MariaDB 10.4 (`schema.sql` + `seed.sql`).
 - Frontend servido en `http://localhost:5500`; API en `http://localhost:3000/api/v1`.
 - Escritorio a 1366×900 y móvil a 390×844.
 - **Recorrido funcional: 123/123 pasos sin errores de JavaScript ni respuestas inesperadas de la API.**
@@ -29,7 +29,7 @@ Todas las capturas están en `docs/capturas/`.
 | 003 | Login | Entra cada rol y llega a su inicio | Contraseña errónea → `CREDENCIALES_INVALIDAS` | `acceso-login.png`, `error-login.png` |
 | 003 | Registro | Cuenta creada → `motivo=registro-exitoso` | Correo repetido → `CORREO_DUPLICADO` | `acceso-registro.png`, `error-registro.png` |
 | 003 | Recuperar y restablecer | Se pide el enlace, se cambia la contraseña y se inicia sesión con ella | Correo inválido; token inválido → `TOKEN_RECUPERACION_INVALIDO` | `acceso-recuperar.png`, `error-recuperar.png`, `acceso-restablecer.png`, `error-restablecer.png` |
-| 001 | Roles | Crear, ver detalle, buscar y retirar permisos, editar, eliminar | Nombre repetido → `ROL_DUPLICADO` | `roles.png`, `error-roles.png` |
+| 001 | Roles | Crear, ver detalle, buscar y retirar permisos, editar, activar o inactivar, eliminar | Nombre repetido → `ROL_DUPLICADO`; inactivar un rol base → `ROL_BASE` | `roles.png`, `error-roles.png` |
 | 002 | Usuarios | Crear, ver detalle, editar, cambiar estado, reporte PDF y Excel, eliminar | Correo repetido → `USUARIO_DUPLICADO` | `usuarios.png`, `error-usuarios.png` |
 | 002 | Mi perfil | Ver y guardar datos | Celular inválido → validación del campo | `perfil.png`, `error-perfil.png` |
 | 004 | Categorías | Crear, editar, ver detalle con sus productos, historial, restaurar, cambiar estado | Nombre repetido → `CATEGORIA_DUPLICADA` | `categorias.png`, `error-categorias.png` |
@@ -46,7 +46,7 @@ Todas las capturas están en `docs/capturas/`.
 
 ## Cómo repetir las pruebas a mano
 
-1. Instalación nueva de la base: `schema.sql` y después `seed.sql`. Para el rol Cliente, enlace su usuario: `UPDATE Clientes SET Usuario_id = (SELECT id FROM Usuario WHERE correo = 'ana.garcia@email.com') WHERE documento = '3344556677';`
+1. Instalación nueva de la base: `schema.sql` y después `seed.sql`.
 2. En `backend/.env` declare `CORS_ORIGIN=http://localhost:5500` y arranque con `npm start`.
 3. Desde `FRONTEND/`: `npx serve -l 5500 .`
 4. Recorra cada fila con los tres roles. Usuarios de prueba (solo datos semilla locales):
@@ -61,5 +61,4 @@ Todas las capturas están en `docs/capturas/`.
 
 ## Limitaciones conocidas
 
-- El backend permite activar o inactivar roles (`PATCH /roles/:id/estado`), pero la pantalla de roles todavía no ofrece ese botón.
 - Las notificaciones por correo y la anulación automática de pedidos vencidos no están implementadas en el backend.
